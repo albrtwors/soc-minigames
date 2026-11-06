@@ -1,0 +1,59 @@
+[gd_scene format=3 uid="uid://bi2fv7fna4l7"]
+
+[ext_resource type="PackedScene" uid="uid://bkytl8rmksw1n" path="res://assets/models/coin/coin.glb" id="1_gake1"]
+[ext_resource type="Script" uid="uid://cdbclwaeg1ldb" path="res://scenes/models/soc_td_3d/coin/coin.gd" id="2_okts6"]
+[ext_resource type="Shader" uid="uid://cd03lq8q86r86" path="res://scenes/models/card/card.gdshader" id="2_pkgx7"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ore4f"]
+render_priority = 0
+shader = ExtResource("2_pkgx7")
+shader_parameter/neon_color = Color(0, 0.8, 1, 1)
+shader_parameter/thickness = 0.13000000617500002
+shader_parameter/distance_scaling = 0.5
+shader_parameter/emission_energy = 5.0
+
+[sub_resource type="Animation" id="Animation_okts6"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:rotation")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector3(0, 3.1415927, 0)]
+}
+
+[sub_resource type="Animation" id="Animation_6lajo"]
+resource_name = "rotating"
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:rotation")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.5, 1),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(0, 3.1415927, 0), Vector3(0, 6.2831855, 0)]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_q0bp3"]
+_data = {
+&"RESET": SubResource("Animation_okts6"),
+&"rotating": SubResource("Animation_6lajo")
+}
+
+[node name="coin" unique_id=2035301702 instance=ExtResource("1_gake1")]
+transform = Transform3D(-0.32, 0, -2.7975288e-08, 0, 0.32, 0, 2.7975288e-08, 0, -0.32, 0, 0, 0)
+script = ExtResource("2_okts6")
+
+[node name="Mario Coin_Mario_Coin_0" parent="." index="0" unique_id=1410957612]
+material_overlay = SubResource("ShaderMaterial_ore4f")
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." index="1" unique_id=1296892040]
+libraries/ = SubResource("AnimationLibrary_q0bp3")

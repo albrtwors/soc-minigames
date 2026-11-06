@@ -1,0 +1,148 @@
+[gd_resource type="Resource" script_class="NivelAccessControlData" load_steps=2 format=3]
+
+[ext_resource type="Script" uid="uid://csntoc67l7a2v" path="res://scripts/data/NivelAccessControlData.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id_nivel = "access_control_3"
+titulo_ui = "NIVEL 3 - CONTROL TOTAL"
+tiempo_limite = 45.0
+puntos_por_acierto = 150
+penalizacion_error = 75
+banco_usuarios = Array[Dictionary]([{
+"nombre": "Ivan R.",
+"email": "ivan.r@empresa.com",
+"password": "C0mpl3x#2026",
+"campos_requeridos": Array[String](["nombre", "email", "password"]),
+"reglas_turno": Array[Dictionary]([{
+"tipo": 0,
+"parametro": 10,
+"texto": "Contraseña debe tener al menos 10 caracteres"
+}, {
+"tipo": 1,
+"parametro": null,
+"texto": "La contraseña DEBE incluir caracteres especiales (!@#$%^&*)"
+}, {
+"tipo": 2,
+"parametro": "@empresa.com",
+"texto": "Solo se permiten correos corporativos (@empresa.com)"
+}])
+}, {
+"nombre": "Nerea",
+"email": "nerea.g@empresa.com",
+"password": "Jim#9692",
+"campos_requeridos": Array[String](["nombre", "password"]),
+"reglas_turno": Array[Dictionary]([{
+"tipo": 0,
+"parametro": 10,
+"texto": "Contraseña debe tener al menos 10 caracteres"
+}, {
+"tipo": 1,
+"parametro": null,
+"texto": "La contraseña DEBE incluir caracteres especiales (!@#$%^&*)"
+}])
+}, {
+"nombre": "Hugo",
+"email": "hugo.p@empresa.com",
+"password": "abc",
+"campos_requeridos": Array[String](["nombre", "email"]),
+"reglas_turno": Array[Dictionary]([{
+"tipo": 2,
+"parametro": "@empresa.com",
+"texto": "Solo se permiten correos corporativos (@empresa.com)"
+}])
+}, {
+"nombre": "Gerencia",
+"email": "gerencia@corp-empresa.com",
+"password": "F1nanzas!",
+"campos_requeridos": Array[String](["nombre", "email"]),
+"reglas_turno": Array[Dictionary]([{
+"tipo": 2,
+"parametro": "@empresa.com",
+"texto": "Solo se permiten correos corporativos (@empresa.com)"
+}])
+}, {
+"nombre": "Nicolas",
+"email": "nicolas.s@empresa.com",
+"password": "EsteEsUnPasswordLargo",
+"campos_requeridos": Array[String](["nombre", "password"]),
+"reglas_turno": Array[Dictionary]([{
+"tipo": 0,
+"parametro": 10,
+"texto": "Contraseña debe tener al menos 10 caracteres"
+}, {
+"tipo": 1,
+"parametro": null,
+"texto": "La contraseña DEBE incluir caracteres especiales (!@#$%^&*)"
+}])
+}, {
+"nombre": "Fernando",
+"email": "fer@tempmail.net",
+"password": "abc12345",
+"campos_requeridos": Array[String](["nombre", "password"]),
+"reglas_turno": Array[Dictionary]([{
+"tipo": 0,
+"parametro": 8,
+"texto": "Contraseña debe tener al menos 8 caracteres"
+}])
+}, {
+"nombre": "spam_bot",
+"email": "p5@spamme.io",
+"password": "a1",
+"campos_requeridos": Array[String](["nombre", "email", "password"]),
+"reglas_turno": Array[Dictionary]([{
+"tipo": 0,
+"parametro": 8,
+"texto": "Contraseña debe tener al menos 8 caracteres"
+}, {
+"tipo": 1,
+"parametro": null,
+"texto": "La contraseña DEBE incluir caracteres especiales (!@#$%^&*)"
+}, {
+"tipo": 2,
+"parametro": "@empresa.com",
+"texto": "Solo se permiten correos corporativos (@empresa.com)"
+}])
+}, {
+"nombre": "Tatiana C.",
+"email": "tatiana.c@empresa.com",
+"password": "Athena%01",
+"campos_requeridos": Array[String](["nombre", "email", "password"]),
+"reglas_turno": Array[Dictionary]([{
+"tipo": 0,
+"parametro": 8,
+"texto": "Contraseña debe tener al menos 8 caracteres"
+}, {
+"tipo": 1,
+"parametro": null,
+"texto": "La contraseña DEBE incluir caracteres especiales (!@#$%^&*)"
+}])
+}, {
+"nombre": "Ing_Systems",
+"email": "sysadmin@empresa.com.backup.io",
+"password": "S#cure2026",
+"campos_requeridos": Array[String](["nombre", "email"]),
+"reglas_turno": Array[Dictionary]([{
+"tipo": 2,
+"parametro": "@empresa.com",
+"texto": "Solo se permiten correos corporativos (@empresa.com)"
+}])
+}, {
+"nombre": "Valentina",
+"email": "valentina.m@empresa.com",
+"password": "0p3r@tor!",
+"campos_requeridos": Array[String](["nombre", "email", "password"]),
+"reglas_turno": Array[Dictionary]([{
+"tipo": 0,
+"parametro": 8,
+"texto": "Contraseña debe tener al menos 8 caracteres"
+}, {
+"tipo": 1,
+"parametro": null,
+"texto": "La contraseña DEBE incluir caracteres especiales (!@#$%^&*)"
+}, {
+"tipo": 2,
+"parametro": "@empresa.com",
+"texto": "Solo se permiten correos corporativos (@empresa.com)"
+}])
+}])

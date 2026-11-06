@@ -38,6 +38,7 @@ func setup(pos: Vector3, p_valor: int) -> void:
 
 
 func _ready() -> void:
+	add_to_group("uptime_tokens")
 	# Pequeño "flotado" para que se vea vivo (opcional, sin física).
 	_timer = Timer.new()
 	_timer.one_shot = true

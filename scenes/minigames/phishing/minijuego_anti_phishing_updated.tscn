@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://cpabaqf0bwpnf" path="res://scripts/minigames/phishing/minijuego_anti_phishing.gd" id="1_m3567"]
 [ext_resource type="FontFile" uid="uid://cpggr766j0hry" path="res://assets/fonts/RobotoMono-Regular.ttf" id="2_e0r44"]
 [ext_resource type="FontFile" uid="uid://bbayt7i2hwcen" path="res://assets/fonts/VT323-Regular.ttf" id="2_msdh1"]
+[ext_resource type="Texture2D" uid="uid://ou451y2wct8t" path="res://assets/icons/5950545.png" id="3_dvqxr"]
 [ext_resource type="FontFile" uid="uid://dwslao7f08kcp" path="res://assets/fonts/RobotoMono-Bold.ttf" id="3_huwu1"]
 [ext_resource type="Texture2D" uid="uid://bcscf3gigtrbx" path="res://assets/icons/Arch-linux-logo.png" id="5_dvqxr"]
 
@@ -138,9 +139,16 @@ mouse_filter = 0
 theme_override_colors/font_color = Color(0, 1, 0, 1)
 autowrap_mode = 3
 
-[node name="IconSSL" type="TextureRect" parent="MainLayout/HSplitContainer/PanelDocumento/MarginContainer/VBoxContainer/HeaderGrid" unique_id=637589258]
+[node name="HBoxContainer" type="HBoxContainer" parent="MainLayout/HSplitContainer/PanelDocumento/MarginContainer/VBoxContainer/HeaderGrid" unique_id=639481413]
+layout_mode = 2
+alignment = 2
+
+[node name="IconSSL" type="TextureRect" parent="MainLayout/HSplitContainer/PanelDocumento/MarginContainer/VBoxContainer/HeaderGrid/HBoxContainer" unique_id=637589258]
 layout_mode = 2
 mouse_filter = 2
+texture = ExtResource("3_dvqxr")
+expand_mode = 2
+stretch_mode = 4
 
 [node name="HSeparator" type="HSeparator" parent="MainLayout/HSplitContainer/PanelDocumento/MarginContainer/VBoxContainer" unique_id=1950310704]
 layout_mode = 2

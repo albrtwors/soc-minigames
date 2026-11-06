@@ -115,12 +115,12 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_slot_empty")
 script = ExtResource("4_02y4f")
 
 [node name="EmptyPanel" type="VBoxContainer" parent="PanelContainer/VBoxContainer/SlotsContainer/Slot0" unique_id=866732600]
+visible = false
 layout_mode = 2
 theme_override_constants/separation = 6
 alignment = 1
 
 [node name="LblEmpty" type="Label" parent="PanelContainer/VBoxContainer/SlotsContainer/Slot0/EmptyPanel" unique_id=1336355413]
-visible = false
 layout_mode = 2
 theme_override_colors/font_color = Color(0.4, 0.5, 0.6, 0.6)
 theme_override_fonts/font = ExtResource("3_roboto")
@@ -160,6 +160,7 @@ text = "ROL"
 horizontal_alignment = 1
 
 [node name="LblScore" type="Label" parent="PanelContainer/VBoxContainer/SlotsContainer/Slot0/DataPanel" unique_id=1416828022]
+visible = false
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.75, 0, 0.8)
 theme_override_fonts/font = ExtResource("3_roboto")
@@ -178,7 +179,6 @@ icon = ExtResource("5_uas5x")
 flat = true
 
 [node name="DeleteButton" type="Button" parent="PanelContainer/VBoxContainer/SlotsContainer/Slot0/DataPanel" unique_id=1449684026]
-visible = false
 custom_minimum_size = Vector2(32, 32)
 layout_mode = 2
 tooltip_text = "Borrar partida"
@@ -222,6 +222,7 @@ flat = true
 visible = false
 layout_mode = 2
 theme_override_constants/separation = 4
+alignment = 2
 
 [node name="LblName" type="Label" parent="PanelContainer/VBoxContainer/SlotsContainer/Slot1/DataPanel" unique_id=2000699473]
 layout_mode = 2
@@ -240,6 +241,7 @@ text = "ROL"
 horizontal_alignment = 1
 
 [node name="LblScore" type="Label" parent="PanelContainer/VBoxContainer/SlotsContainer/Slot1/DataPanel" unique_id=1678220594]
+visible = false
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.75, 0, 0.8)
 theme_override_fonts/font = ExtResource("3_roboto")
@@ -258,7 +260,6 @@ icon = ExtResource("5_uas5x")
 flat = true
 
 [node name="DeleteButton" type="Button" parent="PanelContainer/VBoxContainer/SlotsContainer/Slot1/DataPanel" unique_id=828799693]
-visible = false
 custom_minimum_size = Vector2(32, 32)
 layout_mode = 2
 tooltip_text = "Borrar partida"
@@ -320,6 +321,7 @@ text = "ROL"
 horizontal_alignment = 1
 
 [node name="LblScore" type="Label" parent="PanelContainer/VBoxContainer/SlotsContainer/Slot2/DataPanel" unique_id=716330419]
+visible = false
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.75, 0, 0.8)
 theme_override_fonts/font = ExtResource("3_roboto")
@@ -338,7 +340,6 @@ icon = ExtResource("5_uas5x")
 flat = true
 
 [node name="DeleteButton" type="Button" parent="PanelContainer/VBoxContainer/SlotsContainer/Slot2/DataPanel" unique_id=1420131241]
-visible = false
 custom_minimum_size = Vector2(32, 32)
 layout_mode = 2
 tooltip_text = "Borrar partida"

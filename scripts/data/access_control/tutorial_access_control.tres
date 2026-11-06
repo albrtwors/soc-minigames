@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="NivelTutorialData" format=3]
+
+[ext_resource type="Script" uid="uid://geoqhb1uar6d" path="res://scripts/data/NivelTutorialData.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+paginas_teoria = Array[Dictionary]([{
+"imagen": null,
+"texto": "En esta estación decides quién entra a la aplicación. Una fila de usuarios se acerca a la [b]ENTRADA[/b] y tú evalúas sus credenciales antes de permitirles o negarles acceso."
+}, {
+"imagen": null,
+"texto": "Cada turno muestra las [b]REGLAS ACTIVAS[/b]: longitud mínima de contraseña, presencia de caracteres especiales o un dominio corporativo obligatorio."
+}, {
+"imagen": null,
+"texto": "La tarjeta de credenciales muestra solo los datos relevantes: [b]usuario, email y contraseña[/b]. Compáralos con las reglas del turno."
+}, {
+"imagen": null,
+"texto": "Si el usuario cumple [b]TODAS[/b] las reglas activas → [b]PERMITIR ACCESO[/b]. Si algo no cuadra → [b]DENEGAR ACCESO[/b]. ¡No te fíes de los usuarios sospechosos!"
+}, {
+"imagen": null,
+"texto": "[b]+PTS[/b] por decisión correcta y pérdida de puntos por cada error de seguridad. Procesa a todos los usuarios de la fila antes de que se agote el tiempo."
+}, {
+"imagen": null,
+"texto": "Hay [b]3 NIVELES[/b] disponibles: cada uno añade más reglas simultáneas y más usuarios que revisar. ¡Suerte, Agente!"
+}])
+tiene_demo_jugable = false
+titulo_ui = "TUTORIAL ACCESO"
+tipo_nivel = 0

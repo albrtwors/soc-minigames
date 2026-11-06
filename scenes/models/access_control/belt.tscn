@@ -1,0 +1,17 @@
+[gd_scene format=3 uid="uid://dya5jrs147kgv"]
+
+[ext_resource type="PackedScene" uid="uid://dhiada72ja476" path="res://assets/models/belt/belt.glb" id="1_qwkom"]
+[ext_resource type="Shader" uid="uid://cd03lq8q86r86" path="res://scenes/models/card/card.gdshader" id="2_mpxq2"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_003vu"]
+render_priority = 0
+shader = ExtResource("2_mpxq2")
+shader_parameter/neon_color = Color(0.88065314, 0, 0.14538044, 1)
+shader_parameter/thickness = 0.310000014725
+shader_parameter/distance_scaling = 0.5
+shader_parameter/emission_energy = 5.0
+
+[node name="belt" unique_id=1613599656 instance=ExtResource("1_qwkom")]
+
+[node name="Cube" parent="." index="0" unique_id=329317507]
+material_overlay = SubResource("ShaderMaterial_003vu")

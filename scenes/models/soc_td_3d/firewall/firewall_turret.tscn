@@ -1,0 +1,34 @@
+[gd_scene format=3 uid="uid://10o27xl3g65p"]
+
+[ext_resource type="PackedScene" uid="uid://depc57okncy6e" path="res://assets/models/firewall-turret/firewall-turret.glb" id="1_bju05"]
+[ext_resource type="Shader" uid="uid://cd03lq8q86r86" path="res://scenes/models/card/card.gdshader" id="2_bl1g1"]
+[ext_resource type="Script" uid="uid://f1c00odf3nh0" path="res://scenes/models/soc_td_3d/firewall/firewall_turret.gd" id="2_lqltc"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_bl1g1"]
+render_priority = 0
+shader = ExtResource("2_bl1g1")
+shader_parameter/neon_color = Color(0, 0.8, 1, 1)
+shader_parameter/thickness = 0.02
+shader_parameter/distance_scaling = 0.5
+shader_parameter/emission_energy = 5.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_bju05"]
+render_priority = 0
+shader = ExtResource("2_bl1g1")
+shader_parameter/neon_color = Color(0, 0.8, 1, 1)
+shader_parameter/thickness = 0.02
+shader_parameter/distance_scaling = 0.5
+shader_parameter/emission_energy = 5.0
+
+[node name="firewall-turret" unique_id=1113841531 instance=ExtResource("1_bju05")]
+transform = Transform3D(-6.3381513e-09, 0, 0.145, 0, 0.145, 0, -0.145, 0, -6.3381513e-09, 0, 0, -1.3594335)
+script = ExtResource("2_lqltc")
+
+[node name="Skeleton3D" parent="Armature" parent_id_path=PackedInt32Array(691382710) index="0" unique_id=2055912743]
+bones/0/rotation = Quaternion(0, 0, 0, 1)
+
+[node name="Object_2_001" parent="Armature/Skeleton3D" index="0" unique_id=129653121]
+material_overlay = SubResource("ShaderMaterial_bl1g1")
+
+[node name="Object_2" parent="." index="1" unique_id=648189514]
+material_overlay = SubResource("ShaderMaterial_bju05")

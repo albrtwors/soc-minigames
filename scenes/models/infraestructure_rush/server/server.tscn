@@ -1,0 +1,27 @@
+[gd_scene format=3 uid="uid://ckam7ggmya2g"]
+
+[ext_resource type="PackedScene" uid="uid://dxcbq2vd57fwf" path="res://assets/models/server_rack/server_rack.glb" id="1_nieb4"]
+[ext_resource type="Shader" uid="uid://cd03lq8q86r86" path="res://scenes/models/card/card.gdshader" id="2_ay8sh"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_isw7y"]
+render_priority = 0
+shader = ExtResource("2_ay8sh")
+shader_parameter/neon_color = Color(0, 0.8, 1, 1)
+shader_parameter/thickness = 0.02
+shader_parameter/distance_scaling = 0.5
+shader_parameter/emission_energy = 5.0
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ay8sh"]
+size = Vector3(0.82884216, 0.9121933, 1.7250137)
+
+[node name="Sketchfab_Scene" unique_id=2032297122 instance=ExtResource("1_nieb4")]
+
+[node name="defaultMaterial" parent="Sketchfab_model/Collada visual scene group/Server_lp" parent_id_path=PackedInt32Array(650225576) index="0" unique_id=106106570]
+transform = Transform3D(0.89, 0, 0, 0, 0.05738166, 0.996989, 0, -0.73777187, 0.07754278, 0, 0, 0)
+material_overlay = SubResource("ShaderMaterial_isw7y")
+
+[node name="Area3D" type="Area3D" parent="." index="1" unique_id=435762482]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Area3D" index="0" unique_id=127733441]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.005018592, 0.17153549, -0.012760609)
+shape = SubResource("BoxShape3D_ay8sh")

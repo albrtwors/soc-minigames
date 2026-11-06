@@ -196,6 +196,27 @@ func _actualizar_posicion_mira() -> void:
 	if lbl_carril:
 		lbl_carril.text = "CARRIL %d/%d" % [carril_seleccionado + 1, cantidad_carriles]
 
+func get_assistant_state() -> Dictionary:
+	var logs: Array[Dictionary] = []
+	for log_node in logs_activos:
+		if not is_instance_valid(log_node):
+			continue
+		logs.append({
+			"texto": str(log_node.get("texto")),
+			"carril": int(log_node.get("carril_asignado")) + 1,
+			"posicion_y": snappedf(log_node.position.y, 1.0),
+		})
+	var objetivo := _obtener_log_mas_cercano_en_carril(carril_seleccionado)
+	return {
+		"minijuego": "log_stream",
+		"puntos": puntos_actuales,
+		"carril_seleccionado": carril_seleccionado + 1,
+		"logs_en_pantalla": logs,
+		"log_objetivo_del_carril": str(objetivo.get("texto")) if objetivo else "",
+		"accion_seleccionada": "",
+	}
+
+
 func _spawn_log() -> void:
 	if not _partida_activa:
 		return
@@ -211,6 +232,7 @@ func _spawn_log() -> void:
 	var log_item: Control = log_item_scene.instantiate()
 	log_item.name = "LogItem"
 	logs_container.add_child(log_item)
+	log_item.set("carril_asignado", carril)
 	log_item.position = Vector2(pos_x - ANCHO_PANEL * 0.5, _y_spawn)
 	log_item.size = Vector2(ANCHO_PANEL, ALTO_PANEL)
 

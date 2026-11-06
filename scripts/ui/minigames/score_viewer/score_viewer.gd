@@ -17,7 +17,7 @@ const MINIGAME_LEVEL_NAMES: Dictionary = {
 	
 	"phishing": ["Tutorial Phishing", "Nivel 1 Phishing"],
 	"cyber_tools": ["Tutorial CyberTools", "Nivel 1"],
-	"access_control": ["Tutorial Access Control", "Nivel 1"],
+	"access_control": ["Tutorial Access Control", "Nivel 1", "Nivel 2", "Nivel 3"],
 	"log_stream": ["Tutorial Log Stream", "Nivel 1"],
 	"infrastructure_rush": [
 		"Tutorial",

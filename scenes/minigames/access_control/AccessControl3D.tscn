@@ -1,8 +1,12 @@
 [gd_scene format=3 uid="uid://drsgiol4c57yo"]
 
 [ext_resource type="Script" uid="uid://c38pgqld0b4t2" path="res://scripts/minigames/access_control/access_control_3d.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://do78ug4b73koq" path="res://assets/images/textures/Floor.png" id="2_003vu"]
 [ext_resource type="FontFile" uid="uid://dwslao7f08kcp" path="res://assets/fonts/RobotoMono-Bold.ttf" id="2_font_bold"]
 [ext_resource type="FontFile" uid="uid://cpggr766j0hry" path="res://assets/fonts/RobotoMono-Regular.ttf" id="3_font_reg"]
+[ext_resource type="PackedScene" uid="uid://c1vhm2n5c2h3y" path="res://scenes/models/access_control/ticket_booth_model.tscn" id="3_ixhlv"]
+[ext_resource type="PackedScene" uid="uid://dya5jrs147kgv" path="res://scenes/models/access_control/belt.tscn" id="4_ixhlv"]
+[ext_resource type="Shader" uid="uid://cd03lq8q86r86" path="res://scenes/models/card/card.gdshader" id="5_1nm7f"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_7b6u6"]
 sky_top_color = Color(0.28325552, 0.40037882, 0.85945517, 1)
@@ -23,14 +27,16 @@ ambient_light_energy = 0.6
 glow_enabled = true
 
 [sub_resource type="StandardMaterial3D" id="mat_floor"]
-albedo_color = Color(0.8052126, 0.81627226, 0.85808796, 1)
+albedo_color = Color(0.07364404, 0.17421764, 0.19655167, 0.08627451)
+albedo_texture = ExtResource("2_003vu")
+uv1_scale = Vector3(2.92, 2.844, 2.92)
 
 [sub_resource type="BoxMesh" id="mesh_floor"]
 material = SubResource("mat_floor")
-size = Vector3(3.2, 0.1, 12.477539)
+size = Vector3(5.0941896, 0.1, 12.477539)
 
 [sub_resource type="StandardMaterial3D" id="mat_wall"]
-albedo_color = Color(0.1669938, 0.2025288, 0.45103908, 1)
+albedo_color = Color(0.058431447, 0.11168919, 0.1926248, 1)
 
 [sub_resource type="BoxMesh" id="mesh_wall_side"]
 material = SubResource("mat_wall")
@@ -38,10 +44,27 @@ size = Vector3(0.1, 2.8, 12.6258545)
 
 [sub_resource type="BoxMesh" id="mesh_wall_back"]
 material = SubResource("mat_wall")
-size = Vector3(3.2, 2.8, 0.1)
+size = Vector3(4.042871, 2.8, 0.1)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_m7jq1"]
+render_priority = 0
+shader = ExtResource("5_1nm7f")
+shader_parameter/neon_color = Color(0, 0.8, 1, 1)
+shader_parameter/thickness = 0.02
+shader_parameter/distance_scaling = 0.5
+shader_parameter/emission_energy = 5.0
 
 [sub_resource type="BoxMesh" id="BoxMesh_b84x7"]
-size = Vector3(1, 2.2781982, 1)
+size = Vector3(0.08691406, 1.7645264, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ore4f"]
+albedo_color = Color(0.06955976, 0.049084425, 0.013258542, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ore4f"]
+size = Vector3(1.077179, 1.8974609, 1.4327393)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_m7jq1"]
+albedo_color = Color(0.080783345, 0.080783345, 0.080783345, 1)
 
 [sub_resource type="StandardMaterial3D" id="mat_npc"]
 albedo_color = Color(0.15, 0.35, 0.75, 1)
@@ -144,11 +167,11 @@ far = 20.0
 [node name="Entorno3D" type="Node3D" parent="." unique_id=1893259083]
 
 [node name="Floor" type="MeshInstance3D" parent="Entorno3D" unique_id=1841546066]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, 0.73876953)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8891888, -0.05, 0.73876953)
 mesh = SubResource("mesh_floor")
 
 [node name="WallLeft" type="MeshInstance3D" parent="Entorno3D" unique_id=1179768536]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6, 1.4, 0.81292725)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.0008235, 1.4, 0.81292725)
 mesh = SubResource("mesh_wall_side")
 
 [node name="WallRight" type="MeshInstance3D" parent="Entorno3D" unique_id=1243945726]
@@ -156,16 +179,63 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 1.4, 0.72012925)
 mesh = SubResource("mesh_wall_side")
 
 [node name="WallBack" type="MeshInstance3D" parent="Entorno3D" unique_id=880475535]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, -5.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.42143553, 1.4, -5.5)
 mesh = SubResource("mesh_wall_back")
 
-[node name="Cabin" type="MeshInstance3D" parent="Entorno3D" unique_id=1160077934]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7954993, 0.6390991, -5.1227555)
-mesh = SubResource("BoxMesh_b84x7")
+[node name="WallBack2" type="MeshInstance3D" parent="Entorno3D" unique_id=1877466011]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.42143553, 1.4, -5.5)
+mesh = SubResource("mesh_wall_back")
 
-[node name="Label3D" type="Label3D" parent="Entorno3D/Cabin" unique_id=233184840]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.066602826, 1.1923208, 0.88150454)
-text = "ENTRADA A LA APP"
+[node name="ticket_booth_model" parent="Entorno3D" unique_id=780204180 instance=ExtResource("3_ixhlv")]
+transform = Transform3D(2.27, 0, 0, 0, 2.27, 0, 0, 0, 2.27, -0.71048313, -0.117002726, -4.933788)
+
+[node name="Label3D" type="Label3D" parent="Entorno3D/ticket_booth_model" unique_id=1008133690]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.024439663, 0.8943195, 0.057855606)
+modulate = Color(0, 0.8084043, 0.73242533, 1)
+text = "APP"
+font_size = 21
+outline_size = 6
+
+[node name="belt" parent="Entorno3D" unique_id=1613599656 instance=ExtResource("4_ixhlv")]
+transform = Transform3D(-2.8412401e-08, 0, 0.65, 0, 0.65, 0, -0.65, 0, -2.8412401e-08, 0.53394556, 0, -2.7932858)
+
+[node name="belt2" parent="Entorno3D" unique_id=1755415051 instance=ExtResource("4_ixhlv")]
+transform = Transform3D(-2.8412401e-08, 0, 0.65, 0, 0.65, 0, -0.65, 0, -2.8412401e-08, 1.1340318, 0, -2.7932858)
+
+[node name="belt3" parent="Entorno3D" unique_id=1957522881 instance=ExtResource("4_ixhlv")]
+transform = Transform3D(-2.8412401e-08, 0, 0.65, 0, 0.65, 0, -0.65, 0, -2.8412401e-08, 0.53394556, 0, -0.77222013)
+
+[node name="belt4" parent="Entorno3D" unique_id=2098704725 instance=ExtResource("4_ixhlv")]
+transform = Transform3D(-2.8412401e-08, 0, 0.65, 0, 0.65, 0, -0.65, 0, -2.8412401e-08, 1.1340318, 0, -0.77222013)
+
+[node name="belt5" parent="Entorno3D" unique_id=1853101476 instance=ExtResource("4_ixhlv")]
+transform = Transform3D(-2.8412401e-08, 0, 0.65, 0, 0.65, 0, -0.65, 0, -2.8412401e-08, 0.53394556, 0, 1.3193657)
+
+[node name="belt6" parent="Entorno3D" unique_id=988767172 instance=ExtResource("4_ixhlv")]
+transform = Transform3D(-2.8412401e-08, 0, 0.65, 0, 0.65, 0, -0.65, 0, -2.8412401e-08, 1.1340318, 0, 1.3193657)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Entorno3D" unique_id=1726020794]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2968526, 0.86144304, -5.1486015)
+material_overlay = SubResource("ShaderMaterial_m7jq1")
+mesh = SubResource("BoxMesh_b84x7")
+surface_material_override/0 = SubResource("StandardMaterial3D_ore4f")
+
+[node name="MeshInstance3D2" type="MeshInstance3D" parent="Entorno3D" unique_id=102611296]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.3148443, 0.86144304, -5.1486015)
+material_overlay = SubResource("ShaderMaterial_m7jq1")
+mesh = SubResource("BoxMesh_b84x7")
+surface_material_override/0 = SubResource("StandardMaterial3D_ore4f")
+
+[node name="MeshInstance3D3" type="MeshInstance3D" parent="Entorno3D" unique_id=984830647]
+transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, 0.9806522, 1.7337605, -5.1486015)
+material_overlay = SubResource("ShaderMaterial_m7jq1")
+mesh = SubResource("BoxMesh_b84x7")
+surface_material_override/0 = SubResource("StandardMaterial3D_ore4f")
+
+[node name="MeshInstance3D4" type="MeshInstance3D" parent="Entorno3D" unique_id=365719251]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8716742, 0.76736414, -5.511722)
+mesh = SubResource("BoxMesh_ore4f")
+surface_material_override/0 = SubResource("StandardMaterial3D_m7jq1")
 
 [node name="NPCSpawnPoint" type="Marker3D" parent="." unique_id=691675770]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -5)

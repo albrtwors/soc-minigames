@@ -1,0 +1,120 @@
+[gd_resource type="Resource" script_class="NivelAccessControlData" load_steps=2 format=3]
+
+[ext_resource type="Script" uid="uid://csntoc67l7a2v" path="res://scripts/data/NivelAccessControlData.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id_nivel = "access_control_2"
+titulo_ui = "NIVEL 2 - REGLAS CRUZADAS"
+tiempo_limite = 55.0
+puntos_por_acierto = 120
+penalizacion_error = 60
+banco_usuarios = Array[Dictionary]([{
+"nombre": "Sofia Rivas",
+"email": "sofia.rivas@empresa.com",
+"password": "N3tw0rk!",
+"campos_requeridos": Array[String](["nombre", "email", "password"]),
+"reglas_turno": Array[Dictionary]([{
+"tipo": 0,
+"parametro": 8,
+"texto": "Contraseña debe tener al menos 8 caracteres"
+}, {
+"tipo": 1,
+"parametro": null,
+"texto": "La contraseña DEBE incluir caracteres especiales (!@#$%^&*)"
+}])
+}, {
+"nombre": "root_shell",
+"email": "root@localhost.local",
+"password": "R00t#2026",
+"campos_requeridos": Array[String](["nombre", "email"]),
+"reglas_turno": Array[Dictionary]([{
+"tipo": 2,
+"parametro": "@empresa.com",
+"texto": "Solo se permiten correos corporativos (@empresa.com)"
+}])
+}, {
+"nombre": "Denis",
+"email": "denis.c@empresa.com",
+"password": "D#5",
+"campos_requeridos": Array[String](["nombre", "password"]),
+"reglas_turno": Array[Dictionary]([{
+"tipo": 0,
+"parametro": 8,
+"texto": "Contraseña debe tener al menos 8 caracteres"
+}, {
+"tipo": 1,
+"parametro": null,
+"texto": "La contraseña DEBE incluir caracteres especiales (!@#$%^&*)"
+}])
+}, {
+"nombre": "Paula Lopez",
+"email": "paula.lopez@empresa.com",
+"password": "Cyber%2026",
+"campos_requeridos": Array[String](["nombre", "email", "password"]),
+"reglas_turno": Array[Dictionary]([{
+"tipo": 2,
+"parametro": "@empresa.com",
+"texto": "Solo se permiten correos corporativos (@empresa.com)"
+}, {
+"tipo": 1,
+"parametro": null,
+"texto": "La contraseña DEBE incluir caracteres especiales (!@#$%^&*)"
+}])
+}, {
+"nombre": "Miguel O.",
+"email": "miguel.o@empresa.com",
+"password": "password1234",
+"campos_requeridos": Array[String](["nombre", "password"]),
+"reglas_turno": Array[Dictionary]([{
+"tipo": 0,
+"parametro": 8,
+"texto": "Contraseña debe tener al menos 8 caracteres"
+}, {
+"tipo": 1,
+"parametro": null,
+"texto": "La contraseña DEBE incluir caracteres especiales (!@#$%^&*)"
+}])
+}, {
+"nombre": "Carla V.",
+"email": "carla.v@empresa.com",
+"password": "V!rtual9",
+"campos_requeridos": Array[String](["nombre", "password"]),
+"reglas_turno": Array[Dictionary]([{
+"tipo": 0,
+"parametro": 8,
+"texto": "Contraseña debe tener al menos 8 caracteres"
+}, {
+"tipo": 1,
+"parametro": null,
+"texto": "La contraseña DEBE incluir caracteres especiales (!@#$%^&*)"
+}])
+}, {
+"nombre": "anon_ops",
+"email": "anon@maildrop.cc",
+"password": "Fr0nt#3nd",
+"campos_requeridos": Array[String](["nombre", "email"]),
+"reglas_turno": Array[Dictionary]([{
+"tipo": 2,
+"parametro": "@empresa.com",
+"texto": "Solo se permiten correos corporativos (@empresa.com)"
+}])
+}, {
+"nombre": "Gabriel A.",
+"email": "gabriel.a@empresa.com",
+"password": "Tr@nsfer2026!",
+"campos_requeridos": Array[String](["nombre", "email", "password"]),
+"reglas_turno": Array[Dictionary]([{
+"tipo": 0,
+"parametro": 8,
+"texto": "Contraseña debe tener al menos 8 caracteres"
+}, {
+"tipo": 1,
+"parametro": null,
+"texto": "La contraseña DEBE incluir caracteres especiales (!@#$%^&*)"
+}, {
+"tipo": 2,
+"parametro": "@empresa.com",
+"texto": "Solo se permiten correos corporativos (@empresa.com)"
+}])
+}])

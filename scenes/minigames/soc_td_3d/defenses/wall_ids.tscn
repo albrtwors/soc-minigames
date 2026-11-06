@@ -1,7 +1,9 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene format=3 uid="uid://bizcb7ukwduq0" load_steps=4]
 
 [ext_resource type="PackedScene" path="res://scenes/minigames/soc_td_3d/defenses/base_defense_3d.tscn" id="1"]
-[ext_resource type="Script" path="res://scripts/minigames/soc_td_3d/defenses/wall_ids.gd" id="2"]
+[ext_resource type="Script" uid="uid://c3t58mqg4qaku" path="res://scripts/minigames/soc_td_3d/defenses/wall_ids.gd" id="2"]
+[ext_resource type="PackedScene" uid="uid://7bbkcevydgob" path="res://scenes/models/bastion/bastion.tscn" id="3_model_ids"]
 
 [node name="WallIds" instance=ExtResource("1")]
 script = ExtResource("2")
+model_scene = ExtResource("3_model_ids")

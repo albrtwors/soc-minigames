@@ -1,0 +1,58 @@
+[gd_scene format=3 uid="uid://denkjq2f0fbfj"]
+
+[ext_resource type="PackedScene" uid="uid://c0hwylu5tv2ix" path="res://assets/models/bullet/bullet-model.glb" id="1_j1873"]
+[ext_resource type="Shader" uid="uid://cd03lq8q86r86" path="res://scenes/models/card/card.gdshader" id="2_ckpod"]
+[ext_resource type="Script" uid="uid://swpx25w10p6t" path="res://scenes/models/soc_td_3d/bullet_model/bullet_model.gd" id="2_vaklr"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_vaklr"]
+render_priority = 0
+shader = ExtResource("2_ckpod")
+shader_parameter/neon_color = Color(0, 0.8, 1, 1)
+shader_parameter/thickness = 0.0010000000475
+shader_parameter/distance_scaling = 0.5
+shader_parameter/emission_energy = 5.0
+
+[sub_resource type="Animation" id="Animation_ckpod"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:rotation")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector3(0, 0, 0)]
+}
+
+[sub_resource type="Animation" id="Animation_vaklr"]
+resource_name = "rotating"
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:rotation")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.5, 1),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(2.9670596, 0, 0), Vector3(6.2831855, 0, 0)]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_locxt"]
+_data = {
+&"RESET": SubResource("Animation_ckpod"),
+&"rotating": SubResource("Animation_vaklr")
+}
+
+[node name="bullet-model" unique_id=195393431 instance=ExtResource("1_j1873")]
+script = ExtResource("2_vaklr")
+
+[node name="bullet__0" parent="." index="0" unique_id=2000626958]
+material_overlay = SubResource("ShaderMaterial_vaklr")
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." index="1" unique_id=390234827]
+libraries/ = SubResource("AnimationLibrary_locxt")

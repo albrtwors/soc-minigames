@@ -27,6 +27,7 @@ signal velocidad_cambiada(n: int)
 @onready var lbl_presupuesto: Label = $LblPresupuesto
 @onready var lbl_tiempo: Label = $LblTiempo
 @onready var btn_velocidad: Button = $BtnVelocidad
+@onready var cyber_log: CyberLog = $PanelLog
 
 var _costos: Dictionary = {}
 var _id_seleccionado: String = ""
@@ -36,6 +37,19 @@ var _velocidad: int = 1
 func _ready() -> void:
 	if btn_velocidad:
 		btn_velocidad.pressed.connect(_alternar_velocidad)
+
+
+## Arranca el log de sistema al iniciar una partida.
+func iniciar_logs(tiempo: float = 0.0) -> void:
+	if cyber_log:
+		cyber_log.iniciar(tiempo)
+
+
+## Convenio público: escribe una línea en el log cyber.
+##   tipos: amenaza | defensa | ataque | muerte | sistema | puntos | info
+func loguear(tipo: String, mensaje: String) -> void:
+	if cyber_log:
+		cyber_log.loguear(tipo, mensaje)
 
 
 ## Construye una carta por cada defensa del diccionario {id: costo}.

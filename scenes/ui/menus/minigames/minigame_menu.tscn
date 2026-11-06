@@ -3,11 +3,13 @@
 [ext_resource type="PackedScene" uid="uid://d34rq4trhix2t" path="res://scenes/ui/menus/minigames/minigame_card/minigame_card.tscn" id="1_34juq"]
 [ext_resource type="Script" uid="uid://ce8fss8vcrded" path="res://scripts/ui/minigames/minigame_menu/minigame_menu.gd" id="1_j7ftu"]
 [ext_resource type="FontFile" uid="uid://bqvys55l4eplu" path="res://assets/fonts/Orbitron-Black.ttf" id="1_olc83"]
-[ext_resource type="Texture2D" uid="uid://ca30fsev4jopt" path="res://assets/images/minigame_cards/phishing_card.png" id="4_5cw81"]
 [ext_resource type="FontFile" uid="uid://dwslao7f08kcp" path="res://assets/fonts/RobotoMono-Bold.ttf" id="4_h1ya4"]
 [ext_resource type="Texture2D" uid="uid://355m3nxnbjnk" path="res://assets/images/minigame_cards/tech_infraestructure.png" id="4_w1y3d"]
 [ext_resource type="Texture2D" uid="uid://bc4dv8y0yaik" path="res://assets/images/minigame_cards/Control de Interfaces.png" id="5_f7ch6"]
-[ext_resource type="Texture2D" uid="uid://crtm1mp11e06p" path="res://assets/images/minigame_cards/interface_card.png" id="6_f7ch6"]
+[ext_resource type="Texture2D" uid="uid://c7su0yxrpase8" path="res://assets/images/minigame_cards/Screenshot_20260902_090305.png" id="6_8fdei"]
+[ext_resource type="Texture2D" uid="uid://blc12r6flcioq" path="res://assets/images/minigame_cards/Screenshot_20260902_090326.png" id="7_l0oim"]
+[ext_resource type="Texture2D" uid="uid://barued6tsp36p" path="res://assets/images/minigame_cards/Screenshot_20260902_090341.png" id="8_4g7pn"]
+[ext_resource type="Texture2D" uid="uid://yh1bu78cp28r" path="res://assets/images/minigame_cards/Screenshot_20260902_090355.png" id="9_hxnaq"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_header_panel"]
 content_margin_left = 14.0
@@ -275,6 +277,7 @@ alignment = 1
 
 [node name="MinigameCard3" parent="MainPanel/VBoxContainer/HBoxContainer" unique_id=1661023643 instance=ExtResource("1_34juq")]
 layout_mode = 2
+focus_mode = 2
 minigame_id = "infrastructure_rush"
 es_en_mundo_3d = true
 requiere_enfoque_camara_3d = true
@@ -284,12 +287,13 @@ icono_imagen = ExtResource("4_w1y3d")
 
 [node name="MinigameCard2" parent="MainPanel/VBoxContainer/HBoxContainer" unique_id=94055510 instance=ExtResource("1_34juq")]
 layout_mode = 2
+focus_mode = 2
 minigame_id = "access_control"
 es_en_mundo_3d = true
 requiere_enfoque_camara_3d = true
 titulo = "Control de Interfaces"
 descripcion = "Verifica credenciales y decide quien accede al sistema"
-icono_imagen = ExtResource("5_f7ch6")
+icono_imagen = ExtResource("6_8fdei")
 
 [node name="HBoxContainer2" type="HBoxContainer" parent="MainPanel/VBoxContainer" unique_id=1510099291]
 layout_mode = 2
@@ -297,18 +301,20 @@ theme_override_constants/separation = 22
 
 [node name="MinigameCard" parent="MainPanel/VBoxContainer/HBoxContainer2" unique_id=481520060 instance=ExtResource("1_34juq")]
 layout_mode = 2
+focus_mode = 2
 minigame_id = "phishing"
 requiere_enfoque_camara_3d = true
 titulo = "Tienda de Transacciones"
 descripcion = "Evita estafas de phishing verificando certificados"
-icono_imagen = ExtResource("4_5cw81")
+icono_imagen = ExtResource("7_l0oim")
 
 [node name="MinigameCard2" parent="MainPanel/VBoxContainer/HBoxContainer2" unique_id=1707418510 instance=ExtResource("1_34juq")]
 layout_mode = 2
+focus_mode = 2
 minigame_id = "log_stream"
 titulo = "Trafico de Red"
 descripcion = "Clasifica el trafico en vivo: ignora, bloquea o aislA"
-icono_imagen = ExtResource("6_f7ch6")
+icono_imagen = ExtResource("8_4g7pn")
 
 [node name="HBoxContainer3" type="HBoxContainer" parent="MainPanel/VBoxContainer" unique_id=398172772]
 layout_mode = 2
@@ -316,19 +322,22 @@ theme_override_constants/separation = 22
 
 [node name="MinigameCard2" parent="MainPanel/VBoxContainer/HBoxContainer3" unique_id=1309704075 instance=ExtResource("1_34juq")]
 layout_mode = 2
+focus_mode = 2
 minigame_id = "cyber_tools"
 es_en_mundo_3d = true
 requiere_enfoque_camara_3d = true
 titulo = "CyberTools"
 descripcion = "Empareja herramientas de ciberseguridad con su descripcion"
-icono_imagen = ExtResource("6_f7ch6")
+icono_imagen = ExtResource("9_hxnaq")
 
 [node name="MinigameCard3" parent="MainPanel/VBoxContainer/HBoxContainer3" unique_id=1309704076 instance=ExtResource("1_34juq")]
 layout_mode = 2
+focus_mode = 2
 minigame_id = "soc_td_3d"
 es_en_mundo_3d = true
 titulo = "Sistema de Amenazas"
 descripcion = "Defiende la red por carriles: coloca defensas y frena a las amenazas"
+icono_imagen = ExtResource("5_f7ch6")
 
 [node name="HBoxContainer4" type="HBoxContainer" parent="MainPanel/VBoxContainer" unique_id=833071143]
 layout_mode = 2

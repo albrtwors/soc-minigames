@@ -7,6 +7,8 @@
 [ext_resource type="PackedScene" uid="uid://b4dql0w7i1h6j" path="res://scenes/ui/components/MarcoContenedor3D/MarcoContenedor3D.tscn" id="5_wqr4x"]
 [ext_resource type="FontFile" uid="uid://cpggr766j0hry" path="res://assets/fonts/RobotoMono-Regular.ttf" id="6_juka4"]
 [ext_resource type="FontFile" uid="uid://bqvys55l4eplu" path="res://assets/fonts/Orbitron-Black.ttf" id="7_orb83"]
+[ext_resource type="Theme" uid="uid://dtjn6ma4pgg2y" path="res://scenes/ui/menus/minigames/minigame_frame/theme_overlay_pausa.tres" id="8_ogti2"]
+[ext_resource type="FontFile" uid="uid://dwslao7f08kcp" path="res://assets/fonts/RobotoMono-Bold.ttf" id="9_s5wyt"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_fondo_play"]
 bg_color = Color(0.6, 0.6, 0.6, 0)
@@ -289,3 +291,62 @@ theme_override_styles/normal = SubResource("StyleBoxFlat_5cw81")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_5cw81")
 theme_override_styles/hover = SubResource("StyleBoxFlat_5cw81")
 text = "Salir"
+
+[node name="OverlayPausa" type="Control" parent="." unique_id=1217355677]
+process_mode = 3
+visible = false
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="FondoOscuro" type="ColorRect" parent="OverlayPausa" unique_id=1425306148]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0, 0, 0, 0.6666667)
+
+[node name="PanelPausa" type="PanelContainer" parent="OverlayPausa" unique_id=45251765]
+layout_mode = 0
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("8_ogti2")
+
+[node name="Contenido" type="VBoxContainer" parent="OverlayPausa/PanelPausa" unique_id=1920364648]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="LblTitulo" type="Label" parent="OverlayPausa/PanelPausa/Contenido" unique_id=652668450]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.2, 1, 1, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.8)
+theme_override_constants/shadow_offset_x = 0
+theme_override_constants/shadow_offset_y = 2
+theme_override_fonts/font = ExtResource("9_s5wyt")
+theme_override_font_sizes/font_size = 28
+text = "[ PAUSA ]"
+horizontal_alignment = 1
+
+[node name="LblEstado" type="Label" parent="OverlayPausa/PanelPausa/Contenido" unique_id=1250294109]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.3019608, 0.54901963, 0.9019608, 1)
+theme_override_fonts/font = ExtResource("6_juka4")
+theme_override_font_sizes/font_size = 11
+text = "SISTEMA EN ESPERA"
+
+[node name="BtnContinuar" type="Button" parent="OverlayPausa/PanelPausa/Contenido" unique_id=239525173]
+custom_minimum_size = Vector2(180, 40)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("6_juka4")
+text = "CONTINUAR"
+
+[node name="BtnSalirPausa" type="Button" parent="OverlayPausa/PanelPausa/Contenido" unique_id=1507247859]
+custom_minimum_size = Vector2(180, 40)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("6_juka4")
+text = "SALIR DEL MINIJUEGO"

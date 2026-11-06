@@ -1,0 +1,65 @@
+[gd_scene format=3 uid="uid://bdstss14dv8hl"]
+
+[ext_resource type="PackedScene" uid="uid://dxcbq2vd57fwf" path="res://assets/models/server_rack/server_rack.glb" id="1_60718"]
+[ext_resource type="Shader" uid="uid://cd03lq8q86r86" path="res://scenes/models/card/card.gdshader" id="2_bsvfi"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_isw7y"]
+render_priority = 0
+shader = ExtResource("2_bsvfi")
+shader_parameter/neon_color = Color(0, 0.8, 1, 1)
+shader_parameter/thickness = 0.02
+shader_parameter/distance_scaling = 0.5
+shader_parameter/emission_energy = 5.0
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_m7jq1"]
+albedo_color = Color(1, 1, 0.57254905, 1)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_mhik4"]
+render_priority = 0
+shader = ExtResource("2_bsvfi")
+shader_parameter/neon_color = Color(1, 1, 1, 1)
+shader_parameter/thickness = 0.025000001187500002
+shader_parameter/distance_scaling = 0.5
+shader_parameter/emission_energy = 5.0
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_ore4f"]
+height = 0.115356445
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_7lqk0"]
+size = Vector3(0.64298916, 0.6595688, 1.2458649)
+
+[node name="Sketchfab_Scene" unique_id=2032297122 instance=ExtResource("1_60718")]
+
+[node name="defaultMaterial" parent="Sketchfab_model/Collada visual scene group/Server_lp" parent_id_path=PackedInt32Array(650225576) index="0" unique_id=106106570]
+transform = Transform3D(0.89, 0, 0, 0, 0.05738166, 0.996989, 0, -0.73777187, 0.07754278, 0, 0, 0)
+material_overlay = SubResource("ShaderMaterial_isw7y")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Sketchfab_model/Collada visual scene group/Server_lp" parent_id_path=PackedInt32Array(650225576) index="1" unique_id=288148761]
+transform = Transform3D(0.35, 0, 0, 0, -1.5298987e-08, -0.35, 0, 0.35, -1.5298987e-08, 0, 0.26543462, -5.2792714e-08)
+material_override = SubResource("StandardMaterial3D_m7jq1")
+material_overlay = SubResource("ShaderMaterial_mhik4")
+mesh = SubResource("CylinderMesh_ore4f")
+
+[node name="MeshInstance3D2" type="MeshInstance3D" parent="Sketchfab_model/Collada visual scene group/Server_lp" parent_id_path=PackedInt32Array(650225576) index="2" unique_id=252994568]
+transform = Transform3D(0.35, 0, 0, 0, -1.5298987e-08, -0.35, 0, 0.35, -1.5298987e-08, 0, 0.26543462, -0.06506342)
+material_override = SubResource("StandardMaterial3D_m7jq1")
+material_overlay = SubResource("ShaderMaterial_mhik4")
+mesh = SubResource("CylinderMesh_ore4f")
+
+[node name="MeshInstance3D3" type="MeshInstance3D" parent="Sketchfab_model/Collada visual scene group/Server_lp" parent_id_path=PackedInt32Array(650225576) index="3" unique_id=298902770]
+transform = Transform3D(0.35, 0, 0, 0, -1.5298987e-08, -0.35, 0, 0.35, -1.5298987e-08, 0, 0.26543462, -0.13612673)
+material_override = SubResource("StandardMaterial3D_m7jq1")
+material_overlay = SubResource("ShaderMaterial_mhik4")
+mesh = SubResource("CylinderMesh_ore4f")
+
+[node name="MeshInstance3D4" type="MeshInstance3D" parent="Sketchfab_model/Collada visual scene group/Server_lp" parent_id_path=PackedInt32Array(650225576) index="4" unique_id=630828017]
+transform = Transform3D(0.35, 0, 0, 0, -1.5298987e-08, -0.35, 0, 0.35, -1.5298987e-08, 0, 0.26543462, 0.07097402)
+material_override = SubResource("StandardMaterial3D_m7jq1")
+material_overlay = SubResource("ShaderMaterial_mhik4")
+mesh = SubResource("CylinderMesh_ore4f")
+
+[node name="Area3D" type="Area3D" parent="." index="1" unique_id=1078235970]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Area3D" index="0" unique_id=30198812]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.007844806, 0.09305191, -0.1266484)
+shape = SubResource("BoxShape3D_7lqk0")

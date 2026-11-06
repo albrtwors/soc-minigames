@@ -52,16 +52,28 @@ func _ready() -> void:
 
 func _crear_materiales() -> void:
 	_mat_celda_par = StandardMaterial3D.new()
-	_mat_celda_par.albedo_color = Color(0.10, 0.13, 0.18)
-	_mat_celda_par.roughness = 0.9
+	_mat_celda_par.albedo_color = Color(0.015, 0.02, 0.035)
+	_mat_celda_par.roughness = 0.55
+	_mat_celda_par.metallic = 0.5
+	_mat_celda_par.emission_enabled = true
+	_mat_celda_par.emission = Color(0.03, 0.12, 0.22)
+	_mat_celda_par.emission_energy_multiplier = 0.7
 
 	_mat_celda_impar = StandardMaterial3D.new()
-	_mat_celda_impar.albedo_color = Color(0.13, 0.17, 0.23)
-	_mat_celda_impar.roughness = 0.9
+	_mat_celda_impar.albedo_color = Color(0.025, 0.035, 0.06)
+	_mat_celda_impar.roughness = 0.55
+	_mat_celda_impar.metallic = 0.5
+	_mat_celda_impar.emission_enabled = true
+	_mat_celda_impar.emission = Color(0.03, 0.12, 0.22)
+	_mat_celda_impar.emission_energy_multiplier = 0.7
 
 	_mat_borde = StandardMaterial3D.new()
-	_mat_borde.albedo_color = Color(0.02, 0.04, 0.08)
-	_mat_borde.roughness = 1.0
+	_mat_borde.albedo_color = Color(0.0, 0.005, 0.012)
+	_mat_borde.roughness = 0.4
+	_mat_borde.metallic = 0.6
+	_mat_borde.emission_enabled = true
+	_mat_borde.emission = Color(0.15, 0.65, 1.0)
+	_mat_borde.emission_energy_multiplier = 1.6
 
 	_mat_fantasma_valido = StandardMaterial3D.new()
 	_mat_fantasma_valido.albedo_color = Color(0.1, 0.9, 0.3, 0.45)

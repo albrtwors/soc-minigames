@@ -10,7 +10,7 @@ signal minijuego_completado(puntos: int)
 @onready var lbl_monto: Label = $MainLayout/HSplitContainer/PanelDocumento/MarginContainer/VBoxContainer/HeaderGrid/LblMonto
 @onready var txt_cuerpo: RichTextLabel = $MainLayout/HSplitContainer/PanelDocumento/MarginContainer/VBoxContainer/ScrollContainer/TxtCuerpo
 @onready var lbl_hash_impreso: Label = $MainLayout/HSplitContainer/PanelDocumento/MarginContainer/VBoxContainer/LblHashImpreso
-@onready var icon_ssl: TextureRect = $MainLayout/HSplitContainer/PanelDocumento/MarginContainer/VBoxContainer/HeaderGrid/IconSSL
+@onready var icon_ssl: TextureRect = $MainLayout/HSplitContainer/PanelDocumento/MarginContainer/VBoxContainer/HeaderGrid/HBoxContainer/IconSSL
 
 # Nodos UI de Herramientas y Consola SOC
 @onready var status_hash: Label = $MainLayout/HSplitContainer/PanelMando/MarginContainer/VBoxContainer/StatusHash
@@ -76,6 +76,28 @@ func inicializar_minijuego(config_nivel: NivelBaseData, _numero_nivel: int = 1) 
 		_cargar_item_actual()
 	else:
 		push_error("El recurso pasado a Phishing no es de tipo NivelPhishingArcadeData")
+
+func get_assistant_state() -> Dictionary:
+	var visible := {}
+	if indice_item_actual < lista_items.size():
+		var item: Dictionary = lista_items[indice_item_actual]
+		visible = {
+			"emisor": item.get("emisor", ""),
+			"receptor": item.get("receptor", ""),
+			"asunto": item.get("asunto", ""),
+			"monto": item.get("monto", ""),
+			"hash_impreso": item.get("hash_impreso", ""),
+			"ssl_valido": bool(item.get("ssl_valido", true)),
+			"hash_ya_verificado": false,
+		}
+	return {
+		"minijuego": "phishing",
+		"documento_actual": indice_item_actual + 1,
+		"total_documentos": lista_items.size(),
+		"puntos": puntos_acumulados,
+		"correo_visible": visible,
+	}
+
 
 func _cargar_item_actual() -> void:
 	if indice_item_actual >= lista_items.size():

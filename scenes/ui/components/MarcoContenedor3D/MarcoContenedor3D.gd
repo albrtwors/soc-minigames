@@ -38,6 +38,7 @@ func clear_scene_3d() -> void:
 		child.queue_free()
 
 func _on_cerrar() -> void:
+	return
 	animar_entrada = false
 	var tween = create_tween().set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_BACK)
 	tween.set_parallel(true)

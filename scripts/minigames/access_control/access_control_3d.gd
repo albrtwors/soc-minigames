@@ -121,6 +121,26 @@ func _cargar_fallback_pruebas() -> void:
 	_procesar_siguiente_usuario()
 
 # --- 2. SISTEMA DE REGLAS DINÁMICAS Y MÚLTIPLES ---
+func get_assistant_state() -> Dictionary:
+	var visible := {}
+	if indice_usuario_actual < lista_usuarios_turno.size():
+		var usuario: Dictionary = lista_usuarios_turno[indice_usuario_actual]
+		visible = {
+			"nombre": usuario.get("nombre", ""),
+			"email": usuario.get("email", ""),
+			"password": usuario.get("password", ""),
+			"campos_requeridos": usuario.get("campos_requeridos", []),
+		}
+	return {
+		"minijuego": "access_control",
+		"turno_actual": indice_usuario_actual + 1,
+		"total_turnos": lista_usuarios_turno.size(),
+		"puntos": puntos_actuales,
+		"reglas_activas": reglas_activas,
+		"credenciales_visibles": visible,
+	}
+
+
 func _generar_reglas_aleatorias_turno() -> Array[Dictionary]:
 	var nuevas_reglas: Array[Dictionary] = []
 	

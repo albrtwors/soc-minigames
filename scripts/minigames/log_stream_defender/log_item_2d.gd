@@ -7,6 +7,7 @@ extends Panel
 signal log_perdido(log_item: Control)
 
 var texto: String = ""
+var carril_asignado: int = 0
 var respuesta_correcta: int = 0
 var velocidad_caida: float = 0.0
 var limite_y: float = 0.0

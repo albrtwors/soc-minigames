@@ -55,6 +55,15 @@ func _unhandled_input(event: InputEvent) -> void:
 			color_seleccionado = lista_colores[idx]
 			_actualizar_label_color()
 
+func get_assistant_state() -> Dictionary:
+	return {
+		"minijuego": "configuracion_cables",
+		"color_seleccionado": color_seleccionado,
+		"conexiones_actuales": conexiones_actuales,
+		"victoria_alcanzada": victoria_alcanzada,
+	}
+
+
 func cargar_nivel(data: NivelConfigData) -> void:
 	nivel_data = data
 	victoria_alcanzada = false

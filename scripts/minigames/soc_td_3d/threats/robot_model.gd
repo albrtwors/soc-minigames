@@ -1,38 +1,52 @@
 # res://scripts/minigames/soc_td_3d/threats/robot_model.gd
 # ============================================================
-# MODELO DEL ROBOT DE AMENAZA — controla animaciones y color
+# MODELO DEL ROBOT DE AMENAZA — hereda de ModelSlot3D
 # ============================================================
-# Adjunto al nodo raíz del GLB del robot ("base_robot"). Expone:
+# Mantiene la API anterior (reproducir / cambiar_color) pero ahora
+# se basa en ModelSlot3D, por lo que:
+#   - `model_scene` es exportado: cámbialo para usar otro modelo 3D.
+#   - Se espera un AnimationPlayer en el modelo con clips del convenio:
+#     "walking", "punching", "idle", "destroy", "spawn", "build".
 #
-#   reproducir(nombre, en_bucle)  -> reproduce una animación del
-#       AnimationPlayer. Si el nombre no existe, NO hace nada.
-#   cambiar_color(color)          -> busca el nodo "Object_38" (el cuerpo
-#       del robot) y le asigna un material de superficie con el color.
-extends Node3D
+# API de compatibilidad (igual que antes):
+#   reproducir(nombre, en_bucle)   -> animación
+#   cambiar_color(color)           -> pinta el cuerpo
+#   get_mundo_aabb()               -> AABB en coordenadas globales
+extends "res://scripts/minigames/soc_td_3d/model_slot_3d.gd"
 class_name RobotModel
 
 ## Nombre del nodo que contiene el cuerpo del robot en el GLB.
 @export var nombre_cuerpo: String = "Object_7"
 
-@onready var _anim: AnimationPlayer = $AnimationPlayer
+
+func _ready() -> void:
+	_cuerpo_nombre = nombre_cuerpo
+	if not model_root:
+		# Sin model_scene: el nodo base_robot YA contiene el GLB animado.
+		# Localizamos su AnimationPlayer para conservar las animaciones.
+		_buscar_animator(self)
+	# Animación por defecto al entrar.
+	reproducir_animacion("walking")
 
 
-## Reproduce una animación (en bucle por defecto).
-## Si el nombre no existe, no hace nada.
+func _mapeo_animaciones() -> Dictionary:
+	return {
+		"walking": "walking",
+		"punching": "punching",
+		"idle": "idle",
+		"destroy": "destroy",
+		"spawn": "spawn",
+		"build": "build",
+	}
+
+
+## API de compatibilidad con el antiguo RobotModel.
 func reproducir(nombre: String, en_bucle: bool = true) -> void:
-	if not _anim or not _anim.has_animation(nombre):
-		return
-	_anim.get_animation(nombre).loop_mode = Animation.LOOP_LINEAR if en_bucle else Animation.LOOP_NONE
-	_anim.play(nombre)
+	reproducir_animacion(nombre, en_bucle)
 
 
-## Aplica el color al cuerpo del robot (nodo "Object_38") como material de
-## superficie. Si el nodo no existe, no hace nada.
-func cambiar_color(color: Color) -> void:
-	var cuerpo := find_child(nombre_cuerpo, true, false) as MeshInstance3D
-	if not cuerpo or not cuerpo.mesh:
-		return
-	var material := StandardMaterial3D.new()
-	material.albedo_color = color
-	for idx in range(cuerpo.mesh.get_surface_count()):
-		cuerpo.set_surface_override_material(idx, material)
+## Devuelve el AABB del modelo en coordenadas globales.
+func get_mundo_aabb() -> AABB:
+	if not model_root:
+		return AABB()
+	return model_root.global_transform * model_root.get_aabb()

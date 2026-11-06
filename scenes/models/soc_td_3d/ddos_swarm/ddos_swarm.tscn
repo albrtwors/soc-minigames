@@ -1,0 +1,54 @@
+[gd_scene format=3 uid="uid://5vv3m42twh4s"]
+
+[ext_resource type="PackedScene" uid="uid://dkn3cso5qagba" path="res://assets/models/robots/robot_with_attack.glb" id="1_8qyui"]
+[ext_resource type="Script" uid="uid://d3tfvgapyb0r1" path="res://scripts/minigames/soc_td_3d/threats/robot_model.gd" id="2_hmnhe"]
+[ext_resource type="Shader" uid="uid://cd03lq8q86r86" path="res://scenes/models/card/card.gdshader" id="3_tcfar"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_72cti"]
+render_priority = 0
+shader = ExtResource("3_tcfar")
+shader_parameter/neon_color = Color(0.112768345, 0.87582874, 7.70092e-07, 1)
+shader_parameter/thickness = 0.0400000019
+shader_parameter/distance_scaling = 0.5
+shader_parameter/emission_energy = 5.0
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_7f2p1"]
+albedo_color = Color(0, 0.5842128, 0.27597514, 1)
+metallic = 0.2
+
+[node name="base_robot" unique_id=562416924 instance=ExtResource("1_8qyui")]
+transform = Transform3D(0.4, 0, 0, 0, 0.19, 0, 0, 0, 0.295, 1.2118826, 0, 0)
+script = ExtResource("2_hmnhe")
+
+[node name="Skeleton3D" parent="GLTF_created_0" parent_id_path=PackedInt32Array(1457893750) index="0" unique_id=1794648225]
+bones/1/position = Vector3(-7.1525574e-07, 1.9854915, -4.904903e-07)
+bones/1/rotation = Quaternion(-2.9517743e-14, -0.7071068, 3.4542037e-14, 0.7071068)
+bones/7/position = Vector3(-1.7764731e-09, 0.5405706, 1.0180065e-07)
+bones/7/rotation = Quaternion(-0.5746747, -0.13603406, -0.2541604, 0.7659284)
+bones/8/rotation = Quaternion(-0.1428947, -0.027506417, -0.18796046, 0.9713369)
+bones/9/position = Vector3(-4.1441095e-07, 0.57421744, 3.426708e-07)
+bones/9/rotation = Quaternion(-0.012888276, -0.00037063006, -0.0937303, 0.9955141)
+bones/11/position = Vector3(6.486909e-09, 0.5405702, -2.2280722e-07)
+bones/11/rotation = Quaternion(-0.4982536, -0.34317416, -0.1486778, 0.7822211)
+bones/12/rotation = Quaternion(-0.14225298, 0.031312544, 0.21129958, 0.9665072)
+bones/13/position = Vector3(-4.248089e-08, 0.57421756, -2.1293353e-08)
+bones/13/rotation = Quaternion(-0.012896571, -0.00014190457, -0.1078364, 0.994085)
+bones/14/rotation = Quaternion(4.1028454e-08, 1.9170078e-07, 0.987362, -0.15848087)
+bones/15/rotation = Quaternion(-3.1166888e-07, 1.6755865e-07, 0.12667876, 0.9919438)
+bones/16/rotation = Quaternion(3.7170275e-07, 2.9263834e-08, -0.73165125, 0.6816792)
+bones/17/rotation = Quaternion(-6.208211e-08, 3.3511956e-08, -0.43192157, 0.9019112)
+bones/18/rotation = Quaternion(0.94117206, -0.33792776, 8.613674e-08, -5.4224273e-07)
+bones/19/rotation = Quaternion(-9.230939e-07, -9.213454e-08, -0.2757402, 0.96123224)
+bones/20/rotation = Quaternion(7.1498016e-07, -4.070821e-07, 0.5824798, 0.81284523)
+bones/21/rotation = Quaternion(9.550707e-08, 3.0157875e-07, 0.2581164, 0.9661139)
+bones/22/position = Vector3(-0.32744575, 0.23384382, 0.94815713)
+bones/22/rotation = Quaternion(0.36684412, -0.6045043, -0.3668439, 0.6045044)
+bones/23/position = Vector3(-3.3838665, 1.3736218, -1.3816229)
+bones/24/position = Vector3(0.32744408, 0.21552864, -0.7475917)
+bones/24/rotation = Quaternion(0.61319554, 0.35212412, 0.6131953, 0.35212418)
+bones/25/position = Vector3(-2.7289765, 1.3736217, -1.3816229)
+
+[node name="Object_7" parent="GLTF_created_0/Skeleton3D" index="0" unique_id=1815398760]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0, 0, 0)
+material_overlay = SubResource("ShaderMaterial_72cti")
+surface_material_override/0 = SubResource("StandardMaterial3D_7f2p1")

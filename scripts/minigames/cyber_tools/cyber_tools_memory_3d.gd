@@ -2,7 +2,10 @@ extends Node3D
 
 signal minijuego_completado(puntos: int)
 
+enum Modo { MANUAL, AUTOMATICO }
+
 @export var card_scene: PackedScene
+@export var modo: Modo = Modo.MANUAL
 
 var grid_filas: int = 3
 var grid_columnas: int = 4
@@ -11,19 +14,26 @@ var penalizacion_error: int = 25
 var banco_herramientas: Array[Dictionary] = []
 
 var cartas_reveladas: Array[Node] = []
+var cartas_manuales: Array[Node] = []
 var pares_encontrados: int = 0
 var puntos_actuales: int = 0
 var procesando_evaluacion: bool = false
 var total_pares: int = 0
 
-const ESPACIO_X: float = 0.035
-const ESPACIO_Z: float = 0.045
+const ESCALA_CARTA: float = 0.8
+const FACTOR_ESPACIADO: float = 1.25
+const MARGEN_CAMARA: float = 1.15
 
 func _ready() -> void:
-	_setup_camara_y_luz()
 	_cargar_banco_predeterminado()
-	if card_scene:
-		generar_tablero()
+	if not card_scene:
+		return
+	match modo:
+		Modo.AUTOMATICO:
+			_setup_camara_y_luz()
+			generar_tablero()
+		Modo.MANUAL:
+			generar_tablero_manual()
 
 func _setup_camara_y_luz() -> void:
 	var cam = $Camera3D
@@ -32,8 +42,8 @@ func _setup_camara_y_luz() -> void:
 		cam.rotation_degrees = Vector3(-90, 0, 0)
 		cam.projection = Camera3D.PROJECTION_ORTHOGONAL
 		cam.size = 0.15
-		cam.near = 0.2
-		cam.far = 10.0
+		cam.near = 0.0000000001
+		cam.far = 100
 	var luz = $DirectionalLight3D
 	if luz:
 		luz.position = Vector3(0, 5, 0)
@@ -54,8 +64,23 @@ func inicializar_minijuego(data_nivel: NivelArcadeData) -> void:
 	else:
 		_cargar_banco_predeterminado()
 
-	_limpiar_tablero()
-	generar_tablero()
+	match modo:
+		Modo.AUTOMATICO:
+			_limpiar_tablero()
+			generar_tablero()
+		Modo.MANUAL:
+			_limpiar_tablero_manual()
+			generar_tablero_manual()
+
+func get_assistant_state() -> Dictionary:
+	return {
+		"minijuego": "cyber_tools",
+		"pares_encontrados": pares_encontrados,
+		"total_pares": total_pares,
+		"cartas_reveladas_ahora": cartas_reveladas.size(),
+		"puntos": puntos_actuales,
+	}
+
 
 func generar_tablero() -> void:
 	if not card_scene:
@@ -86,18 +111,72 @@ func generar_tablero() -> void:
 	datos_nombres.shuffle()
 	datos_descripciones.shuffle()
 
-	var centro_x = (total_pares - 1) * ESPACIO_X * 0.5
+	var tamano_carta := _medir_tamano_carta()
+	var espaciado_x := tamano_carta.x * FACTOR_ESPACIADO
+	var espaciado_z := tamano_carta.y * FACTOR_ESPACIADO
+	var centro_x = (total_pares - 1) * espaciado_x * 0.5
 
 	for i in total_pares:
-		var x_pos = i * ESPACIO_X - centro_x
-		_instanciar_carta(datos_nombres[i], Vector3(x_pos, 0.001, -ESPACIO_Z * 0.5))
-		_instanciar_carta(datos_descripciones[i], Vector3(x_pos, 0.001, ESPACIO_Z * 0.5))
+		var x_pos = i * espaciado_x - centro_x
+		_instanciar_carta(datos_nombres[i], Vector3(x_pos, 0.001, -espaciado_z * 0.5))
+		_instanciar_carta(datos_descripciones[i], Vector3(x_pos, 0.001, espaciado_z * 0.5))
+
+	_ajustar_camara_al_tablero()
+
+func _medir_tamano_carta() -> Vector2:
+	var card = card_scene.instantiate()
+	card.scale = Vector3(ESCALA_CARTA, ESCALA_CARTA, ESCALA_CARTA)
+	$GridSlots.add_child(card)
+	var tamano := Vector2(0.5, 0.5)
+	if card.has_method("obtener_tamano_mundo"):
+		var t: Vector2 = card.obtener_tamano_mundo()
+		if t.x > 0.0 and t.y > 0.0:
+			tamano = t
+	$GridSlots.remove_child(card)
+	card.queue_free()
+	return tamano
+
+func _ajustar_camara_al_tablero() -> void:
+	var cam = $Camera3D
+	if not cam:
+		return
+	var contenedor = $GridSlots
+	if contenedor == null or contenedor.get_child_count() == 0:
+		return
+
+	var min_x := INF
+	var max_x := -INF
+	var min_z := INF
+	var max_z := -INF
+	for card in contenedor.get_children():
+		var pos: Vector3 = card.position
+		var medio: Vector2 = card.obtener_tamano_mundo() * 0.5
+		min_x = min(min_x, pos.x - medio.x)
+		max_x = max(max_x, pos.x + medio.x)
+		min_z = min(min_z, pos.z - medio.y)
+		max_z = max(max_z, pos.z + medio.y)
+
+	var centro := Vector3((min_x + max_x) * 0.5, cam.position.y, (min_z + max_z) * 0.5)
+	var alto_necesario := max_z - min_z
+	var ancho_necesario := max_x - min_x
+	var aspecto := _ratio_aspecto_camara(cam)
+
+	cam.position = centro
+	cam.size = max(alto_necesario, ancho_necesario / aspecto) * MARGEN_CAMARA
+
+func _ratio_aspecto_camara(cam: Camera3D) -> float:
+	var viewport = cam.get_viewport()
+	if viewport:
+		var rect := viewport.get_visible_rect()
+		if rect.size.x > 0.0 and rect.size.y > 0.0:
+			return rect.size.x / rect.size.y
+	return 16.0 / 9.0
 
 func _instanciar_carta(data: Dictionary, pos: Vector3) -> Node:
 	var card = card_scene.instantiate()
 	$GridSlots.add_child(card)
 	card.position = pos
-	card.scale = Vector3(0.8, 0.8, 0.8)
+	card.scale = Vector3(ESCALA_CARTA, ESCALA_CARTA, ESCALA_CARTA)
 	card.rotation_degrees = Vector3(0.0, 0.0, 0.0)
 
 	if card.has_method("setup"):
@@ -115,6 +194,61 @@ func _limpiar_tablero() -> void:
 		return
 	for child in contenedor.get_children():
 		child.queue_free()
+
+func generar_tablero_manual() -> void:
+	if not card_scene:
+		return
+	var contenedor = get_node_or_null("GridSlotsImproved")
+	if not contenedor:
+		push_warning("Modo manual: no se encontro GridSlotsImproved")
+		return
+
+	_limpiar_tablero_manual()
+
+	total_pares = (grid_filas * grid_columnas) / 2
+	if banco_herramientas.is_empty():
+		_cargar_banco_predeterminado()
+	banco_herramientas.shuffle()
+
+	var herramientas = banco_herramientas.slice(0, total_pares)
+
+	var datos: Array[Dictionary] = []
+	for tool in herramientas:
+		datos.append({"id": tool.get("id", 0), "es_concepto": false, "texto": tool.get("nombre", "")})
+		datos.append({"id": tool.get("id", 0), "es_concepto": true, "texto": tool.get("descripcion", "")})
+	datos.shuffle()
+
+	var markers: Array[Node] = []
+	for child in contenedor.get_children():
+		if child is Marker3D:
+			markers.append(child)
+
+	for i in datos.size():
+		if i >= markers.size():
+			break
+		_instanciar_carta_en_marker(markers[i], datos[i])
+
+func _instanciar_carta_en_marker(marker: Marker3D, data: Dictionary) -> Node:
+	var card = card_scene.instantiate()
+	$GridSlotsImproved.add_child(card)
+	card.global_transform = marker.global_transform
+	card.scale = Vector3(ESCALA_CARTA, ESCALA_CARTA, ESCALA_CARTA)
+
+	if card.has_method("setup"):
+		card.setup(data["id"], data["es_concepto"], data["texto"])
+	if card.has_signal("carta_levantada"):
+		card.carta_levantada.connect(_on_carta_levantada)
+	if card.has_signal("carta_bajada"):
+		card.carta_bajada.connect(_on_carta_bajada)
+
+	cartas_manuales.append(card)
+	return card
+
+func _limpiar_tablero_manual() -> void:
+	for card in cartas_manuales:
+		if is_instance_valid(card):
+			card.queue_free()
+	cartas_manuales.clear()
 
 func _on_carta_levantada(carta: Node) -> void:
 	if procesando_evaluacion:

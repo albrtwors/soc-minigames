@@ -1,0 +1,19 @@
+[gd_scene format=3 uid="uid://cbqx3sx7pq4dp"]
+
+[ext_resource type="PackedScene" uid="uid://b6hffvpc3wyqd" path="res://assets/models/firewall/firewall.glb" id="1_orfug"]
+[ext_resource type="Shader" uid="uid://cd03lq8q86r86" path="res://scenes/models/card/card.gdshader" id="2_7pjsp"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_orfug"]
+render_priority = 0
+shader = ExtResource("2_7pjsp")
+shader_parameter/neon_color = Color(0, 0.8, 1, 1)
+shader_parameter/thickness = 0.1150000054625
+shader_parameter/distance_scaling = 0.5
+shader_parameter/emission_energy = 5.0
+
+[node name="firewall" unique_id=1256072885 instance=ExtResource("1_orfug")]
+transform = Transform3D(1.4139186, -0.24506949, 0, 0.24506949, 1.4139186, 0, 0, 0, 1.435, 0, 0, -0.19556487)
+
+[node name="Cube_M_Bricks_Var_3_0" parent="." index="0" unique_id=45884582]
+transform = Transform3D(0.0018684153, 0.086957805, 3.801046e-09, 0, -3.802891e-09, 0.087, 0.059970897, -0.002709202, -1.1842298e-10, 0, 0.313537, 0)
+material_overlay = SubResource("ShaderMaterial_orfug")

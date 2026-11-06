@@ -1,0 +1,27 @@
+[gd_scene format=3 uid="uid://dcuf2f5y20bdu"]
+
+[ext_resource type="PackedScene" uid="uid://b6hffvpc3wyqd" path="res://assets/models/firewall/firewall.glb" id="1_e853b"]
+[ext_resource type="Shader" uid="uid://cd03lq8q86r86" path="res://scenes/models/card/card.gdshader" id="2_kb7dv"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_kb7dv"]
+render_priority = 0
+shader = ExtResource("2_kb7dv")
+shader_parameter/neon_color = Color(2.0455569e-07, 0.41493037, 0.13251576, 1)
+shader_parameter/thickness = 0.1190000056525
+shader_parameter/distance_scaling = 0.5
+shader_parameter/emission_energy = 5.0
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_kb7dv"]
+size = Vector3(4.133602, 1.1003876, 2.2571106)
+
+[node name="firewall" unique_id=1256072885 instance=ExtResource("1_e853b")]
+
+[node name="Cube_M_Bricks_Var_3_0" parent="." index="0" unique_id=45884582]
+transform = Transform3D(0.31374466, 0, 0, 0, 0.42878675, 0.15352614, 0, -0.15352614, 0.42878675, -0.22438097, 0.27475908, -0.09370251)
+material_overlay = SubResource("ShaderMaterial_kb7dv")
+
+[node name="Area3D" type="Area3D" parent="." index="1" unique_id=1560864644]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Area3D" index="0" unique_id=976628370]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.64869654, 0.5454941, 0.8313365)
+shape = SubResource("BoxShape3D_kb7dv")

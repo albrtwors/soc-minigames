@@ -47,8 +47,10 @@ signal minijuego_completado_global(id_minijuego: String, score_final: int)
 		"res://scripts/data/cyber_tools_levels/nivel_1.tres"
 	],
 	"access_control": [
-		"res://scripts/data/cyber_tools_levels/tutorial_access_control.tres",
-		"res://scripts/data/cyber_tools_levels/nivel_1.tres"
+		"res://scripts/data/access_control/tutorial_access_control.tres",
+		"res://scripts/data/access_control/nivel_1.tres",
+		"res://scripts/data/access_control/nivel_2.tres",
+		"res://scripts/data/access_control/nivel_3.tres"
 	],
 	"log_stream": [
 		"res://scripts/data/log_defender_levels/tutorial_log_stream.tres",
@@ -112,12 +114,19 @@ signal minijuego_completado_global(id_minijuego: String, score_final: int)
 
 @onready var btn_volver_menu: Button = $BtnSalir if has_node("BtnSalir") else null
 
+# Overlay de pausa
+@onready var overlay_pausa: Control = $OverlayPausa if has_node("OverlayPausa") else null
+@onready var btn_continuar_pausa: Button = $OverlayPausa/PanelPausa/Contenido/BtnContinuar if has_node("OverlayPausa/PanelPausa/Contenido/BtnContinuar") else null
+@onready var btn_salir_pausa: Button = $OverlayPausa/PanelPausa/Contenido/BtnSalirPausa if has_node("OverlayPausa/PanelPausa/Contenido/BtnSalirPausa") else null
+
 # Variables del Estado
 var timer_arcade: Timer
 var minijuego_id_actual: String = ""
 var indice_nivel_actual: int = 0
+var ruta_nivel_actual: String = ""
 var score_actual: int = 0
 var en_partida_activa: bool = false
+var en_pausa: bool = false
 var puzzle_actual: Node = null
 var es_minijuego_en_mundo_3d: bool = false
 var requiere_camara_3d: bool = false
@@ -129,10 +138,16 @@ func _ready() -> void:
 	add_child(timer_arcade)
 
 	# Conexión de Botones de la BottomBar
-	if btn_pausa: btn_pausa.pressed.connect(_on_salir_pressed)
+	if btn_pausa: btn_pausa.pressed.connect(_on_pausa_pressed)
 	if btn_anterior: btn_anterior.pressed.connect(_on_nivel_anterior_pressed)
 	if btn_siguiente: btn_siguiente.pressed.connect(_on_nivel_siguiente_pressed)
 	if btn_tutorial: btn_tutorial.pressed.connect(_on_tutorial_pressed)
+	
+	# Overlay de pausa
+	if overlay_pausa and btn_continuar_pausa:
+		btn_continuar_pausa.pressed.connect(_reanudar_juego)
+	if overlay_pausa and btn_salir_pausa:
+		btn_salir_pausa.pressed.connect(_on_salir_pressed)
 	
 	if btn_volver_menu: 
 		btn_volver_menu.pressed.connect(_on_volver_menu_pressed)
@@ -142,7 +157,14 @@ func _ready() -> void:
 		
 	if lbl_score:
 		lbl_score.pivot_offset = lbl_score.size / 2.0
-		
+
+	# El botón del Mentor SOC se ancla junto al timer inferior.
+	if lbl_timer:
+		lbl_timer.add_to_group("mentor_timer_anchor")
+		var stats_widget := lbl_timer.get_parent().get_parent()
+		if stats_widget is Control:
+			stats_widget.add_to_group("mentor_stats_anchor")
+
 	_limpiar_pantalla()
 
 func _process(_delta: float) -> void:
@@ -161,6 +183,7 @@ func abrir_minijuego(id_minijuego: String, es_en_mundo_3d: bool = false, enfocar
 
 func _mostrar_grid_niveles() -> void:
 	_detener_partida()
+	AssistantContext.limpiar()
 	_limpiar_pantalla()
 	
 	show()
@@ -211,9 +234,12 @@ func _cargar_nivel_por_indice(idx: int) -> void:
 	var rutas = level_data_resources.get(minijuego_id_actual, [])
 	
 	if idx < 0 or idx >= rutas.size():
+		AssistantContext.limpiar()
 		_mostrar_grid_niveles()
 		return
 
+	AssistantContext.limpiar()
+	ruta_nivel_actual = rutas[idx]
 	_actualizar_estado_botones_navegacion()
 
 	var res_data = load(rutas[idx])
@@ -240,9 +266,11 @@ func _iniciar_tutorial(data: NivelTutorialData) -> void:
 		var modal = modal_tutorial_scene.instantiate()
 		modal_container.add_child(modal)
 		modal.setup_tutorial(data)
+		AssistantContext.registrar(minijuego_id_actual, indice_nivel_actual, ruta_nivel_actual, data, modal)
 		_animar_aparicion_modal(modal)
 		
 		modal.tutorial_completado.connect(func():
+			AssistantContext.limpiar()
 			_limpiar_pantalla()
 			_cargar_nivel_por_indice(indice_nivel_actual + 1)
 		, CONNECT_ONE_SHOT)
@@ -329,6 +357,8 @@ func _iniciar_partida_arcade(data: NivelArcadeData) -> void:
 	elif puzzle.has_method("cargar_nivel"):
 		puzzle.cargar_nivel(data)
 
+	AssistantContext.registrar(minijuego_id_actual, indice_nivel_actual, ruta_nivel_actual, data, puzzle)
+
 	en_partida_activa = true
 	timer_arcade.start(data.tiempo_limite)
 
@@ -381,6 +411,7 @@ func _on_tiempo_agotado() -> void:
 
 # --- 6. POPUP DE RESULTADOS Y ANIMACIONES ---
 func _mostrar_popup_resultado() -> void:
+	AssistantContext.limpiar()
 	hud.hide()
 	
 	if not modal_score_scene:
@@ -443,6 +474,7 @@ func _animar_fade_fondo(mostrar: bool) -> void:
 
 # --- 7. LIMPIEZA Y SALIDA ---
 func _detener_partida() -> void:
+	_reanudar_juego()
 	en_partida_activa = false
 	timer_arcade.stop()
 
@@ -465,13 +497,40 @@ func _limpiar_pantalla() -> void:
 		modal_container.remove_child(child)
 		child.queue_free()
 
+func _on_pausa_pressed() -> void:
+	# Solo se puede pausar durante una partida activa
+	if not en_partida_activa:
+		return
+	if en_pausa:
+		_reanudar_juego()
+	else:
+		_pausar_juego()
+
+func _pausar_juego() -> void:
+	if en_pausa: return
+	en_pausa = true
+	get_tree().paused = true
+	if overlay_pausa:
+		overlay_pausa.show()
+		if btn_continuar_pausa:
+			btn_continuar_pausa.grab_focus()
+
+func _reanudar_juego() -> void:
+	if not en_pausa: return
+	en_pausa = false
+	get_tree().paused = false
+	if overlay_pausa:
+		overlay_pausa.hide()
+
 func _on_salir_pressed() -> void:
+	_reanudar_juego()
 	if hud.visible:
 		_mostrar_grid_niveles()
 	else:
 		_on_volver_menu_pressed()
 
 func _on_volver_menu_pressed() -> void:
+	AssistantContext.limpiar()
 	if requiere_camara_3d or es_minijuego_en_mundo_3d:
 		solicitar_camara_3d.emit(minijuego_id_actual, false)
 

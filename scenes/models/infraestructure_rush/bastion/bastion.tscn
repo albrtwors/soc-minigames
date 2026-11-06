@@ -1,0 +1,38 @@
+[gd_scene format=3 uid="uid://dycl4qnuskwtd"]
+
+[ext_resource type="PackedScene" uid="uid://cvg3gypmk2re7" path="res://assets/models/bastion/servers_-_data_center.glb" id="1_m22pv"]
+[ext_resource type="Shader" uid="uid://cd03lq8q86r86" path="res://scenes/models/card/card.gdshader" id="2_lot8l"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_0ophk"]
+render_priority = 0
+shader = ExtResource("2_lot8l")
+shader_parameter/neon_color = Color(4.6205523e-06, 0.8091491, 0.9501148, 1)
+shader_parameter/thickness = 0.02
+shader_parameter/distance_scaling = 0.5
+shader_parameter/emission_energy = 5.0
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_lot8l"]
+size = Vector3(0.82884216, 0.74398804, 0.53570557)
+
+[node name="Sketchfab_Scene" unique_id=1736702385 instance=ExtResource("1_m22pv")]
+
+[node name="node_0_Material_001_0" parent="Sketchfab_model/6fba3f969e02445cbfe81d67e65be3f8_fbx/RootNode/node_0" parent_id_path=PackedInt32Array(444737606) index="0" unique_id=1416212208]
+material_overlay = SubResource("ShaderMaterial_0ophk")
+
+[node name="node_0_Material_001_02" parent="Sketchfab_model/6fba3f969e02445cbfe81d67e65be3f8_fbx/RootNode/node_0" parent_id_path=PackedInt32Array(444737606) index="1" unique_id=61466349]
+material_overlay = SubResource("ShaderMaterial_0ophk")
+
+[node name="node_0_Material_001_03" parent="Sketchfab_model/6fba3f969e02445cbfe81d67e65be3f8_fbx/RootNode/node_0" parent_id_path=PackedInt32Array(444737606) index="2" unique_id=2101442649]
+material_overlay = SubResource("ShaderMaterial_0ophk")
+
+[node name="node_0_Material_001_04" parent="Sketchfab_model/6fba3f969e02445cbfe81d67e65be3f8_fbx/RootNode/node_0" parent_id_path=PackedInt32Array(444737606) index="3" unique_id=949040959]
+material_overlay = SubResource("ShaderMaterial_0ophk")
+
+[node name="node_0_Material_001_05" parent="Sketchfab_model/6fba3f969e02445cbfe81d67e65be3f8_fbx/RootNode/node_0" parent_id_path=PackedInt32Array(444737606) index="4" unique_id=821967149]
+material_overlay = SubResource("ShaderMaterial_0ophk")
+
+[node name="Area3D" type="Area3D" parent="." index="1" unique_id=1635434173]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Area3D" index="0" unique_id=2061391315]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.005018592, 0.3672943, -0.029365987)
+shape = SubResource("BoxShape3D_lot8l")

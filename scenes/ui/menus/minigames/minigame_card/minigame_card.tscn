@@ -1,6 +1,5 @@
 [gd_scene format=3 uid="uid://d34rq4trhix2t"]
 
-[ext_resource type="Texture2D" uid="uid://csem7nwg5y01a" path="res://assets/images/minigame_cards/config_card.png" id="1_2kejd"]
 [ext_resource type="Script" uid="uid://d1tyjyrr1vfhh" path="res://scripts/ui/minigames/minigame_card/minigame_card.gd" id="1_4ugjh"]
 [ext_resource type="FontFile" uid="uid://dwslao7f08kcp" path="res://assets/fonts/RobotoMono-Bold.ttf" id="2_4ugjh"]
 [ext_resource type="FontFile" uid="uid://cpggr766j0hry" path="res://assets/fonts/RobotoMono-Regular.ttf" id="3_bcw5j"]
@@ -46,7 +45,6 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_ore4f")
 [node name="TextureRect" type="TextureRect" parent="MarginContainer/PanelContainer" unique_id=880819010]
 clip_contents = true
 layout_mode = 2
-texture = ExtResource("1_2kejd")
 expand_mode = 2
 
 [node name="MarginContainer2" type="MarginContainer" parent="." unique_id=1853457917]
@@ -58,7 +56,7 @@ theme_override_constants/margin_bottom = 42
 layout_mode = 2
 theme_override_fonts/font = ExtResource("2_4ugjh")
 theme_override_font_sizes/font_size = 15
-text = "INFRAESTRUCTURA TECNOLÓGICA"
+text = "Título del Minijuego"
 
 [node name="MarginContainer3" type="MarginContainer" parent="." unique_id=978140656]
 layout_mode = 2
@@ -71,6 +69,5 @@ layout_mode = 2
 theme_override_constants/line_spacing = -4
 theme_override_fonts/font = ExtResource("3_bcw5j")
 theme_override_font_sizes/font_size = 13
-text = "OPTIMIZA Y CONFIGURA SERVIDORES
-IMPRESORAS Y FIREWALLS"
+text = "Descripción corta del minijuego."
 autowrap_mode = 3

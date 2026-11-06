@@ -176,6 +176,16 @@ func _process(delta: float) -> void:
 		if is_instance_valid(b):
 			b.queue_free()
 
+func get_assistant_state() -> Dictionary:
+	return {
+		"minijuego": "bullet_dodge",
+		"partida_activa": game_active,
+		"tiempo_sobrevivido": snappedf(elapsed_time, 0.1),
+		"balas_activas": bullets.size(),
+		"marcador_visible": score_label.text if score_label else "",
+	}
+
+
 func _game_over() -> void:
 	game_active = false
 	bullet_timer.stop()

@@ -1,3 +1,9 @@
 # Godot 4+ specific ignores
 .godot/
 /android/
+
+# Backend Python
+backend/.venv/
+backend/.env
+__pycache__/
+*.pyc

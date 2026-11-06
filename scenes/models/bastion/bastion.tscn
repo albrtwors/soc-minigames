@@ -1,5 +1,51 @@
 [gd_scene format=3 uid="uid://7bbkcevydgob"]
 
 [ext_resource type="PackedScene" uid="uid://cvg3gypmk2re7" path="res://assets/models/bastion/servers_-_data_center.glb" id="1_rlnd5"]
+[ext_resource type="Shader" uid="uid://cd03lq8q86r86" path="res://scenes/models/card/card.gdshader" id="2_qh06i"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_1fjgp"]
+render_priority = 0
+shader = ExtResource("2_qh06i")
+shader_parameter/neon_color = Color(0, 0.8, 1, 1)
+shader_parameter/thickness = 0.02
+shader_parameter/distance_scaling = 0.5
+shader_parameter/emission_energy = 5.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_x83y2"]
+render_priority = 0
+shader = ExtResource("2_qh06i")
+shader_parameter/neon_color = Color(0, 0.8, 1, 1)
+shader_parameter/thickness = 0.02
+shader_parameter/distance_scaling = 0.5
+shader_parameter/emission_energy = 5.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_umylu"]
+render_priority = 0
+shader = ExtResource("2_qh06i")
+shader_parameter/neon_color = Color(0, 0.8, 1, 1)
+shader_parameter/thickness = 0.02
+shader_parameter/distance_scaling = 0.5
+shader_parameter/emission_energy = 5.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_j4ki7"]
+render_priority = 0
+shader = ExtResource("2_qh06i")
+shader_parameter/neon_color = Color(0, 0.8, 1, 1)
+shader_parameter/thickness = 0.02
+shader_parameter/distance_scaling = 0.5
+shader_parameter/emission_energy = 5.0
 
 [node name="Sketchfab_Scene" unique_id=1736702385 instance=ExtResource("1_rlnd5")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0, 0, 0)
+
+[node name="node_0_Material_001_0" parent="Sketchfab_model/6fba3f969e02445cbfe81d67e65be3f8_fbx/RootNode/node_0" parent_id_path=PackedInt32Array(444737606) index="0" unique_id=1416212208]
+material_overlay = SubResource("ShaderMaterial_1fjgp")
+
+[node name="node_0_Material_001_02" parent="Sketchfab_model/6fba3f969e02445cbfe81d67e65be3f8_fbx/RootNode/node_0" parent_id_path=PackedInt32Array(444737606) index="1" unique_id=61466349]
+material_overlay = SubResource("ShaderMaterial_x83y2")
+
+[node name="node_0_Material_001_03" parent="Sketchfab_model/6fba3f969e02445cbfe81d67e65be3f8_fbx/RootNode/node_0" parent_id_path=PackedInt32Array(444737606) index="2" unique_id=2101442649]
+material_overlay = SubResource("ShaderMaterial_umylu")
+
+[node name="node_0_Material_001_04" parent="Sketchfab_model/6fba3f969e02445cbfe81d67e65be3f8_fbx/RootNode/node_0" parent_id_path=PackedInt32Array(444737606) index="3" unique_id=949040959]
+surface_material_override/0 = SubResource("ShaderMaterial_j4ki7")

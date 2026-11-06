@@ -21,7 +21,7 @@ dispositivos = Array[Dictionary]([{
 "id": "router_edge",
 "nombre": "ROUTER EDGE",
 "tipo": "router",
-"modelo_3d": "res://scenes/models/switch/switch.tscn",
+"modelo_3d": "res://scenes/models/infraestructure_rush/router/router.tscn",
 "x": -5.0,
 "z": -2.0,
 "directivas": [{
@@ -39,7 +39,7 @@ dispositivos = Array[Dictionary]([{
 "id": "switch_core",
 "nombre": "SWITCH CORE",
 "tipo": "switch",
-"modelo_3d": "res://scenes/models/switch/switch.tscn",
+"modelo_3d": "res://scenes/models/infraestructure_rush/switch/switch.tscn",
 "x": -1.5,
 "z": -2.5,
 "directivas": [{
@@ -57,7 +57,7 @@ dispositivos = Array[Dictionary]([{
 "id": "firewall",
 "nombre": "FIREWALL",
 "tipo": "firewall",
-"modelo_3d": "res://scenes/models/firewall/firewall.tscn",
+"modelo_3d": "res://scenes/models/infraestructure_rush/firewall/firewall.tscn",
 "x": 2.0,
 "z": -2.5,
 "directivas": [{
@@ -75,7 +75,7 @@ dispositivos = Array[Dictionary]([{
 "id": "web",
 "nombre": "SERV. WEB",
 "tipo": "servidor",
-"modelo_3d": "res://scenes/models/server/server.tscn",
+"modelo_3d": "res://scenes/models/infraestructure_rush/web_server/web_server.tscn",
 "x": 5.0,
 "z": -0.5,
 "directivas": [{
@@ -88,7 +88,7 @@ dispositivos = Array[Dictionary]([{
 "id": "db",
 "nombre": "SERV. DB",
 "tipo": "servidor",
-"modelo_3d": "res://scenes/models/server/server.tscn",
+"modelo_3d": "res://scenes/models/infraestructure_rush/db_server/db_server.tscn",
 "x": 2.0,
 "z": 2.5,
 "directivas": [{

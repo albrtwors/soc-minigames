@@ -16,7 +16,7 @@ const FASE_BASTIONADO: int = 1
 const FASE_INTEGRADO: int = 2
 
 const FONT_ORBITRON: String = "res://assets/fonts/Orbitron-Black.ttf"
-const DEFAULT_NIVEL_PATH: String = "res://scripts/data/topologia_levels/nivel_3_integrado.tres"
+const DEFAULT_NIVEL_PATH: String = "res://scripts/data/topologia_levels/nivel_3_fase_topologia.tres"
 
 const CameraControllerScript := preload("res://scripts/minigames/infrastructure_rush/camera_controller.gd")
 const TopologyManagerScript := preload("res://scripts/minigames/infrastructure_rush/topology_manager.gd")
@@ -133,6 +133,58 @@ func detener_partida() -> void:
 		_game_timer.stop()
 	if _btn_test:
 		_btn_test.disabled = true
+
+func get_assistant_state() -> Dictionary:
+	var logradas: Array[Dictionary] = []
+	var pendientes: Array[Dictionary] = []
+	for req in conexiones_requeridas:
+		var origen := str(req.get("origen", ""))
+		var destino := str(req.get("destino", ""))
+		var cable_ok := _topology.hay_cable(origen, destino)
+		var hardening_ok := _es_nodo_perfecto(origen) and _es_nodo_perfecto(destino)
+		var entrada := {
+			"origen": origen,
+			"destino": destino,
+			"etiqueta": req.get("etiqueta", ""),
+			"cable_ok": cable_ok,
+			"hardening_ok": hardening_ok,
+		}
+		if cable_ok and hardening_ok:
+			logradas.append(entrada)
+		else:
+			pendientes.append(entrada)
+
+	var dispositivos: Array[Dictionary] = []
+	for id in _dispositivos_runtime:
+		var def: Dictionary = _dispositivos_runtime[id]["def"]
+		var directivas: Array[Dictionary] = []
+		for dir in def.get("directivas", []):
+			directivas.append({
+				"etiqueta": dir.get("etiqueta", ""),
+				"estado_actual": bool(dir.get("estado", false)),
+				"estado_correcto": bool(dir.get("correcta", false)),
+			})
+		dispositivos.append({
+			"id": id,
+			"nombre": def.get("nombre", id),
+			"tipo": def.get("tipo", ""),
+			"bastionado_correcto": _es_nodo_perfecto(id),
+			"directivas": directivas,
+		})
+
+	return {
+		"minijuego": "infrastructure_rush",
+		"fase": fase,
+		"puntos": puntos_actuales,
+		"tiempo_restante_segundos": int(maxf(0.0, ceil(_game_timer.time_left))) if _game_timer else 0,
+		"auditorias_restantes": intentos_test,
+		"test_en_curso": _test_en_curso,
+		"conexiones_logradas": logradas,
+		"conexiones_pendientes": pendientes,
+		"dispositivos": dispositivos,
+		"dispositivo_seleccionado": _panel_device_actual,
+	}
+
 
 func _reset_estado_partida() -> void:
 	puntos_actuales = 0

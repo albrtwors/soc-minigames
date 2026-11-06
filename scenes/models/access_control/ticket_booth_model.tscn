@@ -1,0 +1,53 @@
+[gd_scene format=3 uid="uid://c1vhm2n5c2h3y"]
+
+[ext_resource type="PackedScene" uid="uid://cateft4oqyjd2" path="res://assets/models/ticket_booth/ticket_booth_model.glb" id="1_wrcuh"]
+[ext_resource type="Shader" uid="uid://cd03lq8q86r86" path="res://scenes/models/card/card.gdshader" id="2_xwr4l"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ehiqg"]
+render_priority = 0
+shader = ExtResource("2_xwr4l")
+shader_parameter/neon_color = Color(0, 0.8, 1, 1)
+shader_parameter/thickness = 0.1350000064125
+shader_parameter/distance_scaling = 0.5
+shader_parameter/emission_energy = 5.0
+
+[node name="ticket_booth_model" unique_id=780204180 instance=ExtResource("1_wrcuh")]
+
+[node name="pCube1_Front_Wood_Panel_0" parent="Sketchfab_model/6201359fa34144e3a6a1bd9b3111ee4f_fbx/RootNode/pCube1" parent_id_path=PackedInt32Array(1302986617) index="0" unique_id=818020034]
+material_overlay = SubResource("ShaderMaterial_ehiqg")
+
+[node name="pCube1_Wood_Stuff1_0" parent="Sketchfab_model/6201359fa34144e3a6a1bd9b3111ee4f_fbx/RootNode/pCube1" parent_id_path=PackedInt32Array(1302986617) index="1" unique_id=558919377]
+material_overlay = SubResource("ShaderMaterial_ehiqg")
+
+[node name="pCube12_Front_Wood_Panel_0" parent="Sketchfab_model/6201359fa34144e3a6a1bd9b3111ee4f_fbx/RootNode/pCube12" parent_id_path=PackedInt32Array(1207426874) index="0" unique_id=1118548767]
+material_overlay = SubResource("ShaderMaterial_ehiqg")
+
+[node name="pCube2_Front_Wood_Panel_0" parent="Sketchfab_model/6201359fa34144e3a6a1bd9b3111ee4f_fbx/RootNode/pCube2" parent_id_path=PackedInt32Array(246107085) index="0" unique_id=140736283]
+material_overlay = SubResource("ShaderMaterial_ehiqg")
+
+[node name="pCube20_Front_Wood_Panel_0" parent="Sketchfab_model/6201359fa34144e3a6a1bd9b3111ee4f_fbx/RootNode/pCube20" parent_id_path=PackedInt32Array(589244877) index="0" unique_id=2033733629]
+material_overlay = SubResource("ShaderMaterial_ehiqg")
+
+[node name="pCube25_Front_Wood_Panel_0" parent="Sketchfab_model/6201359fa34144e3a6a1bd9b3111ee4f_fbx/RootNode/pCube25" parent_id_path=PackedInt32Array(346613915) index="0" unique_id=1768261895]
+material_overlay = SubResource("ShaderMaterial_ehiqg")
+
+[node name="pCube25_Main_Sign_and_Ticket_0" parent="Sketchfab_model/6201359fa34144e3a6a1bd9b3111ee4f_fbx/RootNode/pCube25" parent_id_path=PackedInt32Array(346613915) index="1" unique_id=486227542]
+material_overlay = SubResource("ShaderMaterial_ehiqg")
+
+[node name="pCube26_Front_Wood_Panel_0" parent="Sketchfab_model/6201359fa34144e3a6a1bd9b3111ee4f_fbx/RootNode/pCube26" parent_id_path=PackedInt32Array(490006899) index="0" unique_id=1591302590]
+material_overlay = SubResource("ShaderMaterial_ehiqg")
+
+[node name="pCube3_Front_Wood_Panel_0" parent="Sketchfab_model/6201359fa34144e3a6a1bd9b3111ee4f_fbx/RootNode/pCube3" parent_id_path=PackedInt32Array(821469262) index="0" unique_id=1548165956]
+material_overlay = SubResource("ShaderMaterial_ehiqg")
+
+[node name="pCube30_Side_Wood_Panel_0" parent="Sketchfab_model/6201359fa34144e3a6a1bd9b3111ee4f_fbx/RootNode/pCube30" parent_id_path=PackedInt32Array(1562010074) index="0" unique_id=1190289451]
+material_overlay = SubResource("ShaderMaterial_ehiqg")
+
+[node name="pCube31_Side_Wood_Panel_0" parent="Sketchfab_model/6201359fa34144e3a6a1bd9b3111ee4f_fbx/RootNode/pCube31" parent_id_path=PackedInt32Array(484016003) index="0" unique_id=1009947421]
+material_overlay = SubResource("ShaderMaterial_ehiqg")
+
+[node name="pCube32_Front_Wood_Panel_0" parent="Sketchfab_model/6201359fa34144e3a6a1bd9b3111ee4f_fbx/RootNode/pCube32" parent_id_path=PackedInt32Array(226821474) index="0" unique_id=1105551084]
+material_overlay = SubResource("ShaderMaterial_ehiqg")
+
+[node name="pCube67_Front_Wood_Panel_0" parent="Sketchfab_model/6201359fa34144e3a6a1bd9b3111ee4f_fbx/RootNode/pCube67" parent_id_path=PackedInt32Array(1617035789) index="0" unique_id=1373707255]
+material_overlay = SubResource("ShaderMaterial_ehiqg")

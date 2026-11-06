@@ -76,16 +76,23 @@ func _crear_dispositivo(def: Dictionary) -> Dictionary:
 	if not ruta_modelo.is_empty():
 		info["meshes_modelo"] = _montar_modelo(node, ruta_modelo, tam)
 
-	var area := Area3D.new()
-	area.name = "Area"
-	area.collision_layer = 1
-	area.collision_mask = 1
-	node.add_child(area)
-	var shape := CollisionShape3D.new()
-	var box_shape := BoxShape3D.new()
-	box_shape.size = tam
-	shape.shape = box_shape
-	area.add_child(shape)
+	# Usar el Area3D del modelo 3D si existe; si no, crear uno procedural.
+	var area := node.find_child("Area3D", true, false) as Area3D
+	if area == null:
+		area = Area3D.new()
+		area.name = "Area"
+		area.collision_layer = 1
+		area.collision_mask = 1
+		node.add_child(area)
+		if area.get_child_count() == 0:
+			var shape := CollisionShape3D.new()
+			var box_shape := BoxShape3D.new()
+			box_shape.size = tam
+			shape.shape = box_shape
+			area.add_child(shape)
+	else:
+		area.collision_layer = 1
+		area.collision_mask = 1
 
 	var label := Label3D.new()
 	label.name = "Label"
@@ -136,14 +143,17 @@ func _montar_modelo(raiz: MeshInstance3D, ruta: String, tam: Vector3) -> Array:
 
 	var objetivo := maxf(tam.x, maxf(tam.y, tam.z)) * 1.35
 	var mayor := maxf(aabb.size.x, maxf(aabb.size.y, aabb.size.z))
-	inst.scale *= objetivo / mayor
+	var escala := objetivo / mayor
+	# La escala SE REEMPLAZA (no se multiplica) para cancelar cualquier escala
+	# raíz "bakeada" en la escena del modelo (p. ej. switch.tscn trae 0.3).
+	inst.scale = Vector3.ONE * escala
 
-	# Apoyado sobre la mesa (la superficie está a -tam.y*0.5 local) y centrado.
-	aabb = _aabb_local_de(inst)
+	# Centrado y apoyado sobre la mesa, en unidades con la escala ya aplicada.
+	var centro := aabb.get_center()
 	inst.position = Vector3(
-		-(aabb.position.x + aabb.size.x * 0.5),
-		-aabb.position.y - tam.y * 0.5,
-		-(aabb.position.z + aabb.size.z * 0.5)
+		-escala * centro.x,
+		-tam.y * 0.5 - escala * aabb.position.y,
+		-escala * centro.z
 	)
 
 	raiz.mesh = null

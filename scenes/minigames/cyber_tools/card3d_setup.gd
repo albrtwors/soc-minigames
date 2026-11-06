@@ -47,6 +47,16 @@ func _fijar_transformacion_base() -> void:
 	posicion_base = position
 	inicializado = true
 
+func obtener_tamano_mundo() -> Vector2:
+	var col: CollisionShape3D = get_node_or_null("Area3D/CollisionShape3D")
+	if col == null:
+		return Vector2(0.5, 0.5)
+	var shape := col.shape as BoxShape3D
+	if shape == null:
+		return Vector2(0.5, 0.5)
+	var escala := col.global_transform.basis.get_scale()
+	return Vector2(shape.size.x * escala.x, shape.size.z * escala.z)
+
 func _on_input_event(_camera: Node, event: InputEvent, _position: Vector3, _normal: Vector3, _shape_idx: int) -> void:
 	if not event is InputEventMouseButton or not event.pressed:
 		return

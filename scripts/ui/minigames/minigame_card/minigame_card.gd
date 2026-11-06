@@ -2,6 +2,16 @@
 @tool
 extends PanelContainer
 
+enum EstadoMinigame {
+	ACTIVO,
+	DESACTIVO
+}
+
+@export var estado: EstadoMinigame = EstadoMinigame.ACTIVO:
+	set(val):
+		estado = val
+		_aplicar_estado()
+
 @export var minigame_id: String = "configuracion"
 @export var es_en_mundo_3d: bool = false # Si el juego en sí es un Node3D (ej: Memorama 3D)
 @export var requiere_enfoque_camara_3d: bool = false # Si queremos que la cámara se acerque a la mesa/monitor
@@ -33,17 +43,13 @@ var _hover_modulate: Color = Color(1.0, 1.0, 1.0, 1.0)
 
 var tween: Tween
 
+var _modulate_desactivado: Color = Color(0.5, 0.5, 0.5, 0.5)
+
 func _ready() -> void:
-	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	modulate = _base_modulate
-	
 	mouse_entered.connect(_on_mouse_entered)
 	mouse_exited.connect(_on_mouse_exited)
 	gui_input.connect(_on_gui_input)
-	
-	pivot_offset = size / 2.0
-	item_rect_changed.connect(func(): pivot_offset = size / 2.0)
-	
+	_aplicar_estado()
 	_actualizar_ui()
 
 func _actualizar_ui() -> void:
@@ -51,19 +57,38 @@ func _actualizar_ui() -> void:
 	if lbl_descripcion: lbl_descripcion.text = descripcion
 	if img_icono: img_icono.texture = icono_imagen
 
+func _aplicar_estado() -> void:
+	if not is_inside_tree():
+		return
+	if estado == EstadoMinigame.DESACTIVO:
+		modulate = _modulate_desactivado
+		mouse_default_cursor_shape = Control.CURSOR_ARROW
+		focus_mode = Control.FOCUS_NONE
+		if tween: tween.kill()
+	else:
+		modulate = _base_modulate
+		mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		focus_mode = Control.FOCUS_ALL
+
 func _on_mouse_entered() -> void:
+	if estado == EstadoMinigame.DESACTIVO:
+		return
 	if tween: tween.kill()
 	tween = create_tween().set_parallel(true)
 	tween.tween_property(self, "scale", _hover_scale, 0.15).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tween.tween_property(self, "modulate", _hover_modulate, 0.15).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 
 func _on_mouse_exited() -> void:
+	if estado == EstadoMinigame.DESACTIVO:
+		return
 	if tween: tween.kill()
 	tween = create_tween().set_parallel(true)
 	tween.tween_property(self, "scale", _base_scale, 0.15).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	tween.tween_property(self, "modulate", _base_modulate, 0.15).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
 func _on_gui_input(event: InputEvent) -> void:
+	if estado == EstadoMinigame.DESACTIVO:
+		return
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		print("Minijuego: ", minigame_id, " | Render 3D: ", es_en_mundo_3d, " | Enfoque Cámara: ", requiere_enfoque_camara_3d)
 		# Enviamos ambas configuraciones a través del EventBus

@@ -67,6 +67,12 @@ func _ready() -> void:
 			inicializar_minijuego(data)
 		else:
 			inicializar_minijuego(null)
+
+		# Permite probar el minijuego con F6: registra el nivel y este nodo
+		# como fuente de estado para el Mentor SOC.
+		var asistente := get_node_or_null("/root/AssistantContext")
+		if asistente and asistente.has_method("registrar"):
+			asistente.registrar("soc_td_3d", 0, DEFAULT_NIVEL_PATH, data, self)
 	)
 
 
@@ -74,9 +80,38 @@ func _on_defensa_seleccionada(id: String) -> void:
 	_defensa_seleccionada = id
 
 
+# --- LOG DE SISTEMA (SYS.LOG) ---
+# Convenio de tipos: amenaza | defensa | ataque | muerte | sistema | puntos | info
+
+func _log(tipo: String, mensaje: String) -> void:
+	if hud and hud.has_method("loguear"):
+		hud.loguear(tipo, mensaje)
+
+
+func _nombre_amenaza(id: String) -> String:
+	match id:
+		"script_kdd": return "SCRIPT-KIDDIE"
+		"ddos_swarm": return "DDoS.SWARM"
+		"ransomware": return "RANSOMWARE"
+		"apt": return "APT.INFILTR"
+		_: return id.to_upper()
+
+
+func _nombre_defensa(id: String) -> String:
+	match id:
+		"server_pdu": return "SERVER.PDU"
+		"firewall": return "FIREWALL"
+		"wall_ids": return "IDS.WALL"
+		"antivirus": return "ANTIVIRUS"
+		"honeypot": return "HONEYPOT"
+		"ips": return "IPS.DROPALL"
+		_: return id.to_upper()
+
+
 func _on_velocidad_cambiada(n: int) -> void:
 	_velocidad_global = float(n)
 	Engine.time_scale = _velocidad_global
+	_log("sistema", "VELOCIDAD DE SIMULACION: %dx" % n)
 
 
 func inicializar_minijuego(data_nivel: Resource) -> void:
@@ -115,8 +150,12 @@ func inicializar_minijuego(data_nivel: Resource) -> void:
 		hud.construir_cartas(_costos)
 		hud.set_presupuesto(presupuesto)
 		hud.set_velocidad(int(_velocidad_global))
+		if hud.has_method("iniciar_logs"):
+			hud.call("iniciar_logs", _tiempo_restante)
 
 	partida_activa = true
+	_log("sistema", "RED ASEGURADA. PREPARADOS PARA DEFENDER [%d CREDITOS | %ds]" % [
+		presupuesto, int(_tiempo_restante)])
 
 
 func detener_partida() -> void:
@@ -124,6 +163,48 @@ func detener_partida() -> void:
 	if spawner:
 		spawner.detener()
 	Engine.time_scale = 1.0
+
+
+## Snapshot que consume el Mentor SOC para saber exactamente qué está pasando
+## en la partida y dar una pista del siguiente paso.
+func get_assistant_state() -> Dictionary:
+	var defensas: Array[Dictionary] = []
+	for lane in range(_defensas_por_carril.size()):
+		for defensa in _defensas_por_carril[lane]:
+			if not is_instance_valid(defensa):
+				continue
+			defensas.append({
+				"tipo": str(defensa.id_defensa),
+				"carril": int(defensa.lane) + 1,
+				"columna": int(defensa.col) + 1,
+				"hp": int(defensa.hp),
+			})
+
+	var amenazas: Array[Dictionary] = []
+	for amenaza in _amenazas:
+		if not is_instance_valid(amenaza):
+			continue
+		amenazas.append({
+			"tipo": str(amenaza.id_amenaza),
+			"carril": int(amenaza.lane) + 1,
+			"hp": int(amenaza.hp),
+			"posicion_x": snappedf(amenaza.position.x, 0.1),
+		})
+
+	return {
+		"minijuego": "soc_td_3d",
+		"partida_activa": partida_activa,
+		"tiempo_restante_segundos": int(maxf(0.0, ceil(_tiempo_restante))),
+		"presupuesto": presupuesto,
+		"puntos": puntos_actuales,
+		"defensa_seleccionada": _defensa_seleccionada,
+		"defensas_colocadas": defensas,
+		"amenazas_activas": amenazas,
+		"tokens_uptime_en_tablero": get_tree().get_nodes_in_group("uptime_tokens").size(),
+		"backup_usado_por_carril": _backup_usado,
+		"backup_max_por_carril": _max_backup_por_carril,
+		"velocidad_simulacion": _velocidad_global,
+	}
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -220,6 +301,10 @@ func _colocar_defensa(id: String, col: int, lane: int, key: String) -> void:
 
 	_conectar_defensa(id, defensa, lane)
 
+	# Reproduce la animación de despliegue del modelo 3D si la tiene.
+	if defensa.has_method("reproducir_animacion"):
+		defensa.reproducir_animacion("build")
+
 	if id == "ips" and defensa.has_method("activar"):
 		defensa.call("activar")
 
@@ -227,6 +312,8 @@ func _colocar_defensa(id: String, col: int, lane: int, key: String) -> void:
 
 	_defensa_seleccionada = ""
 	grid_board.ocultar_preview()
+	_log("defensa", "%s ONLINE en columna %d / carril %d (%d$)" % [
+		_nombre_defensa(id), col, lane + 1, defensa.costo])
 
 
 func _conectar_defensa(id: String, defensa: BaseDefense3D, lane: int) -> void:
@@ -249,6 +336,7 @@ func _conectar_defensa(id: String, defensa: BaseDefense3D, lane: int) -> void:
 		defensa.explotar.connect(
 			func(_pos: Vector3, _lane: int, _col: int, radio: int):
 				_aplicar_dano_area(_lane, _col, radio, 500.0)
+				_log("ataque", "HONEYPOT DETONADO (radio %d celdas)" % radio)
 		)
 
 	if defensa.has_signal("drop_all"):
@@ -260,9 +348,11 @@ func _conectar_defensa(id: String, defensa: BaseDefense3D, lane: int) -> void:
 			var key := key_defensa(def_target)
 			if _ocupadas.get(key) == def_target:
 				_ocupadas.erase(key)
+			var id_destruida: String = str(def_target.id_defensa)
 			_defensas_por_carril[lane].erase(def_target)
 			_actualizar_sensores_carril(lane)
 			def_target.destruir()
+			_log("muerte", "%s COMPROMETIDO en carril %d" % [_nombre_defensa(id_destruida), lane + 1])
 	)
 
 
@@ -276,23 +366,26 @@ func _spawnear_token(pos: Vector3) -> void:
 	var token: UptimeToken = token_scene.instantiate() as UptimeToken
 	add_child(token)
 	token.add_to_group("tokens")
-	
+
 	var pos_elevada := pos
 	if pos_elevada.y < 0.6:
 		pos_elevada.y = 0.9
-		
+
 	token.setup(pos_elevada, _valor_token_nivel)
-	
+	_log("info", "UPTIME GENERADO (%d$)" % _valor_token_nivel)
+
 	token.token_recogido.connect(func(t: Node3D):
 		presupuesto += (t as UptimeToken).valor
 		if hud:
 			hud.set_presupuesto(presupuesto)
 		_emitir_puntos()
+		_log("puntos", "+%d$ UPTIME RECUPERADO" % (t as UptimeToken).valor)
 	)
 	token.token_caducado.connect(func(t: Node3D):
 		presupuesto = max(0, presupuesto - _penalizacion_token_caducado)
 		if hud:
 			hud.set_presupuesto(presupuesto)
+		_log("info", "UPTIME CADUCADO: -%d$" % _penalizacion_token_caducado)
 	)
 
 
@@ -326,6 +419,7 @@ func _on_amenaza_solicitada(id: String, lane: int) -> void:
 	amenaza.cruzo_perimetro.connect(_on_cruce_perimetro)
 	_amenazas.append(amenaza)
 	_actualizar_sensores_carril(lane)
+	_log("amenaza", "ALERTA: %s detectada en carril %d" % [_nombre_amenaza(id), lane + 1])
 
 
 func _on_amenaza_muerta(amenaza: BaseThreat3D) -> void:
@@ -333,6 +427,7 @@ func _on_amenaza_muerta(amenaza: BaseThreat3D) -> void:
 		_amenazas.erase(amenaza)
 	puntos_actuales += int(amenaza.puntos)
 	_emitir_puntos()
+	_log("muerte", "%s ELIMINADO (+%d PTS)" % [_nombre_amenaza(str(amenaza.id_amenaza)), int(amenaza.puntos)])
 
 
 func _on_cruce_perimetro(amenaza: BaseThreat3D) -> void:
@@ -340,7 +435,9 @@ func _on_cruce_perimetro(amenaza: BaseThreat3D) -> void:
 	if _backup_usado[lane] < _max_backup_por_carril:
 		_backup_usado[lane] += 1
 		_eliminar_amenazas_carril(lane)
+		_log("sistema", "PERIMETRO VIOLADO en carril %d -> FIREWALL DE RESPALDO OK" % (lane + 1))
 	else:
+		_log("sistema", "BRECHA TOTAL en carril %d. RED COMPROMETIDA." % (lane + 1))
 		_fin_de_partida(puntos_actuales)
 
 
@@ -356,6 +453,7 @@ func _eliminar_amenazas_carril(lane: int) -> void:
 
 func _drop_all_carril(lane: int) -> void:
 	_eliminar_amenazas_carril(lane)
+	_log("sistema", "IPS.DROPALL ejecutado: limpieza total del carril %d" % (lane + 1))
 
 
 func _aplicar_dano_area(lane: int, col: int, radio: int, dano: float) -> void:
@@ -405,6 +503,7 @@ func _fin_de_partida(puntos: int) -> void:
 	partida_activa = false
 	detener_partida()
 	puntos_actuales = max(puntos_actuales, puntos)
+	_log("sistema", "FINAL DE SESION. PUNTOS TOTALES: %d" % puntos_actuales)
 	minijuego_completado.emit(puntos_actuales)
 
 

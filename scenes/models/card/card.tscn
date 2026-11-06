@@ -3,14 +3,56 @@
 [ext_resource type="PackedScene" uid="uid://bjletmahn0wo1" path="res://assets/models/card_3d/access_card.glb" id="1_gmsvo"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_gmsvo"]
+albedo_color = Color(0.21176471, 0.27058825, 0.30980393, 1)
+
+[sub_resource type="Shader" id="Shader_gmsvo"]
+code = "shader_type spatial;
+render_mode cull_front, unshaded;
+
+// Color del neón
+uniform vec4 neon_color : source_color = vec4(0.0, 0.8, 1.0, 1.0);
+
+// Grosor principal
+uniform float thickness : hint_range(0.001, 0.5) = 0.02;
+
+// Ajusta cuánto cambia el grosor según la distancia a la cámara (0 = grosor constante en mundo)
+uniform float distance_scaling : hint_range(0.0, .0) = 0.5;
+
+// Intensidad del brillo
+uniform float emission_energy : hint_range(1.0, 20.0) = 5.0;
+
+void vertex() {
+	// Calcula la distancia desde la cámara hasta el vértice
+	float dist = length(MODELVIEW_MATRIX[3].xyz);
+	
+	// Escala el grosor dinámicamente según la distancia
+	float scale = mix(1.0, dist * 0.1, distance_scaling);
+	
+	// Extruye la geometría sobre sus normales
+	VERTEX += NORMAL * thickness * scale;
+}
+
+void fragment() {
+	ALBEDO = neon_color.rgb * emission_energy;
+}"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_cupxl"]
+render_priority = 0
+shader = SubResource("Shader_gmsvo")
+shader_parameter/neon_color = Color(0, 0.8, 1, 1)
+shader_parameter/thickness = 0.03
+shader_parameter/distance_scaling = 0.5
+shader_parameter/emission_energy = 5.0
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_lbbfm"]
+albedo_color = Color(0.21176471, 0.27058825, 0.30980393, 1)
 
 [node name="card" unique_id=1904164327 instance=ExtResource("1_gmsvo")]
-transform = Transform3D(0.014, 0, 0, 0, 0.014, 0, 0, 0, 0.014, 0, 0, 0)
+transform = Transform3D(0.675, 0, 0, 0, 0.675, 0, 0, 0, 0.675, 0.3262769, 0, -0.68262)
 
 [node name="Object_2" parent="Sketchfab_model/Access Card_obj_cleaner_materialmerger_gles" parent_id_path=PackedInt32Array(912450006) index="0" unique_id=485478235]
 material_override = SubResource("StandardMaterial3D_gmsvo")
+material_overlay = SubResource("ShaderMaterial_cupxl")
 
 [node name="Object_3" parent="Sketchfab_model/Access Card_obj_cleaner_materialmerger_gles" parent_id_path=PackedInt32Array(912450006) index="1" unique_id=1160129662]
 material_override = SubResource("StandardMaterial3D_lbbfm")

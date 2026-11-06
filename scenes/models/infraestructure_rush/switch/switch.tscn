@@ -1,0 +1,111 @@
+[gd_scene format=3 uid="uid://dvxgojer5lpx6"]
+
+[ext_resource type="PackedScene" uid="uid://b3dy3lsa4vmvi" path="res://assets/models/switch/8_port_ethernet_switch.glb" id="1_t8s8g"]
+[ext_resource type="Shader" uid="uid://cd03lq8q86r86" path="res://scenes/models/card/card.gdshader" id="2_u6chb"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_u6chb"]
+render_priority = 0
+shader = ExtResource("2_u6chb")
+shader_parameter/neon_color = Color(0, 0.8, 1, 1)
+shader_parameter/thickness = 0.0050000002375
+shader_parameter/distance_scaling = 0.5
+shader_parameter/emission_energy = 5.0
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_u6chb"]
+size = Vector3(263.03394, 120.13811, 212.87709)
+
+[node name="Sketchfab_Scene" unique_id=120539906 instance=ExtResource("1_t8s8g")]
+transform = Transform3D(0.3, 0, 0, 0, 0.3, 0, 0, 0, 0.3, 0, 0, 0)
+
+[node name="Sketchfab_model" parent="." index="0" unique_id=1197855272]
+transform = Transform3D(0.014937928, 0.9998853, -0.0024992868, 0.036909644, -0.0030492754, -0.9993139, -0.9992069, 0.014835433, -0.03695096, 0, 52.565506, 0)
+
+[node name="defaultMaterial" parent="Sketchfab_model/Collada visual scene group/etherouterinput" parent_id_path=PackedInt32Array(893149155) index="0" unique_id=171466743]
+material_overlay = SubResource("ShaderMaterial_u6chb")
+
+[node name="defaultMaterial2" parent="Sketchfab_model/Collada visual scene group/case" parent_id_path=PackedInt32Array(417304777) index="0" unique_id=1875956666]
+material_overlay = SubResource("ShaderMaterial_u6chb")
+
+[node name="defaultMaterial3" parent="Sketchfab_model/Collada visual scene group/ethernetcopper" parent_id_path=PackedInt32Array(1793685796) index="0" unique_id=111435767]
+material_overlay = SubResource("ShaderMaterial_u6chb")
+
+[node name="defaultMaterial4" parent="Sketchfab_model/Collada visual scene group/port4green" parent_id_path=PackedInt32Array(2117221386) index="0" unique_id=835687352]
+material_overlay = SubResource("ShaderMaterial_u6chb")
+
+[node name="defaultMaterial5" parent="Sketchfab_model/Collada visual scene group/port1red" parent_id_path=PackedInt32Array(1728945232) index="0" unique_id=809917714]
+material_overlay = SubResource("ShaderMaterial_u6chb")
+
+[node name="defaultMaterial6" parent="Sketchfab_model/Collada visual scene group/port2red" parent_id_path=PackedInt32Array(1435937395) index="0" unique_id=1376946888]
+material_overlay = SubResource("ShaderMaterial_u6chb")
+
+[node name="defaultMaterial7" parent="Sketchfab_model/Collada visual scene group/port3red" parent_id_path=PackedInt32Array(1269407294) index="0" unique_id=129029515]
+material_overlay = SubResource("ShaderMaterial_u6chb")
+
+[node name="defaultMaterial8" parent="Sketchfab_model/Collada visual scene group/port4red" parent_id_path=PackedInt32Array(1002049757) index="0" unique_id=1878151868]
+material_overlay = SubResource("ShaderMaterial_u6chb")
+
+[node name="defaultMaterial9" parent="Sketchfab_model/Collada visual scene group/port6red" parent_id_path=PackedInt32Array(465563366) index="0" unique_id=124456899]
+material_overlay = SubResource("ShaderMaterial_u6chb")
+
+[node name="defaultMaterial10" parent="Sketchfab_model/Collada visual scene group/port7red" parent_id_path=PackedInt32Array(1827008657) index="0" unique_id=499038903]
+material_overlay = SubResource("ShaderMaterial_u6chb")
+
+[node name="defaultMaterial11" parent="Sketchfab_model/Collada visual scene group/port8red" parent_id_path=PackedInt32Array(1970394645) index="0" unique_id=1428970147]
+material_overlay = SubResource("ShaderMaterial_u6chb")
+
+[node name="defaultMaterial12" parent="Sketchfab_model/Collada visual scene group/port8green" parent_id_path=PackedInt32Array(2031546876) index="0" unique_id=655235631]
+material_overlay = SubResource("ShaderMaterial_u6chb")
+
+[node name="defaultMaterial13" parent="Sketchfab_model/Collada visual scene group/port7green" parent_id_path=PackedInt32Array(257996671) index="0" unique_id=2100806987]
+material_overlay = SubResource("ShaderMaterial_u6chb")
+
+[node name="defaultMaterial14" parent="Sketchfab_model/Collada visual scene group/port6green" parent_id_path=PackedInt32Array(1113964601) index="0" unique_id=951327364]
+material_overlay = SubResource("ShaderMaterial_u6chb")
+
+[node name="defaultMaterial15" parent="Sketchfab_model/Collada visual scene group/port5green" parent_id_path=PackedInt32Array(1888079511) index="0" unique_id=15397432]
+material_overlay = SubResource("ShaderMaterial_u6chb")
+
+[node name="defaultMaterial16" parent="Sketchfab_model/Collada visual scene group/port5red" parent_id_path=PackedInt32Array(149539137) index="0" unique_id=1194597035]
+material_overlay = SubResource("ShaderMaterial_u6chb")
+
+[node name="defaultMaterial17" parent="Sketchfab_model/Collada visual scene group/port3green" parent_id_path=PackedInt32Array(225413078) index="0" unique_id=9845217]
+material_overlay = SubResource("ShaderMaterial_u6chb")
+
+[node name="defaultMaterial18" parent="Sketchfab_model/Collada visual scene group/port2green" parent_id_path=PackedInt32Array(44188294) index="0" unique_id=1656982915]
+material_overlay = SubResource("ShaderMaterial_u6chb")
+
+[node name="defaultMaterial19" parent="Sketchfab_model/Collada visual scene group/port1green" parent_id_path=PackedInt32Array(767800143) index="0" unique_id=410283284]
+material_overlay = SubResource("ShaderMaterial_u6chb")
+
+[node name="defaultMaterial20" parent="Sketchfab_model/Collada visual scene group/port0green" parent_id_path=PackedInt32Array(1152598296) index="0" unique_id=1835661212]
+material_overlay = SubResource("ShaderMaterial_u6chb")
+
+[node name="defaultMaterial21" parent="Sketchfab_model/Collada visual scene group/port0red" parent_id_path=PackedInt32Array(1633654190) index="0" unique_id=1021820595]
+material_overlay = SubResource("ShaderMaterial_u6chb")
+
+[node name="defaultMaterial22" parent="Sketchfab_model/Collada visual scene group/screenback" parent_id_path=PackedInt32Array(1133591567) index="0" unique_id=973727233]
+material_overlay = SubResource("ShaderMaterial_u6chb")
+
+[node name="defaultMaterial23" parent="Sketchfab_model/Collada visual scene group/screen" parent_id_path=PackedInt32Array(1574246953) index="0" unique_id=1005901465]
+material_overlay = SubResource("ShaderMaterial_u6chb")
+
+[node name="defaultMaterial24" parent="Sketchfab_model/Collada visual scene group/logo" parent_id_path=PackedInt32Array(216982530) index="0" unique_id=1939131604]
+material_overlay = SubResource("ShaderMaterial_u6chb")
+
+[node name="defaultMaterial25" parent="Sketchfab_model/Collada visual scene group/plugpins" parent_id_path=PackedInt32Array(1268653316) index="0" unique_id=290854215]
+material_overlay = SubResource("ShaderMaterial_u6chb")
+
+[node name="defaultMaterial26" parent="Sketchfab_model/Collada visual scene group/plugplastic" parent_id_path=PackedInt32Array(1759453759) index="0" unique_id=172028051]
+material_overlay = SubResource("ShaderMaterial_u6chb")
+
+[node name="defaultMaterial27" parent="Sketchfab_model/Collada visual scene group/etherouter" parent_id_path=PackedInt32Array(1446829384) index="0" unique_id=1549560102]
+material_overlay = SubResource("ShaderMaterial_u6chb")
+
+[node name="defaultMaterial28" parent="Sketchfab_model/Collada visual scene group/frontplate" parent_id_path=PackedInt32Array(75500441) index="0" unique_id=1695436121]
+material_overlay = SubResource("ShaderMaterial_u6chb")
+
+[node name="Area3D" type="Area3D" parent="." index="1" unique_id=2140622885]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Area3D" index="0" unique_id=98165628]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.255142, 60.064354, 5.5428314)
+shape = SubResource("BoxShape3D_u6chb")

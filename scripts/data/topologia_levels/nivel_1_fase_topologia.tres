@@ -1,100 +1,91 @@
-[gd_resource type="Resource" script_class="NivelTopologiaData" format=3]
+[gd_resource type="Resource" script_class="NivelTopologiaData" format=3 uid="uid://de5yuqtstdiim"]
 
 [ext_resource type="Script" uid="uid://de2umdc2swvbf" path="res://scripts/data/NivelTopologiaData.gd" id="1_topologia"]
 
 [resource]
 script = ExtResource("1_topologia")
-id_nivel = "infra_topologia_1"
-titulo_ui = "NIVEL 1 - TOPOLOGÍA BÁSICA"
-tiempo_limite = 120.0
-puntos_por_acierto = 100
-penalizacion_error = 25
 fase = 0
-puntos_cable_correcto = 200
-puntos_nodo_perfecto = 150
-puntos_bonus_por_segundo = 10
-penalizacion_segmentacion = 100
-penalizacion_test = 150
-intentos_test = 3
-velocidad_test = 2.0
 dispositivos = Array[Dictionary]([{
+"directivas": [{
+"correcta": true,
+"estado": true,
+"etiqueta": "HTTPS habilitado (443)",
+"id": "https"
+}, {
+"correcta": true,
+"estado": true,
+"etiqueta": "SSH root deshabilitado",
+"id": "ssh_root"
+}],
 "id": "router_edge",
+"modelo_3d": "res://scenes/models/infraestructure_rush/router/router.tscn",
 "nombre": "ROUTER EDGE",
 "tipo": "router",
-"modelo_3d": "res://scenes/models/switch/switch.tscn",
 "x": -4.0,
-"z": -2.0,
+"z": -2.0
+}, {
 "directivas": [{
-"id": "https",
-"etiqueta": "HTTPS habilitado (443)",
 "correcta": true,
-"estado": true
+"estado": true,
+"etiqueta": "Regla default DROP",
+"id": "drop"
 }, {
-"id": "ssh_root",
-"etiqueta": "SSH root deshabilitado",
-"correcta": true,
-"estado": true
-}]
-}, {
+"correcta": false,
+"estado": false,
+"etiqueta": "ICMP desde WAN permitido",
+"id": "icmp"
+}],
 "id": "firewall",
+"modelo_3d": "res://scenes/models/infraestructure_rush/firewall/firewall.tscn",
 "nombre": "FIREWALL",
 "tipo": "firewall",
-"modelo_3d": "res://scenes/models/firewall/firewall.tscn",
 "x": 0.0,
-"z": -2.5,
+"z": -2.5
+}, {
 "directivas": [{
-"id": "drop",
-"etiqueta": "Regla default DROP",
 "correcta": true,
-"estado": true
-}, {
-"id": "icmp",
-"etiqueta": "ICMP desde WAN permitido",
-"correcta": false,
-"estado": false
-}]
-}, {
+"estado": true,
+"etiqueta": "Parche CVE-2026-3142 aplicado",
+"id": "patch"
+}],
 "id": "web",
+"modelo_3d": "res://scenes/models/infraestructure_rush/web_server/web_server.tscn",
 "nombre": "SERV. WEB",
 "tipo": "servidor",
-"modelo_3d": "res://scenes/models/server/server.tscn",
 "x": 4.0,
-"z": -2.0,
-"directivas": [{
-"id": "patch",
-"etiqueta": "Parche CVE-2026-3142 aplicado",
-"correcta": true,
-"estado": true
-}]
+"z": -2.0
 }, {
+"directivas": [{
+"correcta": true,
+"estado": true,
+"etiqueta": "Cifrado en reposo",
+"id": "cifrado"
+}, {
+"correcta": false,
+"estado": false,
+"etiqueta": "Conexiones root remotas",
+"id": "root"
+}],
 "id": "db",
+"modelo_3d": "res://scenes/models/infraestructure_rush/db_server/db_server.tscn",
 "nombre": "SERV. DB",
 "tipo": "servidor",
-"modelo_3d": "res://scenes/models/server/server.tscn",
 "x": 0.0,
-"z": 2.2,
-"directivas": [{
-"id": "cifrado",
-"etiqueta": "Cifrado en reposo",
-"correcta": true,
-"estado": true
-}, {
-"id": "root",
-"etiqueta": "Conexiones root remotas",
-"correcta": false,
-"estado": false
-}]
+"z": 2.2
 }])
+tiempo_limite = 120.0
 conexiones_requeridas = Array[Dictionary]([{
-"origen": "router_edge",
 "destino": "firewall",
-"etiqueta": "EDGE→FW"
+"etiqueta": "EDGE→FW",
+"origen": "router_edge"
 }, {
-"origen": "firewall",
 "destino": "web",
-"etiqueta": "FW→WEB"
+"etiqueta": "FW→WEB",
+"origen": "firewall"
 }, {
-"origen": "firewall",
 "destino": "db",
-"etiqueta": "FW→DB"
+"etiqueta": "FW→DB",
+"origen": "firewall"
 }])
+id_nivel = "infra_topologia_1"
+titulo_ui = "NIVEL 1 - TOPOLOGÍA BÁSICA"
