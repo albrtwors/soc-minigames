@@ -33,10 +33,15 @@ var _costos: Dictionary = {}
 var _id_seleccionado: String = ""
 var _velocidad: int = 1
 
+var _tooltip: PanelContainer
+var _tooltip_titulo: Label
+var _tooltip_descripcion: Label
+
 
 func _ready() -> void:
 	if btn_velocidad:
 		btn_velocidad.pressed.connect(_alternar_velocidad)
+	_asegurar_tooltip()
 
 
 ## Arranca el log de sistema al iniciar una partida.
@@ -98,6 +103,73 @@ func _alternar_velocidad() -> void:
 	_velocidad = 2 if _velocidad == 1 else 1
 	set_velocidad(_velocidad)
 	velocidad_cambiada.emit(_velocidad)
+
+
+func mostrar_tooltip(titulo: String, descripcion: String, screen_pos: Vector2) -> void:
+	if descripcion.strip_edges().is_empty():
+		return
+	_asegurar_tooltip()
+	_tooltip_titulo.text = titulo
+	_tooltip_descripcion.text = descripcion
+	_tooltip.visible = true
+	_tooltip.move_to_front()
+	mover_tooltip(screen_pos)
+
+
+func mover_tooltip(screen_pos: Vector2) -> void:
+	if not _tooltip or not _tooltip.visible:
+		return
+	var viewport_size: Vector2 = get_viewport().size
+	var tooltip_size := _tooltip.get_combined_minimum_size()
+	var x := clampf(screen_pos.x + 18.0, 8.0, maxf(8.0, viewport_size.x - tooltip_size.x - 8.0))
+	var y := clampf(screen_pos.y + 18.0, 8.0, maxf(8.0, viewport_size.y - tooltip_size.y - 8.0))
+	_tooltip.position = Vector2(x, y)
+
+
+func ocultar_tooltip() -> void:
+	if _tooltip:
+		_tooltip.visible = false
+
+
+func _asegurar_tooltip() -> void:
+	if _tooltip and is_instance_valid(_tooltip):
+		return
+
+	_tooltip = PanelContainer.new()
+	_tooltip.name = "TooltipDefensa"
+	_tooltip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_tooltip.custom_minimum_size = Vector2(320, 0)
+	_tooltip.visible = false
+
+	var estilo := StyleBoxFlat.new()
+	estilo.bg_color = Color(0.02, 0.05, 0.09, 0.94)
+	estilo.border_color = Color(0.41, 0.85, 0.87, 0.9)
+	estilo.set_border_width_all(1)
+	estilo.set_corner_radius_all(8)
+	estilo.set_content_margin_all(12)
+	_tooltip.add_theme_stylebox_override("panel", estilo)
+
+	var contenedor := VBoxContainer.new()
+	contenedor.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	contenedor.add_theme_constant_override("separation", 6)
+	_tooltip.add_child(contenedor)
+
+	_tooltip_titulo = Label.new()
+	_tooltip_titulo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_tooltip_titulo.text = ""
+	_tooltip_titulo.add_theme_color_override("font_color", Color(0.41, 0.85, 0.87, 1.0))
+	_tooltip_titulo.add_theme_font_size_override("font_size", 16)
+	contenedor.add_child(_tooltip_titulo)
+
+	_tooltip_descripcion = Label.new()
+	_tooltip_descripcion.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_tooltip_descripcion.custom_minimum_size = Vector2(280, 0)
+	_tooltip_descripcion.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_tooltip_descripcion.add_theme_color_override("font_color", Color(0.78, 0.86, 0.92, 1.0))
+	_tooltip_descripcion.add_theme_font_size_override("font_size", 13)
+	contenedor.add_child(_tooltip_descripcion)
+
+	add_child(_tooltip)
 
 
 func _nombre_defensa(id: String) -> String:

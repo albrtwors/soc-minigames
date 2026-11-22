@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="NivelWebAuditData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/NivelWebAuditData.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id_nivel = "web_audit_4_empleados_sqli"
+titulo_ui = "NIVEL 4"
+fase = 1
+nombre_fase = "SQLI · PORTAL RRHH"
+host_objetivo = "portal.rrhh.nexuscorp.lab"
+briefing = "El portal de empleados permite consultar nóminas y datos personales. El formulario de acceso concatena el usuario directamente en la consulta SQL sin parametrizar."
+objetivo = "Consigue acceso al panel de RRHH como [b]rrhh_admin[/b] mediante una inyección SQL en el login."
+pistas = Array[String](["El campo usuario se inserta sin escapar en la consulta.", "Prueba rrhh_admin' -- para entrar como la cuenta objetivo.", "El comentario -- anula la comprobación de la contraseña."])
+endpoint_login = "/staff/login.php"
+usuario_objetivo = "rrhh_admin"
+opciones_payload = Array[String](["' OR 1=1 -- ", "rrhh_admin' -- ", "' OR '1'='1' -- "])
+payloads_validos = Array[String](["' OR 1=1 -- ", "rrhh_admin' -- ", "' OR '1'='1' -- "])
+respuesta_exito = "Sesión iniciada como rrhh_admin. Acceso al portal de empleados conseguido."
+usuario_inicial = "www-data"
+tiempo_limite = 135.0
+puntos_por_acierto = 175
+penalizacion_error = 25

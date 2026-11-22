@@ -44,6 +44,8 @@ signal drop_all(lane: int)
 ## Identificador del tipo de defensa (para HUD y costes).
 @export var id_defensa: String = "base"
 
+@export_multiline var descripcion: String = ""
+
 ## Vida máxima y actual.
 @export var hp_max: float = 100.0
 var hp: float = 100.0

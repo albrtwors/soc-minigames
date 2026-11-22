@@ -5,3 +5,4 @@
 
 [node name="IpsDefense" instance=ExtResource("1")]
 script = ExtResource("2")
+descripcion = "Defensa de un solo uso. Ejecuta DROP ALL en su carril y elimina de golpe todas las amenazas activas antes de desaparecer."

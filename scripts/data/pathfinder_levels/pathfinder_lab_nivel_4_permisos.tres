@@ -1,0 +1,135 @@
+[gd_resource type="Resource" script_class="PathfinderLevelData" load_steps=23 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/PathfinderLevelData.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/data/PathfinderVFSNodeData.gd" id="2_vfs"]
+[ext_resource type="Script" path="res://scripts/data/PathfinderMapBinding.gd" id="3_binding"]
+[ext_resource type="Script" path="res://scripts/data/PathfinderVFSReveal.gd" id="4_reveal"]
+[ext_resource type="PackedScene" path="res://scenes/minigames/pathfinder_lab/maps/Level4Map.tscn" id="5_map"]
+
+[sub_resource type="Resource" id="VFS_home"]
+script = ExtResource("2_vfs")
+tipo = "directorio"
+ruta = "/home"
+
+[sub_resource type="Resource" id="VFS_ops"]
+script = ExtResource("2_vfs")
+tipo = "directorio"
+ruta = "/home/ops"
+
+[sub_resource type="Resource" id="VFS_readme"]
+script = ExtResource("2_vfs")
+tipo = "archivo"
+ruta = "/home/ops/README.txt"
+contenido = "Primero ejecuta ls -a /mnt. Despues concede lectura con chmod +r /mnt/gateway."
+
+[sub_resource type="Resource" id="VFS_mnt"]
+script = ExtResource("2_vfs")
+tipo = "directorio"
+ruta = "/mnt"
+
+[sub_resource type="Resource" id="VFS_gateway"]
+script = ExtResource("2_vfs")
+tipo = "directorio"
+ruta = "/mnt/gateway"
+oculto = true
+permiso = 0
+
+[sub_resource type="Resource" id="VFS_key"]
+script = ExtResource("2_vfs")
+tipo = "archivo"
+ruta = "/mnt/gateway/.key"
+oculto = true
+permiso = 0
+contenido = "La clave desbloquea /srv/vault. Usa chmod +r /srv/vault/flag.txt antes de leerla."
+
+[sub_resource type="Resource" id="VFS_srv"]
+script = ExtResource("2_vfs")
+tipo = "directorio"
+ruta = "/srv"
+
+[sub_resource type="Resource" id="VFS_vault"]
+script = ExtResource("2_vfs")
+tipo = "directorio"
+ruta = "/srv/vault"
+oculto = true
+permiso = 0
+
+[sub_resource type="Resource" id="VFS_flag"]
+script = ExtResource("2_vfs")
+tipo = "archivo"
+ruta = "/srv/vault/flag.txt"
+oculto = true
+permiso = 0
+contenido = "FLAG{PATHFINDER_PF4}"
+
+[sub_resource type="Resource" id="BIND_ops"]
+script = ExtResource("3_binding")
+tipo = "habitacion"
+ruta_vfs = "/home/ops"
+nodo_escena = NodePath("Rooms/Ops")
+
+[sub_resource type="Resource" id="BIND_mnt"]
+script = ExtResource("3_binding")
+tipo = "habitacion"
+ruta_vfs = "/mnt"
+nodo_escena = NodePath("Rooms/Mnt")
+
+[sub_resource type="Resource" id="BIND_gateway"]
+script = ExtResource("3_binding")
+tipo = "habitacion"
+ruta_vfs = "/mnt/gateway"
+nodo_escena = NodePath("Rooms/Gateway")
+
+[sub_resource type="Resource" id="BIND_srv"]
+script = ExtResource("3_binding")
+tipo = "habitacion"
+ruta_vfs = "/srv"
+nodo_escena = NodePath("Rooms/Srv")
+
+[sub_resource type="Resource" id="BIND_vault"]
+script = ExtResource("3_binding")
+tipo = "habitacion"
+ruta_vfs = "/srv/vault"
+nodo_escena = NodePath("Rooms/Vault")
+
+[sub_resource type="Resource" id="REVEAL_gateway"]
+script = ExtResource("4_reveal")
+tipo_disparo = "ejecutar_comando"
+valor_disparo = "ls -a /mnt"
+ruta_objetivo = "/mnt/gateway"
+nodo_escena = NodePath("Rooms/Mnt/MarcadorGateway")
+
+[sub_resource type="Resource" id="REVEAL_key"]
+script = ExtResource("4_reveal")
+tipo_disparo = "ruta_actual"
+valor_disparo = "/mnt/gateway"
+ruta_objetivo = "/mnt/gateway/.key"
+nodo_escena = NodePath("Rooms/Gateway/MarcadorKey")
+
+[sub_resource type="Resource" id="REVEAL_flag"]
+script = ExtResource("4_reveal")
+tipo_disparo = "leer_archivo"
+valor_disparo = "/mnt/gateway/.key"
+ruta_objetivo = "/srv/vault/flag.txt"
+nodo_escena = NodePath("Rooms/Vault/MarcadorFlag")
+
+[resource]
+script = ExtResource("1_script")
+id_nivel = "pathfinder_lab_4"
+titulo_ui = "NIVEL 4 — PERMISOS EN CADENA"
+fase = 4
+nombre_fase = "CADENA DE ACCESO"
+inicio_ruta = "/home/ops"
+objetivo_ruta = "/srv/vault/flag.txt"
+flag_ruta = "/srv/vault/flag.txt"
+briefing = "Tres compuertas encadenadas protegen el archivo. Cada una exige una accion distinta."
+objetivo = "Revela, permiso, lee y vuelve a conceder permiso hasta alcanzar la flag."
+pistas = Array[String](["ls -a /mnt revela el gateway.", "chmod +r /mnt/gateway/.key abre la ruta de /srv/vault.", "La flag tambien necesita chmod +r antes de cat."])
+tiempo_limite = 0.0
+puntos_por_acierto = 150
+penalizacion_error = 35
+mapa_escena = ExtResource("5_map")
+nodo_inicio = NodePath("Spawn")
+vfs_nodos = Array[ExtResource("2_vfs")]([SubResource("VFS_home"), SubResource("VFS_ops"), SubResource("VFS_readme"), SubResource("VFS_mnt"), SubResource("VFS_gateway"), SubResource("VFS_key"), SubResource("VFS_srv"), SubResource("VFS_vault"), SubResource("VFS_flag")])
+mapa_bindings = Array[ExtResource("3_binding")]([SubResource("BIND_ops"), SubResource("BIND_mnt"), SubResource("BIND_gateway"), SubResource("BIND_srv"), SubResource("BIND_vault")])
+revelaciones = Array[ExtResource("4_reveal")]([SubResource("REVEAL_gateway"), SubResource("REVEAL_key"), SubResource("REVEAL_flag")])

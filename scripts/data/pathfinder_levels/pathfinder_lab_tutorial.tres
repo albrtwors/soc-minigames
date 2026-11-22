@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="NivelTutorialData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/NivelTutorialData.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+paginas_teoria = Array[Dictionary]([{
+"titulo": "Controles del laboratorio",
+"texto": "Muévete con [b]WASD[/b] y mira con el mouse. Haz [b]clic[/b] en la vista para capturar el cursor. Pulsa [b]TAB[/b] para abrir la terminal y [b]ESC[/b] para liberar el mouse."
+}, {
+"titulo": "Terminal rápida",
+"texto": "Escribe un comando y pulsa [b]ENTER[/b] para ejecutarlo. La terminal sigue abierta: puedes encadenar comandos sin volver a pulsar TAB. Usa [b]pwd[/b], [b]ls[/b], [b]ls -a[/b], [b]cd[/b], [b]cat[/b], [b]chmod +r[/b], [b]clear[/b] y [b]help[/b]."
+}, {
+"titulo": "Cómo avanzar",
+"texto": "Cada sala ilumina su borde cuando coincide con tu ruta virtual. Las puertas se abren al cumplir una regla: leer un archivo, cambiar de directorio, listar ocultos o conceder permisos. Encuentra el archivo flag y usa [b]cat[/b] para completar el nivel."
+}])
+tiene_demo_jugable = false
+titulo_ui = "TUTORIAL PATHFINDER"
+tipo_nivel = 0

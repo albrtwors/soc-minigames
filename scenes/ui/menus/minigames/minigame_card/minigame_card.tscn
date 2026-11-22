@@ -26,6 +26,7 @@ custom_minimum_size = Vector2(509.19, 103.21)
 offset_right = 509.19
 offset_bottom = 106.17
 pivot_offset = Vector2(254.595, 53.085)
+focus_mode = 2
 mouse_default_cursor_shape = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_b84x7")
 script = ExtResource("1_4ugjh")
@@ -49,18 +50,18 @@ expand_mode = 2
 
 [node name="MarginContainer2" type="MarginContainer" parent="." unique_id=1853457917]
 layout_mode = 2
-theme_override_constants/margin_left = 184
+theme_override_constants/margin_left = 204
 theme_override_constants/margin_bottom = 42
 
 [node name="Label" type="Label" parent="MarginContainer2" unique_id=1546111383]
 layout_mode = 2
 theme_override_fonts/font = ExtResource("2_4ugjh")
-theme_override_font_sizes/font_size = 15
+theme_override_font_sizes/font_size = 14
 text = "Título del Minijuego"
 
 [node name="MarginContainer3" type="MarginContainer" parent="." unique_id=978140656]
 layout_mode = 2
-theme_override_constants/margin_left = 184
+theme_override_constants/margin_left = 204
 theme_override_constants/margin_top = 20
 theme_override_constants/margin_bottom = 0
 

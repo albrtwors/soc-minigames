@@ -10,6 +10,7 @@
 [ext_resource type="Texture2D" uid="uid://blc12r6flcioq" path="res://assets/images/minigame_cards/Screenshot_20260902_090326.png" id="7_l0oim"]
 [ext_resource type="Texture2D" uid="uid://barued6tsp36p" path="res://assets/images/minigame_cards/Screenshot_20260902_090341.png" id="8_4g7pn"]
 [ext_resource type="Texture2D" uid="uid://yh1bu78cp28r" path="res://assets/images/minigame_cards/Screenshot_20260902_090355.png" id="9_hxnaq"]
+[ext_resource type="Texture2D" uid="uid://crtm1mp11e06p" path="res://assets/images/minigame_cards/interface_card.png" id="10_webaudit"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_header_panel"]
 content_margin_left = 14.0
@@ -249,9 +250,9 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -520.75
-offset_top = -176.0
+offset_top = -264.0
 offset_right = 521.25
-offset_bottom = 287.0
+offset_bottom = 302.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_main")
@@ -342,6 +343,23 @@ icono_imagen = ExtResource("5_f7ch6")
 [node name="HBoxContainer4" type="HBoxContainer" parent="MainPanel/VBoxContainer" unique_id=833071143]
 layout_mode = 2
 alignment = 1
+
+[node name="MinigameCard4" parent="MainPanel/VBoxContainer/HBoxContainer4" unique_id=833071144 instance=ExtResource("1_34juq")]
+layout_mode = 2
+focus_mode = 2
+minigame_id = "web_audit_lab"
+titulo = "Auditoría Web"
+descripcion = "Explota un laboratorio web: SQLi, bypass de WAF y escalada SUID"
+icono_imagen = ExtResource("10_webaudit")
+
+[node name="MinigameCard5" parent="MainPanel/VBoxContainer/HBoxContainer4" unique_id=833071145 instance=ExtResource("1_34juq")]
+layout_mode = 2
+focus_mode = 2
+minigame_id = "pathfinder_lab"
+es_en_mundo_3d = true
+titulo = "Pathfinder Lab"
+descripcion = "Escapa del sistema de archivos virtual con comandos reales"
+icono_imagen = ExtResource("10_webaudit")
 
 [node name="HBoxContainer5" type="HBoxContainer" parent="MainPanel/VBoxContainer" unique_id=1834657377]
 layout_mode = 2

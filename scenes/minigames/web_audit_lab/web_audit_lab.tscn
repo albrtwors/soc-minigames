@@ -1,0 +1,568 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/minigames/web_audit_lab/web_audit_lab.gd" id="1_main"]
+[ext_resource type="FontFile" uid="uid://dwslao7f08kcp" path="res://assets/fonts/RobotoMono-Bold.ttf" id="2_font_bold"]
+[ext_resource type="FontFile" uid="uid://cpggr766j0hry" path="res://assets/fonts/RobotoMono-Regular.ttf" id="3_font_regular"]
+[ext_resource type="FontFile" uid="uid://bbayt7i2hwcen" path="res://assets/fonts/VT323-Regular.ttf" id="4_font_term"]
+
+[sub_resource type="StyleBoxFlat" id="sb_title"]
+content_margin_left = 12.0
+content_margin_top = 6.0
+content_margin_right = 12.0
+content_margin_bottom = 6.0
+bg_color = Color(0.0509804, 0.0823529, 0.113725, 1)
+border_width_bottom = 1
+border_color = Color(0.121569, 0.231373, 0.301961, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+
+[sub_resource type="StyleBoxFlat" id="sb_panel"]
+bg_color = Color(0.0509804, 0.0823529, 0.113725, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.121569, 0.231373, 0.301961, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="sb_sidebar"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+bg_color = Color(0.0431373, 0.0705882, 0.0980392, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.121569, 0.231373, 0.301961, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="sb_tab"]
+content_margin_left = 16.0
+content_margin_top = 6.0
+content_margin_right = 16.0
+content_margin_bottom = 6.0
+bg_color = Color(0.0666667, 0.109804, 0.14902, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.121569, 0.231373, 0.301961, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="StyleBoxFlat" id="sb_tab_hover"]
+content_margin_left = 16.0
+content_margin_top = 6.0
+content_margin_right = 16.0
+content_margin_bottom = 6.0
+bg_color = Color(0.0862745, 0.137255, 0.180392, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.152941, 0.878431, 0.784314, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="StyleBoxFlat" id="sb_tab_pressed"]
+content_margin_left = 16.0
+content_margin_top = 6.0
+content_margin_right = 16.0
+content_margin_bottom = 6.0
+bg_color = Color(0.101961, 0.152941, 0.176471, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.152941, 0.878431, 0.784314, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="StyleBoxFlat" id="sb_console"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+bg_color = Color(0.027451, 0.0627451, 0.0901961, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.121569, 0.231373, 0.301961, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="sb_status"]
+content_margin_left = 10.0
+content_margin_top = 3.0
+content_margin_right = 10.0
+content_margin_bottom = 3.0
+bg_color = Color(0.0509804, 0.0823529, 0.113725, 1)
+border_width_top = 1
+border_color = Color(0.121569, 0.231373, 0.301961, 1)
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="sb_overlay"]
+content_margin_left = 24.0
+content_margin_top = 20.0
+content_margin_right = 24.0
+content_margin_bottom = 20.0
+bg_color = Color(0.0509804, 0.0823529, 0.113725, 0.98)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.152941, 0.878431, 0.784314, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+shadow_color = Color(0.152941, 0.878431, 0.784314, 0.18)
+shadow_size = 12
+shadow_offset = Vector2(0, 4)
+
+[sub_resource type="StyleBoxFlat" id="sb_feedback"]
+content_margin_left = 20.0
+content_margin_top = 12.0
+content_margin_right = 20.0
+content_margin_bottom = 12.0
+bg_color = Color(0.027451, 0.0627451, 0.0901961, 0.97)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.152941, 0.878431, 0.784314, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="sb_button"]
+content_margin_left = 18.0
+content_margin_top = 7.0
+content_margin_right = 18.0
+content_margin_bottom = 7.0
+bg_color = Color(0.0666667, 0.109804, 0.14902, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.152941, 0.878431, 0.784314, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="StyleBoxFlat" id="sb_button_hover"]
+content_margin_left = 18.0
+content_margin_top = 7.0
+content_margin_right = 18.0
+content_margin_bottom = 7.0
+bg_color = Color(0.0901961, 0.160784, 0.196078, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.219608, 0.968627, 0.85098, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[node name="WebAuditLab" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_main")
+
+[node name="Fondo" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.0392157, 0.0588235, 0.0784314, 1)
+
+[node name="RootMargin" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 10
+
+[node name="RootVBox" type="VBoxContainer" parent="RootMargin"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="TitleBar" type="PanelContainer" parent="RootMargin/RootVBox"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("sb_title")
+
+[node name="TitleHBox" type="HBoxContainer" parent="RootMargin/RootVBox/TitleBar"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="LblHost" type="Label" parent="RootMargin/RootVBox/TitleBar/TitleHBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.219608, 0.968627, 0.85098, 1)
+theme_override_fonts/font = ExtResource("2_font_bold")
+theme_override_font_sizes/font_size = 14
+text = "target: lab.target.htb"
+vertical_alignment = 1
+
+[node name="Spacer" type="Control" parent="RootMargin/RootVBox/TitleBar/TitleHBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="LblUser" type="Label" parent="RootMargin/RootVBox/TitleBar/TitleHBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.607843, 0.760784, 0.831373, 1)
+theme_override_fonts/font = ExtResource("3_font_regular")
+theme_override_font_sizes/font_size = 13
+text = "user: www-data"
+vertical_alignment = 1
+
+[node name="Body" type="HBoxContainer" parent="RootMargin/RootVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 8
+
+[node name="Sidebar" type="PanelContainer" parent="RootMargin/RootVBox/Body"]
+custom_minimum_size = Vector2(280, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("sb_sidebar")
+
+[node name="SideMargin" type="MarginContainer" parent="RootMargin/RootVBox/Body/Sidebar"]
+layout_mode = 2
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 12
+
+[node name="SideVBox" type="VBoxContainer" parent="RootMargin/RootVBox/Body/Sidebar/SideMargin"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="LblFase" type="Label" parent="RootMargin/RootVBox/Body/Sidebar/SideMargin/SideVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.690196, 0.12549, 1)
+theme_override_fonts/font = ExtResource("2_font_bold")
+theme_override_font_sizes/font_size = 11
+text = "FASE 1 / 3"
+
+[node name="LblFaseNombre" type="Label" parent="RootMargin/RootVBox/Body/Sidebar/SideMargin/SideVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.219608, 0.968627, 0.85098, 1)
+theme_override_fonts/font = ExtResource("2_font_bold")
+theme_override_font_sizes/font_size = 18
+text = "RECONOCIMIENTO"
+autowrap_mode = 2
+
+[node name="Sep1" type="HSeparator" parent="RootMargin/RootVBox/Body/Sidebar/SideMargin/SideVBox"]
+layout_mode = 2
+
+[node name="LblBriefing" type="RichTextLabel" parent="RootMargin/RootVBox/Body/Sidebar/SideMargin/SideVBox"]
+layout_mode = 2
+bbcode_enabled = true
+fit_content = true
+scroll_active = false
+theme_override_colors/default_color = Color(0.780392, 0.835294, 0.878431, 1)
+theme_override_fonts/normal_font = ExtResource("3_font_regular")
+theme_override_font_sizes/normal_font_size = 12
+
+[node name="LblObjetivo" type="RichTextLabel" parent="RootMargin/RootVBox/Body/Sidebar/SideMargin/SideVBox"]
+layout_mode = 2
+bbcode_enabled = true
+fit_content = true
+scroll_active = false
+theme_override_colors/default_color = Color(1, 0.878431, 0.560784, 1)
+theme_override_fonts/normal_font = ExtResource("3_font_regular")
+theme_override_font_sizes/normal_font_size = 12
+
+[node name="LblPista" type="RichTextLabel" parent="RootMargin/RootVBox/Body/Sidebar/SideMargin/SideVBox"]
+layout_mode = 2
+bbcode_enabled = true
+fit_content = true
+scroll_active = false
+theme_override_colors/default_color = Color(0.419608, 0.505882, 0.6, 1)
+theme_override_fonts/normal_font = ExtResource("3_font_regular")
+theme_override_font_sizes/normal_font_size = 11
+
+[node name="Spacer" type="Control" parent="RootMargin/RootVBox/Body/Sidebar/SideMargin/SideVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="LblFlag" type="Label" parent="RootMargin/RootVBox/Body/Sidebar/SideMargin/SideVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.690196, 0.12549, 1)
+theme_override_fonts/font = ExtResource("2_font_bold")
+theme_override_font_sizes/font_size = 13
+text = "FLAG: ???"
+autowrap_mode = 2
+
+[node name="MainArea" type="PanelContainer" parent="RootMargin/RootVBox/Body"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("sb_panel")
+
+[node name="MainMargin" type="MarginContainer" parent="RootMargin/RootVBox/Body/MainArea"]
+layout_mode = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 10
+
+[node name="MainVBox" type="VBoxContainer" parent="RootMargin/RootVBox/Body/MainArea/MainMargin"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="TabBar" type="HBoxContainer" parent="RootMargin/RootVBox/Body/MainArea/MainMargin/MainVBox"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="BtnTabWeb" type="Button" parent="RootMargin/RootVBox/Body/MainArea/MainMargin/MainVBox/TabBar"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.780392, 0.835294, 0.878431, 1)
+theme_override_colors/font_hover_color = Color(0.219608, 0.968627, 0.85098, 1)
+theme_override_colors/font_pressed_color = Color(0.219608, 0.968627, 0.85098, 1)
+theme_override_fonts/font = ExtResource("2_font_bold")
+theme_override_font_sizes/font_size = 11
+theme_override_styles/normal = SubResource("sb_tab")
+theme_override_styles/hover = SubResource("sb_tab_hover")
+theme_override_styles/pressed = SubResource("sb_tab_pressed")
+text = "WEB"
+
+[node name="BtnTabProxy" type="Button" parent="RootMargin/RootVBox/Body/MainArea/MainMargin/MainVBox/TabBar"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.780392, 0.835294, 0.878431, 1)
+theme_override_colors/font_hover_color = Color(0.219608, 0.968627, 0.85098, 1)
+theme_override_colors/font_pressed_color = Color(0.219608, 0.968627, 0.85098, 1)
+theme_override_fonts/font = ExtResource("2_font_bold")
+theme_override_font_sizes/font_size = 11
+theme_override_styles/normal = SubResource("sb_tab")
+theme_override_styles/hover = SubResource("sb_tab_hover")
+theme_override_styles/pressed = SubResource("sb_tab_pressed")
+text = "PROXY"
+
+[node name="BtnTabTerm" type="Button" parent="RootMargin/RootVBox/Body/MainArea/MainMargin/MainVBox/TabBar"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.780392, 0.835294, 0.878431, 1)
+theme_override_colors/font_hover_color = Color(0.219608, 0.968627, 0.85098, 1)
+theme_override_colors/font_pressed_color = Color(0.219608, 0.968627, 0.85098, 1)
+theme_override_fonts/font = ExtResource("2_font_bold")
+theme_override_font_sizes/font_size = 11
+theme_override_styles/normal = SubResource("sb_tab")
+theme_override_styles/hover = SubResource("sb_tab_hover")
+theme_override_styles/pressed = SubResource("sb_tab_pressed")
+text = "TERMINAL"
+
+[node name="BtnTabGuide" type="Button" parent="RootMargin/RootVBox/Body/MainArea/MainMargin/MainVBox/TabBar"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.780392, 0.835294, 0.878431, 1)
+theme_override_colors/font_hover_color = Color(0.219608, 0.968627, 0.85098, 1)
+theme_override_colors/font_pressed_color = Color(0.219608, 0.968627, 0.85098, 1)
+theme_override_fonts/font = ExtResource("2_font_bold")
+theme_override_font_sizes/font_size = 11
+theme_override_styles/normal = SubResource("sb_tab")
+theme_override_styles/hover = SubResource("sb_tab_hover")
+theme_override_styles/pressed = SubResource("sb_tab_pressed")
+text = "GUÍA"
+
+[node name="Spacer" type="Control" parent="RootMargin/RootVBox/Body/MainArea/MainMargin/MainVBox/TabBar"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="LblTabInfo" type="Label" parent="RootMargin/RootVBox/Body/MainArea/MainMargin/MainVBox/TabBar"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.419608, 0.505882, 0.6, 1)
+theme_override_fonts/font = ExtResource("3_font_regular")
+theme_override_font_sizes/font_size = 11
+text = ""
+vertical_alignment = 1
+
+[node name="PhaseContainer" type="Control" parent="RootMargin/RootVBox/Body/MainArea/MainMargin/MainVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="ConsolePanel" type="PanelContainer" parent="RootMargin/RootVBox"]
+custom_minimum_size = Vector2(0, 116)
+layout_mode = 2
+theme_override_styles/panel = SubResource("sb_console")
+
+[node name="ConsoleMargin" type="MarginContainer" parent="RootMargin/RootVBox/ConsolePanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 6
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 6
+
+[node name="ConsoleVBox" type="VBoxContainer" parent="RootMargin/RootVBox/ConsolePanel/ConsoleMargin"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="LblConsoleTitle" type="Label" parent="RootMargin/RootVBox/ConsolePanel/ConsoleMargin/ConsoleVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.419608, 0.505882, 0.6, 1)
+theme_override_fonts/font = ExtResource("2_font_bold")
+theme_override_font_sizes/font_size = 10
+text = "CONSOLA DE EVENTOS"
+
+[node name="LogText" type="RichTextLabel" parent="RootMargin/RootVBox/ConsolePanel/ConsoleMargin/ConsoleVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+bbcode_enabled = true
+scroll_following = true
+theme_override_colors/default_color = Color(0.780392, 0.835294, 0.878431, 1)
+theme_override_fonts/normal_font = ExtResource("3_font_regular")
+theme_override_font_sizes/normal_font_size = 12
+
+[node name="StatusBar" type="HBoxContainer" parent="RootMargin/RootVBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+theme_override_styles/panel = SubResource("sb_status")
+
+[node name="LblStatus" type="Label" parent="RootMargin/RootVBox/StatusBar"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.419608, 0.505882, 0.6, 1)
+theme_override_fonts/font = ExtResource("3_font_regular")
+theme_override_font_sizes/font_size = 11
+text = "STANDALONE   |   FASE: N/A"
+vertical_alignment = 1
+
+[node name="LblPoints" type="Label" parent="RootMargin/RootVBox/StatusBar"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.223529, 0.909804, 0.533333, 1)
+theme_override_fonts/font = ExtResource("2_font_bold")
+theme_override_font_sizes/font_size = 11
+text = "PTS: 0   |   PEN: -0"
+vertical_alignment = 1
+
+[node name="FeedbackOverlay" type="Control" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -190.0
+offset_top = -32.0
+offset_right = 190.0
+offset_bottom = 32.0
+grow_horizontal = 2
+grow_vertical = 2
+pivot_offset = Vector2(190, 32)
+mouse_filter = 2
+
+[node name="Panel" type="PanelContainer" parent="FeedbackOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("sb_feedback")
+
+[node name="LblFeedback" type="Label" parent="FeedbackOverlay/Panel"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.219608, 0.968627, 0.85098, 1)
+theme_override_fonts/font = ExtResource("2_font_bold")
+theme_override_font_sizes/font_size = 14
+text = "FEEDBACK"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 2
+
+[node name="ResultOverlay" type="Control" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Dim" type="ColorRect" parent="ResultOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.62)
+
+[node name="Panel" type="PanelContainer" parent="ResultOverlay"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -280.0
+offset_top = -170.0
+offset_right = 280.0
+offset_bottom = 170.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("sb_overlay")
+
+[node name="ResultVBox" type="VBoxContainer" parent="ResultOverlay/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="LblResultTitle" type="Label" parent="ResultOverlay/Panel/ResultVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.223529, 1, 0.533333, 1)
+theme_override_fonts/font = ExtResource("2_font_bold")
+theme_override_font_sizes/font_size = 22
+text = "FASE COMPLETADA"
+horizontal_alignment = 1
+
+[node name="LblResultBody" type="RichTextLabel" parent="ResultOverlay/Panel/ResultVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+bbcode_enabled = true
+theme_override_colors/default_color = Color(0.780392, 0.835294, 0.878431, 1)
+theme_override_fonts/normal_font = ExtResource("3_font_regular")
+theme_override_font_sizes/normal_font_size = 13
+
+[node name="BtnCompletarFase" type="Button" parent="ResultOverlay/Panel/ResultVBox"]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.219608, 0.968627, 0.85098, 1)
+theme_override_colors/font_hover_color = Color(0.219608, 0.968627, 0.85098, 1)
+theme_override_colors/font_pressed_color = Color(0.219608, 0.968627, 0.85098, 1)
+theme_override_fonts/font = ExtResource("2_font_bold")
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource("sb_button")
+theme_override_styles/hover = SubResource("sb_button_hover")
+theme_override_styles/pressed = SubResource("sb_button")
+text = "CONTINUAR"

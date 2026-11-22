@@ -19,10 +19,23 @@ const COSTOS_DEFECTO := {
 	"ips": 125,
 }
 
+const BACKUP_SERVER_SCENE: PackedScene = preload("res://scenes/minigames/soc_td_3d/defenses/backup_server_3d.tscn")
+const HOVER_DELAY_DEFENSA: float = 0.55
+
+const DESCRIPCIONES_DEFENSA := {
+	"server_pdu": "Genera tokens de Uptime para financiar defensas.",
+	"firewall": "Dispara a las amenazas de su carril antes de que crucen el perímetro.",
+	"wall_ids": "Bloquea atacantes y revela amenazas sigilosas.",
+	"antivirus": "Ralentiza y pone en cuarentena a las amenazas.",
+	"honeypot": "Atrae atacantes y detona dañando un área.",
+	"ips": "Elimina de golpe todas las amenazas de su carril.",
+}
+
 @onready var grid_board: GridBoard3D = $GridBoard3D
 @onready var defense_container: Node3D = $DefenseContainer
 @onready var threat_container: Node3D = $ThreatContainer
 @onready var projectile_container: Node3D = $ProjectileContainer
+@onready var backup_container: Node3D = $BackupContainer
 @onready var spawner: ThreatSpawner = $SpawnerManager
 @onready var hud: HudSocTd = $CanvasHUD
 @onready var camara: Camera3D = $Camera3D
@@ -45,7 +58,11 @@ var _ocupadas: Dictionary = {}
 var _amenazas: Array[BaseThreat3D] = []
 var _defensas_por_carril: Array = [[], [], [], [], []]
 var _backup_usado: Array[int] = [0, 0, 0, 0, 0]
+var _backup_servidores: Array = [[], [], [], [], []]
 var _max_backup_por_carril: int = 2
+
+var _hover_timer: Timer
+var _hover_defensa: BaseDefense3D = null
 var _valor_token_nivel: int = 25
 var _penalizacion_token_caducado: int = 5
 
@@ -58,6 +75,13 @@ func _ready() -> void:
 	if hud:
 		hud.defensa_seleccionada.connect(_on_defensa_seleccionada)
 		hud.velocidad_cambiada.connect(_on_velocidad_cambiada)
+
+	_hover_timer = Timer.new()
+	_hover_timer.name = "HoverDefensaTimer"
+	_hover_timer.one_shot = true
+	_hover_timer.wait_time = HOVER_DELAY_DEFENSA
+	_hover_timer.timeout.connect(_mostrar_tooltip_defensa)
+	add_child(_hover_timer)
 
 	get_tree().create_timer(0.2).timeout.connect(func():
 		if _controlado_por_frame:
@@ -117,6 +141,7 @@ func _on_velocidad_cambiada(n: int) -> void:
 func inicializar_minijuego(data_nivel: Resource) -> void:
 	_controlado_por_frame = true
 	_limpiar_partida()
+	_preparar_linea_respaldo()
 
 	_costos = COSTOS_DEFECTO.duplicate()
 	var nivel_td: NivelSocTdData = null
@@ -160,6 +185,7 @@ func inicializar_minijuego(data_nivel: Resource) -> void:
 
 func detener_partida() -> void:
 	partida_activa = false
+	_ocultar_tooltip_defensa()
 	if spawner:
 		spawner.detener()
 	Engine.time_scale = 1.0
@@ -213,13 +239,16 @@ func _unhandled_input(event: InputEvent) -> void:
 
 	if event is InputEventMouseMotion:
 		_actualizar_preview(event.position)
+		_actualizar_hover_defensa(event.position)
 		return
 
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+		_ocultar_tooltip_defensa()
 		_procesar_clic(event.position)
 		return
 
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT and event.pressed:
+		_ocultar_tooltip_defensa()
 		_defensa_seleccionada = ""
 		grid_board.ocultar_preview()
 
@@ -259,6 +288,64 @@ func _procesar_clic(screen_pos: Vector2) -> void:
 
 func _celda_en_pantalla(screen_pos: Vector2) -> Dictionary:
 	return grid_board.celda_desde_pantalla(camara, screen_pos)
+
+
+func _actualizar_hover_defensa(screen_pos: Vector2) -> void:
+	var defensa := _defensa_en_pantalla(screen_pos)
+	if defensa == _hover_defensa:
+		if defensa and hud:
+			hud.mover_tooltip(screen_pos)
+		return
+
+	if _hover_timer:
+		_hover_timer.stop()
+	_hover_defensa = defensa
+	if hud:
+		hud.ocultar_tooltip()
+	if defensa and _hover_timer:
+		_hover_timer.start(HOVER_DELAY_DEFENSA)
+
+
+func _defensa_en_pantalla(screen_pos: Vector2) -> BaseDefense3D:
+	if not camara:
+		return null
+	var origin := camara.project_ray_origin(screen_pos)
+	var normal := camara.project_ray_normal(screen_pos)
+	var query := PhysicsRayQueryParameters3D.create(origin, origin + normal * 100.0)
+	query.collide_with_bodies = true
+	query.collide_with_areas = false
+	query.collision_mask = 1
+	var result := get_world_3d().direct_space_state.intersect_ray(query)
+	if result.is_empty():
+		return null
+
+	var collider = result.get("collider")
+	if collider is BaseDefense3D:
+		return collider as BaseDefense3D
+	var nodo := collider as Node
+	while nodo:
+		if nodo is BaseDefense3D:
+			return nodo as BaseDefense3D
+		nodo = nodo.get_parent()
+	return null
+
+
+func _mostrar_tooltip_defensa() -> void:
+	if not is_instance_valid(_hover_defensa) or not hud:
+		return
+	var id := str(_hover_defensa.id_defensa)
+	var descripcion := str(_hover_defensa.descripcion)
+	if descripcion.strip_edges().is_empty():
+		descripcion = str(DESCRIPCIONES_DEFENSA.get(id, "Defensa de la red."))
+	hud.mostrar_tooltip(_nombre_defensa(id), descripcion, get_viewport().get_mouse_position())
+
+
+func _ocultar_tooltip_defensa() -> void:
+	if _hover_timer:
+		_hover_timer.stop()
+	_hover_defensa = null
+	if hud:
+		hud.ocultar_tooltip()
 
 
 func _raycast_token(screen_pos: Vector2) -> UptimeToken:
@@ -356,6 +443,36 @@ func _conectar_defensa(id: String, defensa: BaseDefense3D, lane: int) -> void:
 	)
 
 
+func _preparar_linea_respaldo() -> void:
+	_backup_servidores = [[], [], [], [], []]
+	if not backup_container:
+		return
+
+	for child in backup_container.get_children():
+		child.queue_free()
+
+	for lane in range(GridBoard3D.CARILES):
+		var z := grid_board.posicion_celda(0, lane).z
+		for indice in range(_max_backup_por_carril):
+			var servidor = BACKUP_SERVER_SCENE.instantiate()
+			if not servidor:
+				continue
+			backup_container.add_child(servidor)
+			servidor.lane = lane
+			servidor.position = Vector3(X_INICIAL - 0.9 - float(indice) * 1.05, 0.0, z)
+			_backup_servidores[lane].append(servidor)
+
+
+func _consumir_backup(lane: int) -> void:
+	if lane < 0 or lane >= _backup_servidores.size():
+		return
+	if _backup_servidores[lane].is_empty():
+		return
+	var servidor = _backup_servidores[lane].pop_front()
+	if servidor and is_instance_valid(servidor):
+		servidor.destruir()
+
+
 func key_defensa(defensa: BaseDefense3D) -> String:
 	return "%d,%d" % [defensa.col, defensa.lane]
 
@@ -434,8 +551,10 @@ func _on_cruce_perimetro(amenaza: BaseThreat3D) -> void:
 	var lane: int = amenaza.lane
 	if _backup_usado[lane] < _max_backup_por_carril:
 		_backup_usado[lane] += 1
+		_consumir_backup(lane)
 		_eliminar_amenazas_carril(lane)
-		_log("sistema", "PERIMETRO VIOLADO en carril %d -> FIREWALL DE RESPALDO OK" % (lane + 1))
+		_log("sistema", "PERIMETRO VIOLADO en carril %d -> SERVIDOR DE RESPALDO %d/%d CONSUMIDO" % [
+			lane + 1, _backup_usado[lane], _max_backup_por_carril])
 	else:
 		_log("sistema", "BRECHA TOTAL en carril %d. RED COMPROMETIDA." % (lane + 1))
 		_fin_de_partida(puntos_actuales)
@@ -514,7 +633,12 @@ func _limpiar_partida() -> void:
 	_ocupadas.clear()
 	_amenazas.clear()
 	_backup_usado = [0, 0, 0, 0, 0]
+	_backup_servidores = [[], [], [], [], []]
 	_defensas_por_carril = [[], [], [], [], []]
+	_ocultar_tooltip_defensa()
+	if backup_container:
+		for child in backup_container.get_children():
+			child.queue_free()
 	for child in defense_container.get_children():
 		child.queue_free()
 	for child in threat_container.get_children():

@@ -1,0 +1,123 @@
+[gd_resource type="Resource" script_class="PathfinderLevelData" load_steps=21 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/PathfinderLevelData.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/data/PathfinderVFSNodeData.gd" id="2_vfs"]
+[ext_resource type="Script" path="res://scripts/data/PathfinderMapBinding.gd" id="3_binding"]
+[ext_resource type="Script" path="res://scripts/data/PathfinderVFSReveal.gd" id="4_reveal"]
+[ext_resource type="PackedScene" path="res://scenes/minigames/pathfinder_lab/maps/Level2Map.tscn" id="5_map"]
+
+[sub_resource type="Resource" id="VFS_home"]
+script = ExtResource("2_vfs")
+tipo = "directorio"
+ruta = "/home"
+
+[sub_resource type="Resource" id="VFS_agent"]
+script = ExtResource("2_vfs")
+tipo = "directorio"
+ruta = "/home/agent"
+
+[sub_resource type="Resource" id="VFS_cache"]
+script = ExtResource("2_vfs")
+tipo = "directorio"
+ruta = "/home/agent/.cache"
+oculto = true
+
+[sub_resource type="Resource" id="VFS_nota"]
+script = ExtResource("2_vfs")
+tipo = "archivo"
+ruta = "/home/agent/nota.txt"
+contenido = "Los directorios ocultos aparecen con ls -a.\nConcede lectura con: chmod +r /var/secret/.debug"
+
+[sub_resource type="Resource" id="VFS_var"]
+script = ExtResource("2_vfs")
+tipo = "directorio"
+ruta = "/var"
+
+[sub_resource type="Resource" id="VFS_secret"]
+script = ExtResource("2_vfs")
+tipo = "directorio"
+ruta = "/var/secret"
+
+[sub_resource type="Resource" id="VFS_debug"]
+script = ExtResource("2_vfs")
+tipo = "directorio"
+ruta = "/var/secret/.debug"
+oculto = true
+permiso = 0
+
+[sub_resource type="Resource" id="VFS_flag"]
+script = ExtResource("2_vfs")
+tipo = "archivo"
+ruta = "/var/secret/.debug/flag.txt"
+contenido = "FLAG{PATHFINDER_PF2}"
+
+[sub_resource type="Resource" id="BIND_home_root"]
+script = ExtResource("3_binding")
+tipo = "habitacion"
+ruta_vfs = "/home"
+nodo_escena = NodePath("Rooms/HomeRoot")
+
+[sub_resource type="Resource" id="BIND_home"]
+script = ExtResource("3_binding")
+tipo = "habitacion"
+ruta_vfs = "/home/agent"
+nodo_escena = NodePath("Rooms/Home")
+
+[sub_resource type="Resource" id="BIND_cache"]
+script = ExtResource("3_binding")
+tipo = "habitacion"
+ruta_vfs = "/home/agent/.cache"
+nodo_escena = NodePath("Rooms/Cache")
+
+[sub_resource type="Resource" id="BIND_var"]
+script = ExtResource("3_binding")
+tipo = "habitacion"
+ruta_vfs = "/var"
+nodo_escena = NodePath("Rooms/Var")
+
+[sub_resource type="Resource" id="BIND_secret"]
+script = ExtResource("3_binding")
+tipo = "habitacion"
+ruta_vfs = "/var/secret"
+nodo_escena = NodePath("Rooms/Secret")
+
+[sub_resource type="Resource" id="BIND_debug"]
+script = ExtResource("3_binding")
+tipo = "habitacion"
+ruta_vfs = "/var/secret/.debug"
+nodo_escena = NodePath("Rooms/Debug")
+
+[sub_resource type="Resource" id="REVEAL_cache"]
+script = ExtResource("4_reveal")
+tipo_disparo = "ejecutar_comando"
+valor_disparo = "ls -a"
+ruta_objetivo = "/home/agent/.cache"
+nodo_escena = NodePath("Rooms/Cache/MarcadorCache")
+
+[sub_resource type="Resource" id="REVEAL_debug"]
+script = ExtResource("4_reveal")
+tipo_disparo = "permiso"
+valor_disparo = "/var/secret/.debug"
+ruta_objetivo = "/var/secret/.debug"
+nodo_escena = NodePath("Rooms/Debug/MarcadorFlag")
+
+[resource]
+script = ExtResource("1_script")
+id_nivel = "pathfinder_lab_2"
+titulo_ui = "NIVEL 2 — OCULTOS"
+fase = 2
+nombre_fase = "RESTRICCIONES Y OCULTOS"
+inicio_ruta = "/home/agent"
+objetivo_ruta = "/var/secret/.debug/flag.txt"
+flag_ruta = "/var/secret/.debug/flag.txt"
+briefing = "El objetivo esta oculto dentro de un directorio restringido."
+objetivo = "Revela y lee el archivo oculto."
+pistas = Array[String](["Usa ls -a para ver nombres ocultos.", "Usa chmod +r para conceder lectura.", "Usa cat para leer el objetivo."])
+tiempo_limite = 0.0
+puntos_por_acierto = 100
+penalizacion_error = 25
+mapa_escena = ExtResource("5_map")
+nodo_inicio = NodePath("Spawn")
+vfs_nodos = Array[ExtResource("2_vfs")]([SubResource("VFS_home"), SubResource("VFS_agent"), SubResource("VFS_cache"), SubResource("VFS_nota"), SubResource("VFS_var"), SubResource("VFS_secret"), SubResource("VFS_debug"), SubResource("VFS_flag")])
+mapa_bindings = Array[ExtResource("3_binding")]([SubResource("BIND_home_root"), SubResource("BIND_home"), SubResource("BIND_cache"), SubResource("BIND_var"), SubResource("BIND_secret"), SubResource("BIND_debug")])
+revelaciones = Array[ExtResource("4_reveal")]([SubResource("REVEAL_cache"), SubResource("REVEAL_debug")])

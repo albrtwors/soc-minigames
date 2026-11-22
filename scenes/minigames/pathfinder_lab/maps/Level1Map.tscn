@@ -1,0 +1,133 @@
+[gd_scene format=3 uid="uid://ba26avlhcpdph"]
+
+[ext_resource type="PackedScene" path="res://scenes/minigames/pathfinder_lab/maps/PathfinderLabShell.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/minigames/pathfinder_lab/components/DirectoryRoom3D.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/minigames/pathfinder_lab/components/InteractiveDoor3D.tscn" id="3"]
+[ext_resource type="Script" uid="uid://cev3f3cwmvbda" path="res://scripts/data/PathfinderDoorRule.gd" id="4"]
+
+[sub_resource type="StandardMaterial3D" id="Material_muro"]
+albedo_color = Color(0.05, 0.09, 0.15, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="Mesh_muro_corto"]
+material = SubResource("Material_muro")
+size = Vector3(6.5, 3, 0.5)
+
+[sub_resource type="BoxShape3D" id="Shape_muro_corto"]
+size = Vector3(6.5, 3, 0.5)
+
+[sub_resource type="BoxMesh" id="Mesh_muro_largo"]
+material = SubResource("Material_muro")
+size = Vector3(14.5, 3, 0.5)
+
+[sub_resource type="BoxShape3D" id="Shape_muro_largo"]
+size = Vector3(14.5, 3, 0.5)
+
+[sub_resource type="StandardMaterial3D" id="Material_marcador"]
+albedo_color = Color(0.1, 0.5, 0.7, 1)
+emission_enabled = true
+emission = Color(0, 0.9, 1, 1)
+emission_energy_multiplier = 2.5
+
+[sub_resource type="BoxMesh" id="Mesh_marcador"]
+material = SubResource("Material_marcador")
+size = Vector3(0.6, 0.6, 0.6)
+
+[sub_resource type="Resource" id="Rule_escape"]
+script = ExtResource("4")
+valor = "/home/agent/nota.txt"
+descripcion = "Leer la nota de acceso"
+
+[node name="Level1Map" type="Node3D" unique_id=1519399283]
+
+[node name="Shell" parent="." unique_id=1577154716 instance=ExtResource("1")]
+
+[node name="Walls" type="Node3D" parent="." unique_id=252519047]
+
+[node name="MuroB1_Izq" type="StaticBody3D" parent="Walls" unique_id=12659022]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.75, 1.5, 5)
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/MuroB1_Izq" unique_id=943953038]
+mesh = SubResource("Mesh_muro_corto")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/MuroB1_Izq" unique_id=2012439002]
+shape = SubResource("Shape_muro_corto")
+
+[node name="MuroB1_Der" type="StaticBody3D" parent="Walls" unique_id=741084613]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.75, 1.5, 5)
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/MuroB1_Der" unique_id=377548477]
+mesh = SubResource("Mesh_muro_largo")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/MuroB1_Der" unique_id=476378662]
+shape = SubResource("Shape_muro_largo")
+
+[node name="MuroB2_Izq" type="StaticBody3D" parent="Walls" unique_id=366236141]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.75, 1.5, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/MuroB2_Izq" unique_id=1477534317]
+mesh = SubResource("Mesh_muro_largo")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/MuroB2_Izq" unique_id=1415318680]
+shape = SubResource("Shape_muro_largo")
+
+[node name="MuroB2_Der" type="StaticBody3D" parent="Walls" unique_id=1328229604]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.75, 1.5, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/MuroB2_Der" unique_id=1332555816]
+mesh = SubResource("Mesh_muro_corto")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/MuroB2_Der" unique_id=722843033]
+shape = SubResource("Shape_muro_corto")
+
+[node name="MuroB3_Izq" type="StaticBody3D" parent="Walls" unique_id=1784989636]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.75, 1.5, -5)
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/MuroB3_Izq" unique_id=1634285565]
+mesh = SubResource("Mesh_muro_corto")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/MuroB3_Izq" unique_id=137691362]
+shape = SubResource("Shape_muro_corto")
+
+[node name="MuroB3_Der" type="StaticBody3D" parent="Walls" unique_id=60647114]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.75, 1.5, -5)
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/MuroB3_Der" unique_id=2099094307]
+mesh = SubResource("Mesh_muro_largo")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/MuroB3_Der" unique_id=1258834690]
+shape = SubResource("Shape_muro_largo")
+
+[node name="Spawn" type="Marker3D" parent="." unique_id=270425944]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 9)
+
+[node name="Rooms" type="Node3D" parent="." unique_id=834155084]
+
+[node name="Home" parent="Rooms" unique_id=664862452 instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 8)
+ruta_vfs = "/home/agent"
+
+[node name="HomeRoot" parent="Rooms" unique_id=409268967 instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, 2.5)
+ruta_vfs = "/home"
+
+[node name="Var" parent="Rooms" unique_id=830252824 instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, -2.5)
+ruta_vfs = "/var"
+
+[node name="Escape" parent="Rooms" unique_id=1668775278 instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, -9)
+ruta_vfs = "/var/escape"
+nodos_revelables = Array[NodePath]([NodePath("MarcadorFlag")])
+
+[node name="MarcadorFlag" type="MeshInstance3D" parent="Rooms/Escape" unique_id=191032187]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+visible = false
+mesh = SubResource("Mesh_marcador")
+
+[node name="Doors" type="Node3D" parent="." unique_id=381071038]
+
+[node name="PuertaEscape" parent="Doors" unique_id=1209144474 instance=ExtResource("3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, -5)
+id_puerta = "escape_1"
+reglas = Array[ExtResource("4")]([SubResource("Rule_escape")])

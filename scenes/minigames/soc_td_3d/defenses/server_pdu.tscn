@@ -9,3 +9,4 @@ script = ExtResource("2")
 intervalo_generacion = 7.0
 valor_token = 25
 model_scene = ExtResource("3_model_pdu")
+descripcion = "Genera tokens de Uptime cada pocos segundos. Recógelos para financiar nuevas defensas y mantener la red operativa."

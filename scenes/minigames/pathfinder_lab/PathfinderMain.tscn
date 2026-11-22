@@ -1,0 +1,16 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/minigames/pathfinder_lab/pathfinder_main.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/minigames/pathfinder_lab/PathfinderPlayer.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/minigames/pathfinder_lab/PathfinderTerminalConsole.tscn" id="3"]
+[ext_resource type="Resource" path="res://scripts/data/pathfinder_levels/pathfinder_lab_nivel_1_basico.tres" id="4"]
+
+[node name="PathfinderMain" type="Node3D"]
+script = ExtResource("1")
+nivel_inicial = ExtResource("4")
+
+[node name="MapRoot" type="Node3D" parent="."]
+
+[node name="Player" parent="." instance=ExtResource("2")]
+
+[node name="TerminalConsole" parent="." instance=ExtResource("3")]

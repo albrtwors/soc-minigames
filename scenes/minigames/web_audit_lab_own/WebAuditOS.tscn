@@ -1,0 +1,95 @@
+[gd_scene format=3 uid="uid://b0rt71oo4sebh"]
+
+[ext_resource type="Script" uid="uid://civowpsq5f4" path="res://scenes/minigames/web_audit_lab_own/web_audit_os.gd" id="1_5167b"]
+
+[node name="WebAuditOs" type="Control" unique_id=2146349935]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_5167b")
+
+[node name="Desktop" type="Control" parent="." unique_id=1108117608]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Topbar" type="PanelContainer" parent="Desktop" unique_id=270254288]
+custom_minimum_size = Vector2(0, 37.985)
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+grow_horizontal = 2
+
+[node name="HBoxContainer" type="HBoxContainer" parent="Desktop/Topbar" unique_id=1355570342]
+layout_mode = 2
+
+[node name="HostLabel" type="Label" parent="Desktop/Topbar/HBoxContainer" unique_id=590795533]
+layout_mode = 2
+text = "root@kali"
+
+[node name="Control" type="Control" parent="Desktop/Topbar/HBoxContainer" unique_id=1949796395]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="TimerLabel" type="Label" parent="Desktop/Topbar/HBoxContainer" unique_id=1872528088]
+layout_mode = 2
+text = "10:00"
+
+[node name="Control2" type="Control" parent="Desktop/Topbar/HBoxContainer" unique_id=1404667167]
+custom_minimum_size = Vector2(29.245, 0)
+layout_mode = 2
+
+[node name="ScoreLabel" type="Label" parent="Desktop/Topbar/HBoxContainer" unique_id=932308271]
+layout_mode = 2
+text = "300 pts"
+
+[node name="Workspace" type="PanelContainer" parent="Desktop" unique_id=939836243]
+custom_minimum_size = Vector2(0, 37.985)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 37.0
+offset_bottom = -37.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Taskbar" type="PanelContainer" parent="Desktop" unique_id=1271762779]
+custom_minimum_size = Vector2(0, 37.985)
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -23.0
+grow_horizontal = 2
+grow_vertical = 0
+
+[node name="HBoxContainer" type="HBoxContainer" parent="Desktop/Taskbar" unique_id=1115551935]
+layout_mode = 2
+
+[node name="HostLabel" type="Label" parent="Desktop/Taskbar/HBoxContainer" unique_id=560319475]
+layout_mode = 2
+text = "root@kali"
+
+[node name="Control" type="Control" parent="Desktop/Taskbar/HBoxContainer" unique_id=1936387550]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="TimerLabel" type="Label" parent="Desktop/Taskbar/HBoxContainer" unique_id=1786222348]
+layout_mode = 2
+text = "10:00"
+
+[node name="Control2" type="Control" parent="Desktop/Taskbar/HBoxContainer" unique_id=808784609]
+custom_minimum_size = Vector2(29.245, 0)
+layout_mode = 2
+
+[node name="ScoreLabel" type="Label" parent="Desktop/Taskbar/HBoxContainer" unique_id=1553150461]
+layout_mode = 2
+text = "300 pts"

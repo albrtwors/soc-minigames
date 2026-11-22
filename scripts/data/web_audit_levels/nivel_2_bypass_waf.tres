@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="NivelWebAuditData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/NivelWebAuditData.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id_nivel = "web_audit_2_waf"
+titulo_ui = "NIVEL 2"
+fase = 2
+nombre_fase = "BYPASS WAF + WEB SHELL"
+host_objetivo = "lab.target.htb"
+briefing = "Ya tienes acceso al panel de administración, pero el servidor ejecuta un WAF que inspecciona las subidas de archivos. Necesitas una web shell persistente para controlar el sistema."
+objetivo = "Sube una web shell que evade el WAF en [b]/var/www/html/uploads/[/b] y habilita la terminal remota."
+pistas = Array[String](["El WAF bloquea extensiones .php, .phtml y .phar al final del nombre.", "Prueba doble extensión: shell.php.jpg.", "También funcionan mayúsculas (.pHp) o codificación URL (.p%68p)."])
+waf_activo = true
+reglas_waf = Array[String](["Bloquea archivos con extensión .php, .phtml o .phar al final del nombre.", "No normaliza mayúsculas ni dobles extensiones.", "Registra cada intento rechazado en /var/log/waf.log."])
+extensiones_bloqueadas = Array[String](["php", "phtml", "phar"])
+nombres_archivo_validos = Array[String](["shell.pHp", "shell.php.jpg", "shell.phtml.jpg", "shell.p%68p"])
+contenido_shell = "<?php system($_GET['cmd']); ?>"
+nombre_shell_desplegada = "shell.pHp"
+usuario_inicial = "www-data"
+tiempo_limite = 150.0
+puntos_por_acierto = 200
+penalizacion_error = 30

@@ -22,6 +22,8 @@
 extends Area3D
 class_name BaseThreat3D
 
+const EXPLOSION_SCENE: PackedScene = preload("res://scenes/minigames/soc_td_3d/explosion_balls_3d.tscn")
+
 signal amenaza_muerta(amenaza: Node3D)
 signal cruzo_perimetro(amenaza: Node3D)
 
@@ -52,6 +54,7 @@ var _factor_velocidad: float = 1.0
 var _timer_lento: Timer
 var _puede_moverse: bool = true
 var _atacando: bool = false
+var _destruida: bool = false
 
 # Lógica de RayCast y temporizador de ataque
 var _raycast_frontal: RayCast3D
@@ -242,12 +245,24 @@ func cruzar_perimetro() -> void:
 
 
 func destruir() -> void:
+	if _destruida or not is_inside_tree():
+		return
+	_destruida = true
 	set_physics_process(false)
-	# Reproduce la animación de destrucción si el modelo la tiene.
+	_generar_explosion()
+
 	if model_slot and model_slot.has_method("tiene_animacion") and model_slot.tiene_animacion("destroy"):
 		model_slot.reproducir_animacion("destroy", false)
-		# Pequeño margen para que se vea la destrucción antes de liberar.
 		var timer := get_tree().create_timer(0.4)
 		timer.timeout.connect(queue_free)
 	else:
 		queue_free()
+
+
+func _generar_explosion() -> void:
+	var explosion = EXPLOSION_SCENE.instantiate()
+	if not explosion or not get_tree().current_scene:
+		return
+	get_tree().current_scene.add_child(explosion)
+	explosion.global_position = global_position + Vector3(0.0, 0.55, 0.0)
+	explosion.empezar(color_cuerpo, 18)

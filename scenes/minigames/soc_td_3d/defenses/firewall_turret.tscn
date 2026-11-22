@@ -10,3 +10,4 @@ dano = 25.0
 intervalo_disparo = 1.4
 alcance_ray = 14.0
 model_scene = ExtResource("3_roof7")
+descripcion = "Torreta de firewall que detecta amenazas en su carril y dispara proyectiles para destruirlas antes de que lleguen al perímetro."

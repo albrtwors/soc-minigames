@@ -1,0 +1,221 @@
+[gd_scene load_steps=16 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/minigames/pathfinder_lab/maps/PathfinderLabShell.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/minigames/pathfinder_lab/components/DirectoryRoom3D.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/minigames/pathfinder_lab/components/InteractiveDoor3D.tscn" id="3"]
+[ext_resource type="Script" path="res://scripts/data/PathfinderDoorRule.gd" id="4"]
+
+[sub_resource type="StandardMaterial3D" id="Material_muro"]
+albedo_color = Color(0.05, 0.09, 0.15, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="Mesh_muro_corto"]
+material = SubResource("Material_muro")
+size = Vector3(6.5, 3, 0.5)
+
+[sub_resource type="BoxShape3D" id="Shape_muro_corto"]
+size = Vector3(6.5, 3, 0.5)
+
+[sub_resource type="BoxMesh" id="Mesh_muro_largo"]
+material = SubResource("Material_muro")
+size = Vector3(14.5, 3, 0.5)
+
+[sub_resource type="BoxShape3D" id="Shape_muro_largo"]
+size = Vector3(14.5, 3, 0.5)
+
+[sub_resource type="StandardMaterial3D" id="Material_marcador"]
+albedo_color = Color(0.1, 0.5, 0.7, 1)
+emission_enabled = true
+emission = Color(0, 0.9, 1, 1)
+emission_energy_multiplier = 2.5
+
+[sub_resource type="BoxMesh" id="Mesh_marcador"]
+material = SubResource("Material_marcador")
+size = Vector3(0.6, 0.6, 0.6)
+
+[sub_resource type="Resource" id="Rule_relay"]
+script = ExtResource("4")
+tipo = "ejecutar_comando"
+valor = "ls -a /opt"
+descripcion = "Listar el relay oculto"
+
+[sub_resource type="Resource" id="Rule_jump"]
+script = ExtResource("4")
+tipo = "permiso"
+valor = "/var/locked"
+descripcion = "Conceder lectura al destino del enlace"
+
+[sub_resource type="Resource" id="Rule_nucleo"]
+script = ExtResource("4")
+tipo = "ruta_actual"
+valor = "/var/locked"
+descripcion = "Llegar al directorio bloqueado"
+
+[sub_resource type="Resource" id="Rule_flag"]
+script = ExtResource("4")
+tipo = "leer_archivo"
+valor = "/var/locked/bridge.txt"
+descripcion = "Leer la nota del nucleo"
+
+[node name="Level5Map" type="Node3D"]
+
+[node name="Shell" parent="." instance=ExtResource("1")]
+
+[node name="Walls" type="Node3D" parent="."]
+
+[node name="MuroB1_Izq" type="StaticBody3D" parent="Walls"]
+position = Vector3(-4.75, 1.5, 6)
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/MuroB1_Izq"]
+mesh = SubResource("Mesh_muro_largo")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/MuroB1_Izq"]
+shape = SubResource("Shape_muro_largo")
+
+[node name="MuroB1_Der" type="StaticBody3D" parent="Walls"]
+position = Vector3(8.75, 1.5, 6)
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/MuroB1_Der"]
+mesh = SubResource("Mesh_muro_corto")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/MuroB1_Der"]
+shape = SubResource("Shape_muro_corto")
+
+[node name="MuroB2_Izq" type="StaticBody3D" parent="Walls"]
+position = Vector3(-8.75, 1.5, 1)
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/MuroB2_Izq"]
+mesh = SubResource("Mesh_muro_corto")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/MuroB2_Izq"]
+shape = SubResource("Shape_muro_corto")
+
+[node name="MuroB2_Der" type="StaticBody3D" parent="Walls"]
+position = Vector3(4.75, 1.5, 1)
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/MuroB2_Der"]
+mesh = SubResource("Mesh_muro_largo")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/MuroB2_Der"]
+shape = SubResource("Shape_muro_largo")
+
+[node name="MuroB3_Izq" type="StaticBody3D" parent="Walls"]
+position = Vector3(-4.75, 1.5, -4)
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/MuroB3_Izq"]
+mesh = SubResource("Mesh_muro_largo")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/MuroB3_Izq"]
+shape = SubResource("Shape_muro_largo")
+
+[node name="MuroB3_Der" type="StaticBody3D" parent="Walls"]
+position = Vector3(8.75, 1.5, -4)
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/MuroB3_Der"]
+mesh = SubResource("Mesh_muro_corto")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/MuroB3_Der"]
+shape = SubResource("Shape_muro_corto")
+
+[node name="MuroB4_Izq" type="StaticBody3D" parent="Walls"]
+position = Vector3(-8.75, 1.5, -8)
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/MuroB4_Izq"]
+mesh = SubResource("Mesh_muro_corto")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/MuroB4_Izq"]
+shape = SubResource("Shape_muro_corto")
+
+[node name="MuroB4_Der" type="StaticBody3D" parent="Walls"]
+position = Vector3(4.75, 1.5, -8)
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/MuroB4_Der"]
+mesh = SubResource("Mesh_muro_largo")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/MuroB4_Der"]
+shape = SubResource("Shape_muro_largo")
+
+[node name="Spawn" type="Marker3D" parent="."]
+position = Vector3(0, 0, 9)
+
+[node name="Rooms" type="Node3D" parent="."]
+
+[node name="Dev" parent="Rooms" instance=ExtResource("2")]
+position = Vector3(0, 0, 9)
+ruta_vfs = "/home/dev"
+
+[node name="Opt" parent="Rooms" instance=ExtResource("2")]
+position = Vector3(4, 0, 3.5)
+ruta_vfs = "/opt"
+nodos_revelables = Array[NodePath]([NodePath("MarcadorRelay")])
+
+[node name="MarcadorRelay" type="MeshInstance3D" parent="Rooms/Opt"]
+position = Vector3(0, 0.6, 0)
+visible = false
+mesh = SubResource("Mesh_marcador")
+
+[node name="Relay" parent="Rooms" instance=ExtResource("2")]
+position = Vector3(-4, 0, 0)
+ruta_vfs = "/opt/relay"
+nodos_revelables = Array[NodePath]([NodePath("MarcadorJump")])
+
+[node name="MarcadorJump" type="MeshInstance3D" parent="Rooms/Relay"]
+position = Vector3(0, 0.6, 0)
+visible = false
+mesh = SubResource("Mesh_marcador")
+
+[node name="Locked" parent="Rooms" instance=ExtResource("2")]
+position = Vector3(4, 0, -5)
+ruta_vfs = "/var/locked"
+nodos_revelables = Array[NodePath]([NodePath("MarcadorLocked"), NodePath("MarcadorVault")])
+
+[node name="MarcadorLocked" type="MeshInstance3D" parent="Rooms/Locked"]
+position = Vector3(-0.8, 0.6, 0)
+visible = false
+mesh = SubResource("Mesh_marcador")
+
+[node name="MarcadorVault" type="MeshInstance3D" parent="Rooms/Locked"]
+position = Vector3(0.8, 0.6, 0)
+visible = false
+mesh = SubResource("Mesh_marcador")
+
+[node name="Core" parent="Rooms" instance=ExtResource("2")]
+position = Vector3(-4, 0, -10)
+ruta_vfs = "/var/locked/core"
+nodos_revelables = Array[NodePath]([NodePath("MarcadorCore"), NodePath("MarcadorFlag")])
+
+[node name="MarcadorCore" type="MeshInstance3D" parent="Rooms/Core"]
+position = Vector3(-0.8, 0.6, 0)
+visible = false
+mesh = SubResource("Mesh_marcador")
+
+[node name="MarcadorFlag" type="MeshInstance3D" parent="Rooms/Core"]
+position = Vector3(0.8, 0.6, 0)
+visible = false
+mesh = SubResource("Mesh_marcador")
+
+[node name="Doors" type="Node3D" parent="."]
+
+[node name="PuertaRelay" parent="Doors" instance=ExtResource("3")]
+position = Vector3(4, 0, 6)
+id_puerta = "relay_5"
+rutas_bloqueados = Array[String](["/opt/relay"])
+reglas = Array[ExtResource("4")]([SubResource("Rule_relay")])
+
+[node name="PuertaJump" parent="Doors" instance=ExtResource("3")]
+position = Vector3(-4, 0, 1)
+id_puerta = "jump_5"
+rutas_bloqueados = Array[String](["/var/locked"])
+reglas = Array[ExtResource("4")]([SubResource("Rule_jump")])
+
+[node name="PuertaNucleo" parent="Doors" instance=ExtResource("3")]
+position = Vector3(4, 0, -4)
+id_puerta = "nucleo_5"
+rutas_bloqueados = Array[String](["/var/locked/core"])
+reglas = Array[ExtResource("4")]([SubResource("Rule_nucleo")])
+
+[node name="PuertaFlag" parent="Doors" instance=ExtResource("3")]
+position = Vector3(-4, 0, -8)
+id_puerta = "flag_5"
+rutas_bloqueados = Array[String](["/var/locked/core/flag.txt"])
+reglas = Array[ExtResource("4")]([SubResource("Rule_flag")])

@@ -1,0 +1,177 @@
+[gd_resource type="Resource" script_class="PathfinderLevelData" load_steps=29 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/PathfinderLevelData.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/data/PathfinderVFSNodeData.gd" id="2_vfs"]
+[ext_resource type="Script" path="res://scripts/data/PathfinderMapBinding.gd" id="3_binding"]
+[ext_resource type="Script" path="res://scripts/data/PathfinderVFSReveal.gd" id="4_reveal"]
+[ext_resource type="PackedScene" path="res://scenes/minigames/pathfinder_lab/maps/Level5Map.tscn" id="5_map"]
+
+[sub_resource type="Resource" id="VFS_home"]
+script = ExtResource("2_vfs")
+tipo = "directorio"
+ruta = "/home"
+
+[sub_resource type="Resource" id="VFS_dev"]
+script = ExtResource("2_vfs")
+tipo = "directorio"
+ruta = "/home/dev"
+
+[sub_resource type="Resource" id="VFS_readme"]
+script = ExtResource("2_vfs")
+tipo = "archivo"
+ruta = "/home/dev/README.txt"
+contenido = "Visita /opt. Dentro de /opt/relay usa el enlace .jump para alcanzar /var/locked."
+
+[sub_resource type="Resource" id="VFS_opt"]
+script = ExtResource("2_vfs")
+tipo = "directorio"
+ruta = "/opt"
+
+[sub_resource type="Resource" id="VFS_relay"]
+script = ExtResource("2_vfs")
+tipo = "directorio"
+ruta = "/opt/relay"
+oculto = true
+permiso = 0
+
+[sub_resource type="Resource" id="VFS_jump"]
+script = ExtResource("2_vfs")
+tipo = "enlace"
+ruta = "/opt/relay/.jump"
+enlace = "../../var/locked"
+oculto = true
+
+[sub_resource type="Resource" id="VFS_var"]
+script = ExtResource("2_vfs")
+tipo = "directorio"
+ruta = "/var"
+
+[sub_resource type="Resource" id="VFS_locked"]
+script = ExtResource("2_vfs")
+tipo = "directorio"
+ruta = "/var/locked"
+oculto = true
+permiso = 0
+
+[sub_resource type="Resource" id="VFS_bridge"]
+script = ExtResource("2_vfs")
+tipo = "archivo"
+ruta = "/var/locked/bridge.txt"
+oculto = true
+permiso = 0
+contenido = "Hay otro enlace oculto aqui dentro. Concede lectura a /var/locked/core y entra por .vault."
+
+[sub_resource type="Resource" id="VFS_vault_link"]
+script = ExtResource("2_vfs")
+tipo = "enlace"
+ruta = "/var/locked/.vault"
+enlace = "./core"
+oculto = true
+
+[sub_resource type="Resource" id="VFS_core"]
+script = ExtResource("2_vfs")
+tipo = "directorio"
+ruta = "/var/locked/core"
+oculto = true
+permiso = 0
+
+[sub_resource type="Resource" id="VFS_flag"]
+script = ExtResource("2_vfs")
+tipo = "archivo"
+ruta = "/var/locked/core/flag.txt"
+oculto = true
+permiso = 0
+contenido = "FLAG{PATHFINDER_PF5}"
+
+[sub_resource type="Resource" id="BIND_dev"]
+script = ExtResource("3_binding")
+tipo = "habitacion"
+ruta_vfs = "/home/dev"
+nodo_escena = NodePath("Rooms/Dev")
+
+[sub_resource type="Resource" id="BIND_opt"]
+script = ExtResource("3_binding")
+tipo = "habitacion"
+ruta_vfs = "/opt"
+nodo_escena = NodePath("Rooms/Opt")
+
+[sub_resource type="Resource" id="BIND_relay"]
+script = ExtResource("3_binding")
+tipo = "habitacion"
+ruta_vfs = "/opt/relay"
+nodo_escena = NodePath("Rooms/Relay")
+
+[sub_resource type="Resource" id="BIND_locked"]
+script = ExtResource("3_binding")
+tipo = "habitacion"
+ruta_vfs = "/var/locked"
+nodo_escena = NodePath("Rooms/Locked")
+
+[sub_resource type="Resource" id="BIND_core"]
+script = ExtResource("3_binding")
+tipo = "habitacion"
+ruta_vfs = "/var/locked/core"
+nodo_escena = NodePath("Rooms/Core")
+
+[sub_resource type="Resource" id="REVEAL_relay"]
+script = ExtResource("4_reveal")
+tipo_disparo = "ejecutar_comando"
+valor_disparo = "ls -a /opt"
+ruta_objetivo = "/opt/relay"
+nodo_escena = NodePath("Rooms/Opt/MarcadorRelay")
+
+[sub_resource type="Resource" id="REVEAL_jump"]
+script = ExtResource("4_reveal")
+tipo_disparo = "ruta_actual"
+valor_disparo = "/opt/relay"
+ruta_objetivo = "/opt/relay/.jump"
+nodo_escena = NodePath("Rooms/Relay/MarcadorJump")
+
+[sub_resource type="Resource" id="REVEAL_locked"]
+script = ExtResource("4_reveal")
+tipo_disparo = "leer_archivo"
+valor_disparo = "/home/dev/README.txt"
+ruta_objetivo = "/var/locked"
+nodo_escena = NodePath("Rooms/Locked/MarcadorLocked")
+
+[sub_resource type="Resource" id="REVEAL_vault"]
+script = ExtResource("4_reveal")
+tipo_disparo = "ejecutar_comando"
+valor_disparo = "ls -a /var/locked"
+ruta_objetivo = "/var/locked/.vault"
+nodo_escena = NodePath("Rooms/Locked/MarcadorVault")
+
+[sub_resource type="Resource" id="REVEAL_core"]
+script = ExtResource("4_reveal")
+tipo_disparo = "ejecutar_comando"
+valor_disparo = "ls -a /var/locked"
+ruta_objetivo = "/var/locked/core"
+nodo_escena = NodePath("Rooms/Core/MarcadorCore")
+
+[sub_resource type="Resource" id="REVEAL_flag"]
+script = ExtResource("4_reveal")
+tipo_disparo = "leer_archivo"
+valor_disparo = "/var/locked/bridge.txt"
+ruta_objetivo = "/var/locked/core/flag.txt"
+nodo_escena = NodePath("Rooms/Core/MarcadorFlag")
+
+[resource]
+script = ExtResource("1_script")
+id_nivel = "pathfinder_lab_5_enlace"
+titulo_ui = "NIVEL 5 — SALTO DE ENLACES"
+fase = 5
+nombre_fase = "RUTAS ENCADENADAS"
+inicio_ruta = "/home/dev"
+objetivo_ruta = "/var/locked/core/flag.txt"
+flag_ruta = "/var/locked/core/flag.txt"
+briefing = "Dos enlaces ocultos y cuatro compuertas. La ruta visible nunca es la ruta real."
+objetivo = "Encadena permisos, enlaces y lecturas hasta la flag final."
+pistas = Array[String](["ls -a /opt revela /opt/relay.", "chmod +r /var/locked antes de usar cd .jump.", "Dentro de /var/locked, busca .vault y concede lectura a core."])
+tiempo_limite = 0.0
+puntos_por_acierto = 200
+penalizacion_error = 45
+mapa_escena = ExtResource("5_map")
+nodo_inicio = NodePath("Spawn")
+vfs_nodos = Array[ExtResource("2_vfs")]([SubResource("VFS_home"), SubResource("VFS_dev"), SubResource("VFS_readme"), SubResource("VFS_opt"), SubResource("VFS_relay"), SubResource("VFS_jump"), SubResource("VFS_var"), SubResource("VFS_locked"), SubResource("VFS_bridge"), SubResource("VFS_vault_link"), SubResource("VFS_core"), SubResource("VFS_flag")])
+mapa_bindings = Array[ExtResource("3_binding")]([SubResource("BIND_dev"), SubResource("BIND_opt"), SubResource("BIND_relay"), SubResource("BIND_locked"), SubResource("BIND_core")])
+revelaciones = Array[ExtResource("4_reveal")]([SubResource("REVEAL_relay"), SubResource("REVEAL_jump"), SubResource("REVEAL_locked"), SubResource("REVEAL_vault"), SubResource("REVEAL_core"), SubResource("REVEAL_flag")])

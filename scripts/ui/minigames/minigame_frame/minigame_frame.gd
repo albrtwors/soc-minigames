@@ -29,7 +29,7 @@ func _ready() -> void:
 		btn_volver.pressed.connect(_on_volver_pressed)
 	_limpiar_puzzle()
 
-func _on_minigame_selected(id: String, _level: int = 1) -> void:
+func _on_minigame_selected(id: String, _es_en_mundo_3d: bool = false, _requiere_camara: bool = false) -> void:
 	minigame_id_actual = id
 	indice_nivel_actual = 0
 	show()

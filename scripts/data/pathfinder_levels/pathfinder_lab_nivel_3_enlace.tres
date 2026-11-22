@@ -1,0 +1,103 @@
+[gd_resource type="Resource" script_class="PathfinderLevelData" load_steps=18 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/PathfinderLevelData.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/data/PathfinderVFSNodeData.gd" id="2_vfs"]
+[ext_resource type="Script" path="res://scripts/data/PathfinderMapBinding.gd" id="3_binding"]
+[ext_resource type="Script" path="res://scripts/data/PathfinderVFSReveal.gd" id="4_reveal"]
+[ext_resource type="PackedScene" path="res://scenes/minigames/pathfinder_lab/maps/Level3Map.tscn" id="5_map"]
+
+[sub_resource type="Resource" id="VFS_home"]
+script = ExtResource("2_vfs")
+tipo = "directorio"
+ruta = "/home"
+
+[sub_resource type="Resource" id="VFS_agent"]
+script = ExtResource("2_vfs")
+tipo = "directorio"
+ruta = "/home/agent"
+
+[sub_resource type="Resource" id="VFS_work"]
+script = ExtResource("2_vfs")
+tipo = "directorio"
+ruta = "/home/agent/work"
+
+[sub_resource type="Resource" id="VFS_nota"]
+script = ExtResource("2_vfs")
+tipo = "archivo"
+ruta = "/home/agent/work/nota.txt"
+contenido = "El enlace .portal apunta a la salida.\nUsa cd .portal y cat flag.txt."
+
+[sub_resource type="Resource" id="VFS_portal"]
+script = ExtResource("2_vfs")
+tipo = "enlace"
+ruta = "/home/agent/work/.portal"
+enlace = "../../../var/escape"
+oculto = true
+
+[sub_resource type="Resource" id="VFS_var"]
+script = ExtResource("2_vfs")
+tipo = "directorio"
+ruta = "/var"
+
+[sub_resource type="Resource" id="VFS_escape"]
+script = ExtResource("2_vfs")
+tipo = "directorio"
+ruta = "/var/escape"
+
+[sub_resource type="Resource" id="VFS_flag"]
+script = ExtResource("2_vfs")
+tipo = "archivo"
+ruta = "/var/escape/flag.txt"
+contenido = "FLAG{PATHFINDER_PF3}"
+
+[sub_resource type="Resource" id="BIND_work"]
+script = ExtResource("3_binding")
+tipo = "habitacion"
+ruta_vfs = "/home/agent/work"
+nodo_escena = NodePath("Rooms/Work")
+
+[sub_resource type="Resource" id="BIND_home"]
+script = ExtResource("3_binding")
+tipo = "habitacion"
+ruta_vfs = "/home/agent"
+nodo_escena = NodePath("Rooms/Home")
+
+[sub_resource type="Resource" id="BIND_var"]
+script = ExtResource("3_binding")
+tipo = "habitacion"
+ruta_vfs = "/var"
+nodo_escena = NodePath("Rooms/Var")
+
+[sub_resource type="Resource" id="BIND_escape"]
+script = ExtResource("3_binding")
+tipo = "habitacion"
+ruta_vfs = "/var/escape"
+nodo_escena = NodePath("Rooms/Escape")
+
+[sub_resource type="Resource" id="REVEAL_portal"]
+script = ExtResource("4_reveal")
+tipo_disparo = "leer_archivo"
+valor_disparo = "/home/agent/work/nota.txt"
+ruta_objetivo = "/home/agent/work/.portal"
+nodo_escena = NodePath("Rooms/Escape/MarcadorFlag")
+
+[resource]
+script = ExtResource("1_script")
+id_nivel = "pathfinder_lab_3_enlace"
+titulo_ui = "NIVEL 3 — ENLACE"
+fase = 3
+nombre_fase = "ENLACES Y RUTAS"
+inicio_ruta = "/home/agent/work"
+objetivo_ruta = "/var/escape"
+flag_ruta = "/var/escape/flag.txt"
+briefing = "Usa un enlace simbolico para alcanzar la ruta de escape."
+objetivo = "Resuelve el enlace .portal y lee el objetivo."
+pistas = Array[String](["Lee la nota de trabajo.", "Usa ls -a para encontrar el enlace.", "Usa cd con la ruta relativa."])
+tiempo_limite = 0.0
+puntos_por_acierto = 100
+penalizacion_error = 25
+mapa_escena = ExtResource("5_map")
+nodo_inicio = NodePath("Spawn")
+vfs_nodos = Array[ExtResource("2_vfs")]([SubResource("VFS_home"), SubResource("VFS_agent"), SubResource("VFS_work"), SubResource("VFS_nota"), SubResource("VFS_portal"), SubResource("VFS_var"), SubResource("VFS_escape"), SubResource("VFS_flag")])
+mapa_bindings = Array[ExtResource("3_binding")]([SubResource("BIND_work"), SubResource("BIND_home"), SubResource("BIND_var"), SubResource("BIND_escape")])
+revelaciones = Array[ExtResource("4_reveal")]([SubResource("REVEAL_portal")])

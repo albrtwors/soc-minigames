@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/minigames/web_audit_lab/apps/terminal_app.gd" id="1_terminal"]
+
+[node name="TerminalApp" type="PanelContainer"]
+script = ExtResource("1_terminal")

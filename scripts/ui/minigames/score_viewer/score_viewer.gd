@@ -10,7 +10,8 @@ const MINIGAME_DISPLAY_NAMES: Dictionary = {
 	"cyber_tools": "CYBERTOOLS",
 	"access_control": "CONTROL DE INTERFACES",
 	"log_stream": "TRAFICO DE RED",
-	"soc_td_3d": "SISTEMA DE AMENAZAS"
+	"soc_td_3d": "SISTEMA DE AMENAZAS",
+	"pathfinder_lab": "PATHFINDER LAB"
 }
 
 const MINIGAME_LEVEL_NAMES: Dictionary = {
@@ -34,7 +35,12 @@ const MINIGAME_LEVEL_NAMES: Dictionary = {
 		"Nivel 11 - Arquitectura Tres Capas",
 		"Nivel 12 - Capstone Empresarial"
 	],
-	"soc_td_3d": ["Tutorial SOC TD", "Nivel 1"]
+	"soc_td_3d": ["Tutorial SOC TD", "Nivel 1"],
+	"pathfinder_lab": [
+		"Nivel 1 — Laberinto Basico",
+		"Nivel 2 — Restricciones Y Ocultos",
+		"Nivel 3 — Enlaces Y Rutas"
+	]
 }
 
 const CYAN := Color(0.0809, 0.8983, 1.0, 1.0)

@@ -2,7 +2,7 @@
 
 [ext_resource type="PackedScene" uid="uid://cksf60rpx3aov" path="res://scenes/minigames/soc_td_3d/defenses/base_defense_3d.tscn" id="1"]
 [ext_resource type="Script" uid="uid://bccyiu04hco6" path="res://scripts/minigames/soc_td_3d/defenses/antivirus_defense.gd" id="2"]
-[ext_resource type="PackedScene" uid="uid://skalibhrmbmy" path="res://scenes/models/soc_td_3d/firewall/firewall.tscn" id="3_idqi3"]
+[ext_resource type="PackedScene" path="res://scenes/models/soc_td_3d/firewall/firewall.tscn" id="3_idqi3"]
 
 [node name="AntivirusDefense" unique_id=631605895 instance=ExtResource("1")]
 script = ExtResource("2")
@@ -12,3 +12,4 @@ duracion_cuarentena = 4.0
 intervalo_disparo = 1.0
 alcance_ray = 14.0
 model_scene = ExtResource("3_idqi3")
+descripcion = "Endpoint de antivirus que lanza vacunas de firmas. Ralentiza y pone en cuarentena a las amenazas para dar más tiempo al resto de defensas."

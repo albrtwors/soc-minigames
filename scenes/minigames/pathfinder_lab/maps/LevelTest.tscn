@@ -1,0 +1,26 @@
+[gd_scene format=3 uid="uid://18m3dlv33g04"]
+
+[ext_resource type="PackedScene" path="res://scenes/minigames/pathfinder_lab/maps/PathfinderLabShell.tscn" id="1_37rh2"]
+[ext_resource type="Script" uid="uid://bfw31oubuttka" path="res://scripts/minigames/pathfinder_lab/components/directory_room_3d.gd" id="2_senxv"]
+[ext_resource type="Script" uid="uid://dwcaa5u5ct8d8" path="res://scripts/minigames/pathfinder_lab/components/interactive_door_3d.gd" id="3_senxv"]
+
+[node name="LevelTest" type="Node3D" unique_id=1103138878]
+
+[node name="PathfinderLabShell" parent="." unique_id=224050502 instance=ExtResource("1_37rh2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.0253112, 0)
+
+[node name="Spawn" type="Marker3D" parent="." unique_id=2109055726]
+
+[node name="Rooms" type="Node" parent="." unique_id=1094431158]
+
+[node name="DirectoryRoom3D" type="Node3D" parent="Rooms" unique_id=1110838869]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.60665566, 3.0868957, 0)
+script = ExtResource("2_senxv")
+metadata/_custom_type_script = "uid://bfw31oubuttka"
+
+[node name="Doors" type="Node" parent="Rooms/DirectoryRoom3D" unique_id=1100980903]
+
+[node name="InteractiveDoor3D" type="Node3D" parent="Rooms/DirectoryRoom3D/Doors" unique_id=628376599]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2422936, 0)
+script = ExtResource("3_senxv")
+metadata/_custom_type_script = "uid://dwcaa5u5ct8d8"

@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="NivelWebAuditData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/NivelWebAuditData.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id_nivel = "web_audit_1_sqli"
+titulo_ui = "NIVEL 1"
+fase = 1
+nombre_fase = "RECONOCIMIENTO + SQLI"
+host_objetivo = "lab.target.htb"
+briefing = "El sitio objetivo expone un formulario de inicio de sesión que concatena la entrada del usuario directamente en la consulta SQL. Tu tarea es conseguir acceso inicial sin credenciales válidas."
+objetivo = "Consigue una sesión como [b]admin[/b] mediante una inyección SQL en el formulario de login."
+pistas = Array[String](["Prueba el clásico ' OR 1=1 -- en el campo usuario.", "El comentario -- anula el resto de la consulta, incluida la contraseña.", "También puedes usar admin' -- para entrar como el usuario objetivo."])
+endpoint_login = "/login.php"
+usuario_objetivo = "admin"
+opciones_payload = Array[String](["' OR 1=1 -- ", "admin' -- ", "' OR '1'='1", "admin"])
+payloads_validos = Array[String](["' OR 1=1 -- ", "admin' -- ", "' OR '1'='1"])
+respuesta_exito = "Sesión iniciada como administrador. Acceso inicial conseguido."
+usuario_inicial = "www-data"
+tiempo_limite = 120.0
+puntos_por_acierto = 150
+penalizacion_error = 25

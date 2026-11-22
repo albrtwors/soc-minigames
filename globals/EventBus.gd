@@ -13,7 +13,7 @@ signal game_loaded(save_data: SaveData, slot_id: int)
 signal saves_list_updated(saves_info: Array[Dictionary])
 
 # --- FLUJO DE MINIJUEGOS ---
-signal minigame_selected(minigame_id: String, level: int)
+signal minigame_selected(minigame_id: String, es_en_mundo_3d: bool, requiere_enfoque_camara_3d: bool)
 signal minigame_completed(minigame_id: String, level: int, score: int, success: bool)
 signal puntos_actualizados(points: int)
 

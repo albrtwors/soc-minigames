@@ -1,0 +1,31 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/minigames/pathfinder_lab/components/pathfinder_player.gd" id="1"]
+
+[sub_resource type="StandardMaterial3D" id="Material_player"]
+albedo_color = Color(0.2, 0.4, 1, 1)
+
+[sub_resource type="CapsuleMesh" id="Mesh_capsule"]
+material = SubResource("Material_player")
+radius = 0.3
+height = 1.0
+
+[sub_resource type="CapsuleShape3D" id="Shape_capsule"]
+radius = 0.3
+height = 1.0
+
+[node name="Player" type="CharacterBody3D"]
+script = ExtResource("1")
+
+[node name="Capsule" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.5, 0)
+mesh = SubResource("Mesh_capsule")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.5, 0)
+shape = SubResource("Shape_capsule")
+
+[node name="Camera3D" type="Camera3D" parent="."]
+position = Vector3(0, 1.7, 0)
+current = true
+fov = 75.0

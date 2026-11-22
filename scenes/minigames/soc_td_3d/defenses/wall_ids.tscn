@@ -7,3 +7,4 @@
 [node name="WallIds" instance=ExtResource("1")]
 script = ExtResource("2")
 model_scene = ExtResource("3_model_ids")
+descripcion = "Muro IDS de alto blindaje. Bloquea el avance de los atacantes y revela amenazas sigilosas como Ransomware en su carril."

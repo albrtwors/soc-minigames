@@ -1,0 +1,235 @@
+[gd_scene load_steps=21 format=3]
+
+[sub_resource type="Environment" id="Environment_lab"]
+background_mode = 1
+background_color = Color(0.01, 0.02, 0.04, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.18, 0.28, 0.4, 1)
+ambient_light_energy = 0.9
+
+[sub_resource type="StandardMaterial3D" id="Material_floor"]
+albedo_color = Color(0.03, 0.06, 0.1, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="Material_ceiling"]
+albedo_color = Color(0.015, 0.025, 0.05, 1)
+
+[sub_resource type="StandardMaterial3D" id="Material_wall"]
+albedo_color = Color(0.05, 0.09, 0.15, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="Material_rack"]
+albedo_color = Color(0.04, 0.07, 0.12, 1)
+roughness = 0.7
+
+[sub_resource type="StandardMaterial3D" id="Material_strip_cyan"]
+albedo_color = Color(0, 0.2, 0.25, 1)
+emission_enabled = true
+emission = Color(0, 0.8, 1, 1)
+emission_energy_multiplier = 1.8
+
+[sub_resource type="StandardMaterial3D" id="Material_strip_magenta"]
+albedo_color = Color(0.25, 0.02, 0.12, 1)
+emission_enabled = true
+emission = Color(1, 0.15, 0.6, 1)
+emission_energy_multiplier = 1.5
+
+[sub_resource type="StandardMaterial3D" id="Material_portal"]
+albedo_color = Color(0, 0.5, 0.8, 1)
+emission_enabled = true
+emission = Color(0, 0.8, 1, 1)
+emission_energy_multiplier = 4.0
+
+[sub_resource type="BoxMesh" id="Mesh_floor"]
+material = SubResource("Material_floor")
+size = Vector3(24, 0.5, 24)
+
+[sub_resource type="BoxMesh" id="Mesh_ceiling"]
+material = SubResource("Material_ceiling")
+size = Vector3(24, 0.5, 24)
+
+[sub_resource type="BoxMesh" id="Mesh_wall_ns"]
+material = SubResource("Material_wall")
+size = Vector3(24, 4, 0.5)
+
+[sub_resource type="BoxMesh" id="Mesh_wall_we"]
+material = SubResource("Material_wall")
+size = Vector3(0.5, 4, 24)
+
+[sub_resource type="BoxMesh" id="Mesh_rack"]
+material = SubResource("Material_rack")
+size = Vector3(1.8, 2.8, 1.2)
+
+[sub_resource type="BoxMesh" id="Mesh_strip"]
+material = SubResource("Material_strip_cyan")
+size = Vector3(20, 0.02, 0.08)
+
+[sub_resource type="BoxMesh" id="Mesh_rack_strip"]
+material = SubResource("Material_strip_magenta")
+size = Vector3(1.4, 0.08, 0.04)
+
+[sub_resource type="BoxShape3D" id="Shape_floor"]
+size = Vector3(24, 0.5, 24)
+
+[sub_resource type="BoxShape3D" id="Shape_wall_ns"]
+size = Vector3(24, 4, 0.5)
+
+[sub_resource type="BoxShape3D" id="Shape_wall_we"]
+size = Vector3(0.5, 4, 24)
+
+[sub_resource type="BoxShape3D" id="Shape_rack"]
+size = Vector3(1.8, 2.8, 1.2)
+
+[sub_resource type="TorusMesh" id="Mesh_portal"]
+material = SubResource("Material_portal")
+inner_radius = 1.2
+outer_radius = 1.5
+rings = 32
+ring_segments = 16
+
+[node name="PathfinderLabShell" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_lab")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+position = Vector3(6, 12, 6)
+rotation = Vector3(-1, 0.6, 0)
+light_color = Color(0.65, 0.8, 1, 1)
+light_energy = 1.4
+shadow_enabled = true
+
+[node name="Piso" type="StaticBody3D" parent="."]
+position = Vector3(0, -0.25, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Piso"]
+mesh = SubResource("Mesh_floor")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Piso"]
+shape = SubResource("Shape_floor")
+
+[node name="Techo" type="StaticBody3D" parent="."]
+position = Vector3(0, 4.25, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Techo"]
+mesh = SubResource("Mesh_ceiling")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Techo"]
+shape = SubResource("Shape_floor")
+
+[node name="ParedNorte" type="StaticBody3D" parent="."]
+position = Vector3(0, 2, -12)
+
+[node name="Mesh" type="MeshInstance3D" parent="ParedNorte"]
+mesh = SubResource("Mesh_wall_ns")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ParedNorte"]
+shape = SubResource("Shape_wall_ns")
+
+[node name="ParedSur" type="StaticBody3D" parent="."]
+position = Vector3(0, 2, 12)
+
+[node name="Mesh" type="MeshInstance3D" parent="ParedSur"]
+mesh = SubResource("Mesh_wall_ns")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ParedSur"]
+shape = SubResource("Shape_wall_ns")
+
+[node name="ParedOeste" type="StaticBody3D" parent="."]
+position = Vector3(-12, 2, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="ParedOeste"]
+mesh = SubResource("Mesh_wall_we")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ParedOeste"]
+shape = SubResource("Shape_wall_we")
+
+[node name="ParedEste" type="StaticBody3D" parent="."]
+position = Vector3(12, 2, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="ParedEste"]
+mesh = SubResource("Mesh_wall_we")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ParedEste"]
+shape = SubResource("Shape_wall_we")
+
+[node name="RackIzqA" type="StaticBody3D" parent="."]
+position = Vector3(-8, 1.4, -6)
+
+[node name="Mesh" type="MeshInstance3D" parent="RackIzqA"]
+mesh = SubResource("Mesh_rack")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RackIzqA"]
+shape = SubResource("Shape_rack")
+
+[node name="Strip" type="MeshInstance3D" parent="RackIzqA"]
+position = Vector3(0, 0.5, 0.62)
+mesh = SubResource("Mesh_rack_strip")
+
+[node name="RackIzqB" type="StaticBody3D" parent="."]
+position = Vector3(-8, 1.4, 2)
+
+[node name="Mesh" type="MeshInstance3D" parent="RackIzqB"]
+mesh = SubResource("Mesh_rack")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RackIzqB"]
+shape = SubResource("Shape_rack")
+
+[node name="Strip" type="MeshInstance3D" parent="RackIzqB"]
+position = Vector3(0, 0.5, 0.62)
+mesh = SubResource("Mesh_rack_strip")
+
+[node name="RackDerA" type="StaticBody3D" parent="."]
+position = Vector3(8, 1.4, -6)
+
+[node name="Mesh" type="MeshInstance3D" parent="RackDerA"]
+mesh = SubResource("Mesh_rack")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RackDerA"]
+shape = SubResource("Shape_rack")
+
+[node name="Strip" type="MeshInstance3D" parent="RackDerA"]
+position = Vector3(0, 0.5, 0.62)
+mesh = SubResource("Mesh_rack_strip")
+
+[node name="RackDerB" type="StaticBody3D" parent="."]
+position = Vector3(8, 1.4, 2)
+
+[node name="Mesh" type="MeshInstance3D" parent="RackDerB"]
+mesh = SubResource("Mesh_rack")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RackDerB"]
+shape = SubResource("Shape_rack")
+
+[node name="Strip" type="MeshInstance3D" parent="RackDerB"]
+position = Vector3(0, 0.5, 0.62)
+mesh = SubResource("Mesh_rack_strip")
+
+[node name="GuiaA" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.03, -6)
+mesh = SubResource("Mesh_strip")
+
+[node name="GuiaB" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.03, 0)
+mesh = SubResource("Mesh_strip")
+
+[node name="GuiaC" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.03, 6)
+mesh = SubResource("Mesh_strip")
+
+[node name="Portal" type="MeshInstance3D" parent="."]
+position = Vector3(0, 2, -10)
+rotation = Vector3(1.5708, 0, 0)
+mesh = SubResource("Mesh_portal")
+
+[node name="LuzCian" type="OmniLight3D" parent="."]
+position = Vector3(0, 3, -6)
+light_color = Color(0, 0.7, 1, 1)
+light_energy = 3.0
+omni_range = 14.0
+
+[node name="LuzMagenta" type="OmniLight3D" parent="."]
+position = Vector3(8, 2.5, 6)
+light_color = Color(1, 0.15, 0.6, 1)
+light_energy = 2.0
+omni_range = 10.0

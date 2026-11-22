@@ -19,7 +19,9 @@ signal minijuego_completado_global(id_minijuego: String, score_final: int)
 	"access_control": "res://scenes/minigames/access_control/AccessControl3D.tscn",
 	"log_stream": "res://scenes/minigames/log_stream_defender/LogStreamDefender2D.tscn",
 	"infrastructure_rush": "res://scenes/minigames/infrastructure_rush/InfrastructureMinigame3D.tscn",
-	"soc_td_3d": "res://scenes/minigames/soc_td_3d/soc_td_main.tscn"
+	"soc_td_3d": "res://scenes/minigames/soc_td_3d/soc_td_main.tscn",
+	"web_audit_lab": "res://scenes/minigames/web_audit_lab/WebAuditOS.tscn",
+	"pathfinder_lab": "res://scenes/minigames/pathfinder_lab/PathfinderMain.tscn"
 }
 
 @export var level_data_resources: Dictionary = {
@@ -90,6 +92,24 @@ signal minijuego_completado_global(id_minijuego: String, score_final: int)
 		"res://scripts/data/soc_td_levels/nivel_1.tres",
 		"res://scripts/data/soc_td_levels/nivel_2.tres",
 		"res://scripts/data/soc_td_levels/nivel_3.tres"
+	],
+	"web_audit_lab": [
+		"res://scripts/data/web_audit_levels/tutorial_web_audit.tres",
+		"res://scripts/data/web_audit_levels/nivel_1_recon_sqli.tres",
+		"res://scripts/data/web_audit_levels/nivel_2_bypass_waf.tres",
+		"res://scripts/data/web_audit_levels/nivel_3_privesc_suid.tres",
+		"res://scripts/data/web_audit_levels/nivel_4_empleados_sqli.tres",
+		"res://scripts/data/web_audit_levels/nivel_5_docs_waf.tres",
+		"res://scripts/data/web_audit_levels/nivel_6_backup_suid.tres",
+		"res://scripts/data/web_audit_levels/nivel_7_finanzas_sqli.tres"
+	],
+	"pathfinder_lab": [
+		"res://scripts/data/pathfinder_levels/pathfinder_lab_tutorial.tres",
+		"res://scripts/data/pathfinder_levels/pathfinder_lab_nivel_1_basico.tres",
+		"res://scripts/data/pathfinder_levels/pathfinder_lab_nivel_2_restricciones.tres",
+		"res://scripts/data/pathfinder_levels/pathfinder_lab_nivel_3_enlace.tres",
+		"res://scripts/data/pathfinder_levels/pathfinder_lab_nivel_4_permisos.tres",
+		"res://scripts/data/pathfinder_levels/pathfinder_lab_nivel_5_enlaces.tres"
 	]
 }
 
@@ -130,6 +150,8 @@ var en_pausa: bool = false
 var puzzle_actual: Node = null
 var es_minijuego_en_mundo_3d: bool = false
 var requiere_camara_3d: bool = false
+var _nivel_search_input: LineEdit
+var _lbl_niveles_count: Label
 
 func _ready() -> void:
 	timer_arcade = Timer.new()
@@ -165,7 +187,101 @@ func _ready() -> void:
 		if stats_widget is Control:
 			stats_widget.add_to_group("mentor_stats_anchor")
 
+	_configurar_buscador_niveles()
 	_limpiar_pantalla()
+
+func _configurar_buscador_niveles() -> void:
+	if not is_instance_valid(menu_niveles) or not is_instance_valid(grid_niveles):
+		return
+	var scroll := grid_niveles.get_parent() as ScrollContainer
+	if scroll == null or not (menu_niveles is PanelContainer):
+		return
+
+	var panel := menu_niveles as PanelContainer
+	var contenedor := VBoxContainer.new()
+	contenedor.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	contenedor.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	contenedor.add_theme_constant_override("separation", 8)
+
+	panel.remove_child(scroll)
+	panel.add_child(contenedor)
+	contenedor.add_child(_crear_barra_busqueda_niveles())
+	contenedor.add_child(scroll)
+	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+
+func _crear_barra_busqueda_niveles() -> Control:
+	var barra := PanelContainer.new()
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.035, 0.075, 0.1, 0.95)
+	sb.border_color = Color(0.12, 0.32, 0.4)
+	sb.set_border_width_all(1)
+	sb.set_corner_radius_all(6)
+	sb.content_margin_left = 10
+	sb.content_margin_right = 10
+	sb.content_margin_top = 6
+	sb.content_margin_bottom = 6
+	barra.add_theme_stylebox_override("panel", sb)
+
+	var fila := HBoxContainer.new()
+	fila.add_theme_constant_override("separation", 10)
+	barra.add_child(fila)
+
+	var icono := Label.new()
+	icono.text = "⌕"
+	icono.add_theme_font_size_override("font_size", 18)
+	icono.add_theme_color_override("font_color", Color("#27e0c8"))
+	fila.add_child(icono)
+
+	_nivel_search_input = LineEdit.new()
+	_nivel_search_input.placeholder_text = "Buscar nivel por nombre o ID..."
+	_nivel_search_input.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_nivel_search_input.clear_button_enabled = true
+	_nivel_search_input.add_theme_color_override("font_color", Color("#c7d5e0"))
+	_nivel_search_input.add_theme_color_override("font_placeholder_color", Color("#6b8199"))
+	_nivel_search_input.add_theme_stylebox_override("normal", _estilo_input_busqueda(false))
+	_nivel_search_input.add_theme_stylebox_override("focus", _estilo_input_busqueda(true))
+	_nivel_search_input.text_changed.connect(_filtrar_niveles)
+	fila.add_child(_nivel_search_input)
+
+	_lbl_niveles_count = Label.new()
+	_lbl_niveles_count.add_theme_font_size_override("font_size", 11)
+	_lbl_niveles_count.add_theme_color_override("font_color", Color("#6b8199"))
+	_lbl_niveles_count.text = "0 niveles"
+	fila.add_child(_lbl_niveles_count)
+	return barra
+
+func _estilo_input_busqueda(enfocado: bool) -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.02, 0.05, 0.07, 0.9)
+	sb.border_color = Color("#27e0c8") if enfocado else Color("#1f3b4d")
+	sb.set_border_width_all(1)
+	sb.set_corner_radius_all(4)
+	sb.content_margin_left = 8
+	sb.content_margin_right = 8
+	sb.content_margin_top = 4
+	sb.content_margin_bottom = 4
+	return sb
+
+func _filtrar_niveles(texto: String) -> void:
+	if not is_instance_valid(grid_niveles):
+		return
+	var consulta := texto.to_lower().strip_edges()
+	var visibles := 0
+	for child in grid_niveles.get_children():
+		if not child is Control:
+			continue
+		var ctrl := child as Control
+		var coincide := consulta.is_empty()
+		if not coincide:
+			var meta := str(ctrl.get_meta("texto_busqueda", "")).to_lower()
+			coincide = meta.contains(consulta)
+		ctrl.visible = coincide
+		if coincide:
+			visibles += 1
+	if is_instance_valid(_lbl_niveles_count):
+		_lbl_niveles_count.text = "%d nivel%s" % [visibles, "" if visibles == 1 else "es"]
 
 func _process(_delta: float) -> void:
 	if en_partida_activa and not timer_arcade.is_stopped():
@@ -220,6 +336,7 @@ func _mostrar_grid_niveles() -> void:
 				level_btn.nivel_seleccionado.disconnect(conn["callable"])
 
 		level_btn.setup(res_data)
+		level_btn.set_meta("texto_busqueda", "%s %s" % [str(res_data.get("titulo_ui")), str(res_data.get("id_nivel"))])
 		
 		var idx = i
 		level_btn.nivel_seleccionado.connect(
@@ -227,6 +344,10 @@ func _mostrar_grid_niveles() -> void:
 			CONNECT_ONE_SHOT
 		)
 
+	if is_instance_valid(_nivel_search_input):
+		_filtrar_niveles(_nivel_search_input.text)
+	else:
+		_filtrar_niveles("")
 	_animar_botones_grid(botones_creados)
 
 func _cargar_nivel_por_indice(idx: int) -> void:
@@ -360,7 +481,12 @@ func _iniciar_partida_arcade(data: NivelArcadeData) -> void:
 	AssistantContext.registrar(minijuego_id_actual, indice_nivel_actual, ruta_nivel_actual, data, puzzle)
 
 	en_partida_activa = true
-	timer_arcade.start(data.tiempo_limite)
+	if data.tiempo_limite > 0.0:
+		timer_arcade.start(data.tiempo_limite)
+	else:
+		timer_arcade.stop()
+		if lbl_timer:
+			lbl_timer.text = "∞"
 
 # --- 4. CONTROL DE NAVEGACIÓN BOTTOMBAR ---
 func _on_nivel_anterior_pressed() -> void:

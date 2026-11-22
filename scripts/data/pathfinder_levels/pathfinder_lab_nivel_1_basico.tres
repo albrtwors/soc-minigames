@@ -1,0 +1,76 @@
+[gd_resource type="Resource" script_class="PathfinderLevelData" format=3 uid="uid://bdf50rabvtdsk"]
+
+[ext_resource type="Script" uid="uid://bsuuyjqtnvpkq" path="res://scripts/data/PathfinderLevelData.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://c5ukbedajtc7q" path="res://scripts/data/PathfinderVFSNodeData.gd" id="2_vfs"]
+[ext_resource type="Script" uid="uid://dg2a42mm814lt" path="res://scripts/data/PathfinderMapBinding.gd" id="3_binding"]
+[ext_resource type="Script" uid="uid://bx23562wdrqof" path="res://scripts/data/PathfinderVFSReveal.gd" id="4_reveal"]
+[ext_resource type="PackedScene" path="res://scenes/minigames/pathfinder_lab/maps/Level1Map.tscn" id="5_map"]
+
+[sub_resource type="Resource" id="BIND_home"]
+script = ExtResource("3_binding")
+ruta_vfs = "/home/agent"
+nodo_escena = NodePath("Rooms/Home")
+
+[sub_resource type="Resource" id="BIND_home_root"]
+script = ExtResource("3_binding")
+ruta_vfs = "/home"
+nodo_escena = NodePath("Rooms/HomeRoot")
+
+[sub_resource type="Resource" id="BIND_var"]
+script = ExtResource("3_binding")
+ruta_vfs = "/var"
+nodo_escena = NodePath("Rooms/Var")
+
+[sub_resource type="Resource" id="BIND_escape"]
+script = ExtResource("3_binding")
+ruta_vfs = "/var/escape"
+nodo_escena = NodePath("Rooms/Escape")
+
+[sub_resource type="Resource" id="REVEAL_escape"]
+script = ExtResource("4_reveal")
+valor_disparo = "/home/agent/nota.txt"
+ruta_objetivo = "/var/escape"
+nodo_escena = NodePath("Rooms/Escape/MarcadorFlag")
+
+[sub_resource type="Resource" id="VFS_home"]
+script = ExtResource("2_vfs")
+ruta = "/home"
+
+[sub_resource type="Resource" id="VFS_agent"]
+script = ExtResource("2_vfs")
+ruta = "/home/agent"
+
+[sub_resource type="Resource" id="VFS_nota"]
+script = ExtResource("2_vfs")
+tipo = "archivo"
+ruta = "/home/agent/nota.txt"
+contenido = "Nota de acceso: la puerta de /var/escape se abrira al leer este archivo.
+Usa cd /var/escape y cat flag.txt."
+
+[sub_resource type="Resource" id="VFS_var"]
+script = ExtResource("2_vfs")
+ruta = "/var"
+
+[sub_resource type="Resource" id="VFS_escape"]
+script = ExtResource("2_vfs")
+ruta = "/var/escape"
+oculto = true
+
+[sub_resource type="Resource" id="VFS_flag"]
+script = ExtResource("2_vfs")
+tipo = "archivo"
+ruta = "/var/escape/flag.txt"
+contenido = "FLAG{PATHFINDER_PF1}"
+
+[resource]
+script = ExtResource("1_script")
+briefing = "Navega el sistema de archivos virtual y alcanza la salida."
+objetivo = "Consigue el flag desde la ruta de escape."
+pistas = Array[String](["Usa cat para leer la nota de acceso.", "Usa cd para cambiar de directorio.", "Usa cat para leer el archivo del objetivo."])
+tiempo_limite = 0.0
+mapa_escena = ExtResource("5_map")
+vfs_nodos = Array[ExtResource("2_vfs")]([SubResource("VFS_home"), SubResource("VFS_agent"), SubResource("VFS_nota"), SubResource("VFS_var"), SubResource("VFS_escape"), SubResource("VFS_flag")])
+mapa_bindings = Array[ExtResource("3_binding")]([SubResource("BIND_home"), SubResource("BIND_home_root"), SubResource("BIND_var"), SubResource("BIND_escape")])
+revelaciones = Array[ExtResource("4_reveal")]([SubResource("REVEAL_escape")])
+id_nivel = "pathfinder_lab_1"
+titulo_ui = "NIVEL 1 — LABERINTO BASICO"

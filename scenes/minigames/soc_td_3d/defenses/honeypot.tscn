@@ -5,3 +5,4 @@
 
 [node name="Honeypot" instance=ExtResource("1")]
 script = ExtResource("2")
+descripcion = "Señuelo explosivo de un solo uso. Atrae a los atacantes y detona dañando a todas las amenazas cercanas en varios carriles."
