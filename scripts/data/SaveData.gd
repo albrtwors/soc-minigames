@@ -23,7 +23,7 @@ extends Resource
 		"max_level_unlocked": 1,
 		"high_scores": {}
 	},
-	"cyber_tools": {
+	"nmap_library_stealth": {
 		"max_level_unlocked": 1,
 		"high_scores": {}
 	},

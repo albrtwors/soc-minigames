@@ -207,8 +207,8 @@ func _construir_solucion(data: Resource, p_minigame_id: String) -> Dictionary:
 		return _solucion_topologia(data)
 	if data is NivelSocTdData:
 		return _solucion_soc_td(data)
-	if data is NivelCyberToolsData:
-		return _solucion_cyber_tools(data)
+	if data is NivelNmapLibraryStealthData:
+		return _solucion_nmap_library_stealth(data)
 	return {
 		"minijuego": p_minigame_id,
 		"nota": "Sin solución específica registrada; usa los datos del nivel y el estado en vivo.",
@@ -386,16 +386,26 @@ func _solucion_soc_td(data: NivelSocTdData) -> Dictionary:
 	}
 
 
-func _solucion_cyber_tools(data: NivelCyberToolsData) -> Dictionary:
-	var pares := []
-	for herramienta in data.banco_herramientas:
-		pares.append({
-			"nombre": herramienta.get("nombre", ""),
-			"descripcion": herramienta.get("descripcion", ""),
+func _solucion_nmap_library_stealth(data: NivelNmapLibraryStealthData) -> Dictionary:
+	var pasos := []
+	for objetivo in data.objetivos:
+		var comandos: Array = objetivo.get("comandos", [])
+		pasos.append({
+			"objetivo": str(objetivo.get("titulo", "")),
+			"comandos": comandos.duplicate(),
+			"pista": str(objetivo.get("pista", "")),
+			"estacion": str(objetivo.get("etiqueta", "")),
+			"destino": {"x": float(objetivo.get("destino_x", 0.0)), "y": float(objetivo.get("destino_y", 0.0))},
+			"reaccion": str(objetivo.get("reaccion", "")),
+			"zona": str(objetivo.get("requiere_zona", "")),
+			"requiere_oculto": bool(objetivo.get("requiere_oculto", false)),
+			"puntos": int(objetivo.get("puntos", 0)),
 		})
 	return {
-		"tipo": "memorama_de_herramientas",
-		"objetivo": "Emparejar cada herramienta de ciberseguridad con su descripción correcta.",
-		"pares": pares,
-		"consejo": "Recuerda la posición de las cartas que voltees; usa el significado de cada herramienta para descartar parejas imposibles.",
+		"tipo": "infiltracion_nmap_guiada_por_comando",
+		"fase": data.fase,
+		"objetivo": data.objetivo,
+		"pasos": pasos,
+		"flag": data.flag_final,
+		"consejo": "No uses WASD: escribe el comando principal de cada paso y el sprite se moverá solo a la estación indicada. Usa -T1 con -p para compensar -sV, -sC y -O. Evita -A y -T4/-T5: disparan enjambre de guardias, conos rojos y sacudida. Un IP incorrecto rebota con chispas; un comando sigiloso correcto calma el IDS si la detección no llegó al 100%.",
 	}

@@ -1,0 +1,114 @@
+[gd_resource type="Resource" script_class="NivelNmapLibraryStealthData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/NivelNmapLibraryStealthData.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id_nivel = "nmap_library_3"
+titulo_ui = "NIVEL 3"
+fase = 3
+nombre_fase = "AUDITORÍA RESTRINGIDA"
+briefing = "Cuatro estaciones llevan desde la terminal segura hasta el archivo y de vuelta. Dos IDS y una patrulla vigilan: un -A o -T5 provoca enjambre, conos rojos en cadena y sacudida. Solo la precisión con -T1 mantiene el ruido bajo control."
+objetivo = "Descubre, sondea SMB, identifica el servicio del archivo y ejecuta la auditoría final desde la terminal segura sin llegar al 100% de detección."
+pistas = Array[String](["nmap -sn 192.168.1.0/24 -T1 desde la terminal segura.", "nmap -sS -p 445 192.168.1.30 -T1 sondea el puerto SMB.", "nmap -sV -p 445 192.168.1.30 -T1 identifica Samba sin escaneo amplio.", "nmap -sC -sV -O -p 22,445 192.168.1.30 -T1 cierra la auditoría."])
+ancho_mundo = 1600
+alto_mundo = 1000
+velocidad_jugador = 290.0
+inicio_x = 1250.0
+inicio_y = 850.0
+obstaculos = Array[Dictionary]([{
+"x": 220.0, "y": 280.0, "w": 420.0, "h": 46.0, "tipo": "estanteria"
+}, {
+"x": 460.0, "y": 560.0, "w": 420.0, "h": 46.0, "tipo": "estanteria"
+}, {
+"x": 900.0, "y": 220.0, "w": 46.0, "h": 340.0, "tipo": "estanteria"
+}, {
+"x": 1080.0, "y": 500.0, "w": 240.0, "h": 100.0, "tipo": "mesa"
+}, {
+"x": 1370.0, "y": 260.0, "w": 46.0, "h": 300.0, "tipo": "estanteria"
+}])
+zonas = Array[Dictionary]([{
+"id": "terminal_segura", "x": 1160.0, "y": 700.0, "w": 350.0, "h": 220.0, "etiqueta": "ZONA TERMINAL SEGURA", "color": "#18d3a0"
+}, {
+"id": "archivo_restringido", "x": 1240.0, "y": 120.0, "w": 300.0, "h": 300.0, "etiqueta": "ARCHIVO RESTRINGIDO", "color": "#b42334"
+}])
+sensores = Array[Dictionary]([{
+"x": 760.0, "y": 380.0, "radio": 250.0, "cono": 68.0, "angulo": 0.0, "barrido": 0.0, "velocidad": 0.0, "ruta": Array[Vector2]([Vector2(700, 360), Vector2(1040, 360), Vector2(1040, 640), Vector2(700, 640)]), "etiqueta": "PATRULLA"
+}, {
+"x": 1330.0, "y": 220.0, "radio": 280.0, "cono": 86.0, "angulo": 90.0, "barrido": 38.0, "velocidad": 0.75, "ruta": [], "etiqueta": "IDS ARCHIVO"
+}, {
+"x": 1240.0, "y": 620.0, "radio": 210.0, "cono": 120.0, "angulo": 180.0, "barrido": 22.0, "velocidad": 0.5, "ruta": [], "etiqueta": "IDS TERMINAL"
+}])
+hosts = Array[Dictionary]([{
+"id": "h1", "ip": "192.168.1.30", "nombre": "Archivo Antiguo", "x": 1320.0, "y": 190.0, "servicio": "smb", "version": "Samba 4.19", "puerto": "445"
+}, {
+"id": "h2", "ip": "192.168.1.31", "nombre": "Base de la Biblioteca", "x": 1440.0, "y": 350.0, "servicio": "mysql", "version": "MySQL 8.0", "puerto": "3306"
+}])
+objetivos = Array[Dictionary]([{
+"id": "descubrir_restringido",
+"titulo": "Paso 1 · Terminal → Zona segura",
+"comandos": Array[String](["nmap -sn 192.168.1.0/24 -T1", "nmap -sn 192.168.1.0/24 -T0"]),
+"host_ids": Array[String](["h1", "h2"]),
+"destino_x": 1450.0,
+"destino_y": 800.0,
+"etiqueta": "ZONA SEGURA",
+"reaccion": "pulse",
+"ruido": 0.10,
+"puntos": 110,
+"requiere_zona": "terminal_segura",
+"requiere_oculto": false,
+"mensaje": "Dos hosts vivos. El sprite avanza por la terminal segura sin entrar en el cono del IDS.",
+"pista": "Inicia con nmap -sn 192.168.1.0/24 -T1."
+}, {
+"id": "smb_syn",
+"titulo": "Paso 2 → Acceso al archivo",
+"comandos": Array[String](["nmap -sS -p 445 192.168.1.30 -T1", "nmap -sS -p 445 192.168.1.30 -T0"]),
+"host_ids": Array[String](["h1"]),
+"destino_x": 1220.0,
+"destino_y": 480.0,
+"etiqueta": "ACCESO ARCHIVO",
+"reaccion": "reveal",
+"ruido": 0.18,
+"puntos": 170,
+"requiere_zona": "",
+"requiere_oculto": false,
+"mensaje": "445/tcp abierto en el Archivo Antiguo. La onda atraviesa la mesa y delata al servidor sin ruido alto.",
+"pista": "Usa nmap -sS -p 445 192.168.1.30 -T1."
+}, {
+"id": "version_samba",
+"titulo": "Paso 3 → Archivo restringido",
+"comandos": Array[String](["nmap -sV -p 445 192.168.1.30 -T1", "nmap -sS -sV -p 445 192.168.1.30 -T1"]),
+"host_ids": Array[String](["h1"]),
+"destino_x": 1500.0,
+"destino_y": 400.0,
+"etiqueta": "ARCHIVO RESTRINGIDO",
+"reaccion": "ports",
+"ruido": 0.24,
+"puntos": 200,
+"requiere_zona": "archivo_restringido",
+"requiere_oculto": true,
+"mensaje": "Samba 4.19 identificado desde la sombra de la estantería. Los sensores no te han detectado.",
+"pista": "Escribe nmap -sV -p 445 192.168.1.30 -T1."
+}, {
+"id": "auditoria_final",
+"titulo": "Paso 4 → Extracción final",
+"comandos": Array[String](["nmap -sC -sV -O -p 22,445 192.168.1.30 -T1", "nmap -sC -sV -O -p 22,445 192.168.1.30 -T0"]),
+"host_ids": Array[String](["h1", "h2"]),
+"destino_x": 1450.0,
+"destino_y": 760.0,
+"etiqueta": "EXTRACCIÓN FINAL",
+"reaccion": "complete",
+"ruido": 0.34,
+"puntos": 320,
+"requiere_zona": "terminal_segura",
+"requiere_oculto": true,
+"mensaje": "Auditoría avanzada completada. Flag extraída y ruta cerrada con el medidor bajo control.",
+"pista": "Finaliza con nmap -sC -sV -O -p 22,445 192.168.1.30 -T1."
+}])
+deteccion_por_segundo = 23.0
+reduccion_deteccion = 12.0
+alerta_umbral = 100.0
+flag_final = "FLAG{nmap_advanced_audit}"
+tiempo_limite = 260.0
+puntos_por_acierto = 100
+penalizacion_error = 30

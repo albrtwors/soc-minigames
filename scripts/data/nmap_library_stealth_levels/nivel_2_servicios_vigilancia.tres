@@ -1,0 +1,112 @@
+[gd_resource type="Resource" script_class="NivelNmapLibraryStealthData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/NivelNmapLibraryStealthData.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id_nivel = "nmap_library_2"
+titulo_ui = "NIVEL 2"
+fase = 2
+nombre_fase = "SERVICIOS BAJO VIGILANCIA"
+briefing = "Cuatro estaciones cruzan el pasillo este y la cobertura central. La patrulla y el IDS de mapas reaccionan en cadena si usas -A, -T4 o un escaneo amplio sin -p. Cada comando preciso desplaza al sprite y revela un servicio."
+objetivo = "Identifica HTTPS y SSH con comandos -sS -sV -T1, cruza a la cobertura central y mantén la detección por debajo del umbral."
+pistas = Array[String](["nmap -sS -sV -p 443 192.168.1.20 -T1 revela nginx sin despertar al IDS.", "nmap -sS -sV -p 22 192.168.1.21 -T1 identifica OpenSSH.", "Correlaciona con nmap -sS -sV -p 443,22 192.168.1.20 192.168.1.21 -T1."])
+ancho_mundo = 1600
+alto_mundo = 1000
+velocidad_jugador = 285.0
+inicio_x = 1330.0
+inicio_y = 600.0
+obstaculos = Array[Dictionary]([{
+"x": 260.0, "y": 300.0, "w": 380.0, "h": 44.0, "tipo": "estanteria"
+}, {
+"x": 520.0, "y": 520.0, "w": 380.0, "h": 44.0, "tipo": "estanteria"
+}, {
+"x": 840.0, "y": 250.0, "w": 44.0, "h": 300.0, "tipo": "estanteria"
+}, {
+"x": 1010.0, "y": 520.0, "w": 200.0, "h": 96.0, "tipo": "mesa"
+}, {
+"x": 1290.0, "y": 300.0, "w": 44.0, "h": 280.0, "tipo": "estanteria"
+}])
+zonas = Array[Dictionary]([{
+"id": "pasillo_este", "x": 960.0, "y": 150.0, "w": 430.0, "h": 520.0, "etiqueta": "ZONA PASILLO ESTE", "color": "#18d3a0"
+}, {
+"id": "cobertura_central", "x": 540.0, "y": 570.0, "w": 360.0, "h": 180.0, "etiqueta": "COBERTURA", "color": "#2b6cb0"
+}])
+sensores = Array[Dictionary]([{
+"x": 690.0, "y": 400.0, "radio": 250.0, "cono": 70.0, "angulo": 0.0, "barrido": 0.0, "velocidad": 0.0, "ruta": Array[Vector2]([Vector2(620, 380), Vector2(920, 380), Vector2(920, 640), Vector2(620, 640)]), "etiqueta": "PATRULLA"
+}, {
+"x": 1180.0, "y": 220.0, "radio": 230.0, "cono": 80.0, "angulo": 95.0, "barrido": 32.0, "velocidad": 0.7, "ruta": [], "etiqueta": "IDS MAPAS"
+}])
+hosts = Array[Dictionary]([{
+"id": "h1", "ip": "192.168.1.20", "nombre": "Servidor Web", "x": 1120.0, "y": 300.0, "servicio": "https", "version": "nginx 1.25", "puerto": "443"
+}, {
+"id": "h2", "ip": "192.168.1.21", "nombre": "Servidor Accesos", "x": 1420.0, "y": 430.0, "servicio": "ssh", "version": "OpenSSH 9.6", "puerto": "22"
+}])
+objetivos = Array[Dictionary]([{
+"id": "descubrir_pasillo",
+"titulo": "Paso 1 · Entrada → Cobertura este",
+"comandos": Array[String](["nmap -sn 192.168.1.0/24 -T1", "nmap -sn 192.168.1.0/24 -T0"]),
+"host_ids": Array[String](["h1", "h2"]),
+"destino_x": 1260.0,
+"destino_y": 520.0,
+"etiqueta": "COBERTURA ESTE",
+"reaccion": "pulse",
+"ruido": 0.10,
+"puntos": 110,
+"requiere_zona": "pasillo_este",
+"requiere_oculto": false,
+"mensaje": "Dos hosts vivos localizados. El sprite entra en la cobertura del pasillo este.",
+"pista": "Comienza con nmap -sn 192.168.1.0/24 -T1."
+}, {
+"id": "servicio_https",
+"titulo": "Paso 2 → Mesa de mapas",
+"comandos": Array[String](["nmap -sS -sV -p 443 192.168.1.20 -T1", "nmap -sS -sV -p443 192.168.1.20 -T1"]),
+"host_ids": Array[String](["h1"]),
+"destino_x": 1050.0,
+"destino_y": 470.0,
+"etiqueta": "MESA DE MAPAS",
+"reaccion": "reveal",
+"ruido": 0.26,
+"puntos": 200,
+"requiere_zona": "pasillo_este",
+"requiere_oculto": true,
+"mensaje": "443/tcp https nginx 1.25 revelado detrás de la mesa de mapas, fuera del cono del IDS.",
+"pista": "Escribe nmap -sS -sV -p 443 192.168.1.20 -T1."
+}, {
+"id": "servicio_ssh",
+"titulo": "Paso 3 → Terminal de accesos",
+"comandos": Array[String](["nmap -sS -sV -p 22 192.168.1.21 -T1", "nmap -sS -p 22 192.168.1.21 -T1"]),
+"host_ids": Array[String](["h2"]),
+"destino_x": 1380.0,
+"destino_y": 430.0,
+"etiqueta": "TERMINAL SSH",
+"reaccion": "pulse",
+"ruido": 0.22,
+"puntos": 190,
+"requiere_zona": "pasillo_este",
+"requiere_oculto": true,
+"mensaje": "22/tcp ssh OpenSSH 9.6 confirmado. La onda de escaneo rodea la terminal sin alertar.",
+"pista": "Usa nmap -sS -sV -p 22 192.168.1.21 -T1."
+}, {
+"id": "correlacionar",
+"titulo": "Paso 4 → Cobertura central",
+"comandos": Array[String](["nmap -sS -sV -p 443,22 192.168.1.20 192.168.1.21 -T1", "nmap -sS -sV -p 22,443 192.168.1.20 192.168.1.21 -T1"]),
+"host_ids": Array[String](["h1", "h2"]),
+"destino_x": 650.0,
+"destino_y": 700.0,
+"etiqueta": "COBERTURA CENTRAL",
+"reaccion": "complete",
+"ruido": 0.30,
+"puntos": 240,
+"requiere_zona": "cobertura_central",
+"requiere_oculto": true,
+"mensaje": "Servicios correlacionados. El auditor cruza a la cobertura central y los conos vuelven a su color.",
+"pista": "Cierra con nmap -sS -sV -p 443,22 192.168.1.20 192.168.1.21 -T1."
+}])
+deteccion_por_segundo = 20.0
+reduccion_deteccion = 13.0
+alerta_umbral = 100.0
+flag_final = "FLAG{nmap_sv_syn_stealth}"
+tiempo_limite = 230.0
+puntos_por_acierto = 100
+penalizacion_error = 25

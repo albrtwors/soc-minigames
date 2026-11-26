@@ -31,8 +31,12 @@ func volver_a_macro() -> void:
 	_animar_hacia(marker_macro.global_position, marker_macro.global_rotation)
 
 func _animar_hacia(pos: Vector3, rot: Vector3) -> void:
-	if _tween:
-		_tween.kill()
+	detener_transiciones()
 	_tween = create_tween().set_parallel(true).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
 	_tween.tween_property(camara, "global_position", pos, 0.5)
 	_tween.tween_property(camara, "global_rotation", rot, 0.5)
+
+func detener_transiciones() -> void:
+	if _tween:
+		_tween.kill()
+	_tween = null

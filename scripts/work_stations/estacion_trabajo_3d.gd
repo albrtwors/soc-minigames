@@ -3,7 +3,7 @@ extends Node3D
 class_name EstacionTrabajo3D
 
 ## Identificador único del minijuego asignado a esta mesa/estación
-@export var id_minijuego: String = "cyber_tools"
+@export var id_minijuego: String = ""
 
 ## Punto de origen exacto donde aparecerá el minijuego 3D (Cartas, cables, etc.)
 ## Si no se asigna en el Inspector, usará la posición de este mismo nodo.

@@ -16,19 +16,28 @@ const FASE_BASTIONADO: int = 1
 const FASE_INTEGRADO: int = 2
 
 const FONT_ORBITRON: String = "res://assets/fonts/Orbitron-Black.ttf"
-const DEFAULT_NIVEL_PATH: String = "res://scripts/data/topologia_levels/nivel_3_fase_topologia.tres"
+const DEFAULT_NIVEL_PATH: String = "res://scripts/data/topologia_levels/nivel_1_soho_topologia.tres"
+
+const AYUDA_NIVELES := {
+	"infra_topologia_1": "Backbone: ISP→ROUTER→SWITCH. Desde el SWITCH reparte LAN a PC, impresora, AP y NAS.",
+	"infra_topologia_2": "Primero WAN→FW. Luego saca DMZ y LAN desde el firewall; WEB y MAIL cuelgan del switch DMZ.",
+	"infra_topologia_3": "Orden: BORDE→CORE, CORE→DIST-A/B y después cada distribución a sus equipos finales.",
+	"infra_integrado_4": "Cablea FW→DMZ→WEB y FW→LAN→APP→DB. Corrige RDP en WAN, TLS, parches, SMBv1, root remoto y MFA.",
+	"infra_integrado_5": "CORE conecta con IAM, SIEM, BACKUP y OPS; bastiona MFA, rotación, logs cifrados, jump host y backup.",
+	"infra_integrado_6": "Jerarquía WAN→FW→CORE; DMZ separada, APP→DB y MGMT por jump. Prioriza IPS, WAF, TDE, MFA y backups."
+}
 
 const CameraControllerScript := preload("res://scripts/minigames/infrastructure_rush/camera_controller.gd")
 const TopologyManagerScript := preload("res://scripts/minigames/infrastructure_rush/topology_manager.gd")
 const TrafficSimulatorScript := preload("res://scripts/minigames/infrastructure_rush/traffic_simulator.gd")
 
 const COLOR_CABLE_OK := Color(0.2, 0.9, 0.4)
+const COLOR_CABLE_PENDIENTE := Color(0.95, 0.65, 0.2)
 const COLOR_CABLE_ERROR := Color(1.0, 0.2, 0.2)
 const COLOR_OK := Color(0.2, 0.95, 0.4)
 const COLOR_FAIL := Color(1.0, 0.3, 0.3)
 const COLOR_ACTIVO := Color(0.0, 1.0, 0.7)
 
-# Parámetros del nivel (fallback + hidratables)
 var fase: int = FASE_INTEGRADO
 var dispositivos_data: Array[Dictionary] = []
 var conexiones_requeridas: Array[Dictionary] = []
@@ -44,7 +53,6 @@ var penalizacion_segmentacion: int = 100
 var penalizacion_test: int = 150
 var velocidad_test: float = 2.0
 
-# Estado del juego
 var estado_camara: EstadoCamara = EstadoCamara.MACRO
 var puntos_actuales: int = 0
 var partida_activa: bool = false
@@ -59,23 +67,29 @@ var _pendientes_fail: int = 0
 var _dispositivos_runtime: Dictionary = {}
 var _cables: Array = []
 var _conexiones_logradas: Dictionary = {}
+var _data_runtime: NivelTopologiaData = null
+var _hover_actual: String = ""
+var _mouse_world: Vector3 = Vector3.ZERO
 var _last_click_device: String = ""
 var _last_click_time: float = -10.0
 var _feedback_tween: Tween
+var _ayuda_minimizada: bool = false
 
-# Nodos de la escena (instanciados en el editor)
 @onready var _camara_system: CameraControllerScript = $CameraSystem
 @onready var _camara: Camera3D = $CameraSystem/MainCamera3D
 @onready var _topology: TopologyManagerScript = $TopologyManager
 @onready var _traffic: TrafficSimulatorScript = $TrafficSimulator
 @onready var _game_timer: Timer = $GameTimer
 
-# HUD (instanciado en el editor)
 @onready var _lbl_fase: Label = $CanvasHUD/HUDMain/LblFase
 @onready var _lbl_tiempo: Label = $CanvasHUD/HUDMain/LblTiempo
 @onready var _lbl_puntos: Label = $CanvasHUD/HUDMain/LblPuntos
 @onready var _lbl_intentos: Label = $CanvasHUD/HUDMain/LblIntentos
+@onready var _lbl_progreso: Label = $CanvasHUD/HUDMain/LblProgreso
 @onready var _lbl_estado: Label = $CanvasHUD/HUDMain/LblEstado
+@onready var _panel_ayuda: PanelContainer = $CanvasHUD/HUDMain/PanelAyuda
+@onready var _btn_toggle_ayuda: Button = $CanvasHUD/HUDMain/PanelAyuda/VBoxAyuda/BtnToggleAyuda
+@onready var _rich_ayuda: RichTextLabel = $CanvasHUD/HUDMain/PanelAyuda/VBoxAyuda/RichTextAyuda
 @onready var _lbl_feedback: Label = $CanvasHUD/HUDMain/LblFeedback
 @onready var _btn_test: Button = $CanvasHUD/HUDMain/BtnLanzarTest
 @onready var _panel_hardening: PanelContainer = $CanvasHUD/HUDMain/PanelHardening
@@ -87,8 +101,8 @@ var _feedback_tween: Tween
 
 func _ready() -> void:
 	_camara_system.configurar_vista_macro()
+	_configurar_ayuda()
 
-	# Fallback: si nadie llama a inicializar_minijuego(), arrancamos solos (F6)
 	get_tree().create_timer(0.15).timeout.connect(func():
 		if _controlado_por_frame:
 			return
@@ -103,6 +117,10 @@ func _ready() -> void:
 	)
 
 func _process(_delta: float) -> void:
+	if partida_activa and _game_timer and not partida_terminada:
+		_tiempo_restante = _game_timer.time_left
+	if not _seleccion_actual.is_empty():
+		_topology.actualizar_preview(_seleccion_actual, _mouse_world, COLOR_ACTIVO)
 	_actualizar_hud()
 
 # --- HIDRATACIÓN ---
@@ -129,27 +147,35 @@ func inicializar_minijuego(data_nivel: NivelArcadeData) -> void:
 ## El marco llama esto al salir o agotar el tiempo: congela la partida.
 func detener_partida() -> void:
 	partida_activa = false
+	partida_terminada = true
+	_test_en_curso = false
+	_pendientes_ok = 0
+	_pendientes_fail = 0
 	if _game_timer:
 		_game_timer.stop()
 	if _btn_test:
 		_btn_test.disabled = true
+	if _traffic:
+		_traffic.limpiar()
+	_cancelar_seleccion()
+	if _topology:
+		_topology.limpiar_hover()
 
 func get_assistant_state() -> Dictionary:
 	var logradas: Array[Dictionary] = []
 	var pendientes: Array[Dictionary] = []
 	for req in conexiones_requeridas:
-		var origen := str(req.get("origen", ""))
-		var destino := str(req.get("destino", ""))
-		var cable_ok := _topology.hay_cable(origen, destino)
-		var hardening_ok := _es_nodo_perfecto(origen) and _es_nodo_perfecto(destino)
+		var estado := _estado_conexion(req)
 		var entrada := {
-			"origen": origen,
-			"destino": destino,
-			"etiqueta": req.get("etiqueta", ""),
-			"cable_ok": cable_ok,
-			"hardening_ok": hardening_ok,
+			"origen": estado["origen"],
+			"destino": estado["destino"],
+			"etiqueta": estado["etiqueta"],
+			"rol": estado["rol"],
+			"cable_ok": estado["cable_ok"],
+			"direccion_ok": estado["direccion_ok"],
+			"hardening_ok": estado["hardening_ok"],
 		}
-		if cable_ok and hardening_ok:
+		if estado["completa"]:
 			logradas.append(entrada)
 		else:
 			pendientes.append(entrada)
@@ -168,6 +194,7 @@ func get_assistant_state() -> Dictionary:
 			"id": id,
 			"nombre": def.get("nombre", id),
 			"tipo": def.get("tipo", ""),
+			"rol": def.get("rol", ""),
 			"bastionado_correcto": _es_nodo_perfecto(id),
 			"directivas": directivas,
 		})
@@ -176,13 +203,14 @@ func get_assistant_state() -> Dictionary:
 		"minijuego": "infrastructure_rush",
 		"fase": fase,
 		"puntos": puntos_actuales,
-		"tiempo_restante_segundos": int(maxf(0.0, ceil(_game_timer.time_left))) if _game_timer else 0,
+		"tiempo_restante_segundos": int(maxf(0.0, ceil(_game_timer.time_left))) if _game_timer else int(_tiempo_restante),
 		"auditorias_restantes": intentos_test,
+		"hardening_requerido": _requiere_hardening(),
 		"test_en_curso": _test_en_curso,
 		"conexiones_logradas": logradas,
 		"conexiones_pendientes": pendientes,
 		"dispositivos": dispositivos,
-		"dispositivo_seleccionado": _panel_device_actual,
+		"dispositivo_seleccionado": _panel_device_actual if not _panel_device_actual.is_empty() else _seleccion_actual,
 	}
 
 
@@ -195,26 +223,53 @@ func _reset_estado_partida() -> void:
 	_pendientes_fail = 0
 	_seleccion_actual = ""
 	_panel_device_actual = ""
+	_hover_actual = ""
+	_mouse_world = Vector3.ZERO
 	_last_click_device = ""
 	_last_click_time = -10.0
+	_cables.clear()
+	_conexiones_logradas.clear()
+	_dispositivos_runtime.clear()
+	if _feedback_tween:
+		_feedback_tween.kill()
+	_feedback_tween = null
+	if _topology:
+		_topology.ocultar_preview()
+		_topology.limpiar_hover()
+	if _camara_system:
+		_camara_system.detener_transiciones()
+		_camara_system.configurar_vista_macro()
 	if _traffic:
 		_traffic.limpiar()
+	if _modal_resultado:
+		_modal_resultado.hide()
+	if _panel_hardening:
+		_panel_hardening.hide()
+	if _lbl_feedback:
+		_lbl_feedback.text = ""
+		_lbl_feedback.modulate.a = 1.0
+	if _lbl_estado:
+		_lbl_estado.text = ""
 
 func _aplicar_data(nd: NivelTopologiaData) -> void:
-	fase = clampi(nd.fase, 0, 2)
-	tiempo_limite = nd.tiempo_limite
-	puntos_por_acierto = nd.puntos_por_acierto
-	penalizacion_error = nd.penalizacion_error
-	puntos_cable_correcto = nd.puntos_cable_correcto
-	puntos_nodo_perfecto = nd.puntos_nodo_perfecto
-	puntos_bonus_por_segundo = nd.puntos_bonus_por_segundo
-	penalizacion_segmentacion = nd.penalizacion_segmentacion
-	penalizacion_test = nd.penalizacion_test
-	intentos_test = maxi(1, nd.intentos_test)
+	_data_runtime = nd.duplicate(true) as NivelTopologiaData
+	fase = clampi(_data_runtime.fase, 0, 2)
+	tiempo_limite = _data_runtime.tiempo_limite
+	puntos_por_acierto = _data_runtime.puntos_por_acierto
+	penalizacion_error = _data_runtime.penalizacion_error
+	puntos_cable_correcto = _data_runtime.puntos_cable_correcto
+	puntos_nodo_perfecto = _data_runtime.puntos_nodo_perfecto
+	puntos_bonus_por_segundo = _data_runtime.puntos_bonus_por_segundo
+	penalizacion_segmentacion = _data_runtime.penalizacion_segmentacion
+	penalizacion_test = _data_runtime.penalizacion_test
+	intentos_test = maxi(1, _data_runtime.intentos_test)
 	intentos_total = intentos_test
-	velocidad_test = maxf(0.5, nd.velocidad_test)
-	dispositivos_data = nd.dispositivos.duplicate(true)
-	conexiones_requeridas = nd.conexiones_requeridas.duplicate(true)
+	velocidad_test = maxf(0.5, _data_runtime.velocidad_test)
+	dispositivos_data = _data_runtime.dispositivos.duplicate(true)
+	conexiones_requeridas = _data_runtime.conexiones_requeridas.duplicate(true)
+	_data_runtime.fase = fase
+	_data_runtime.dispositivos = dispositivos_data
+	_data_runtime.conexiones_requeridas = conexiones_requeridas
 
 func _cargar_nivel_predeterminado() -> void:
 	var data := load(DEFAULT_NIVEL_PATH) as NivelTopologiaData
@@ -252,8 +307,17 @@ func _cargar_nivel_predeterminado() -> void:
 		{"origen": "firewall", "destino": "web", "etiqueta": "FW→WEB"},
 		{"origen": "firewall", "destino": "db", "etiqueta": "FW→DB"}
 	]
+	_sincronizar_data_runtime()
+
+func _sincronizar_data_runtime() -> void:
+	_data_runtime = NivelTopologiaData.new()
+	_data_runtime.fase = fase
+	_data_runtime.dispositivos = dispositivos_data.duplicate(true)
+	_data_runtime.conexiones_requeridas = conexiones_requeridas.duplicate(true)
 
 func _cargar_escena_nivel() -> void:
+	if _data_runtime == null:
+		_sincronizar_data_runtime()
 	_cables.clear()
 	_conexiones_logradas.clear()
 	_dispositivos_runtime.clear()
@@ -275,28 +339,45 @@ func _cargar_escena_nivel() -> void:
 		for req in conexiones_requeridas:
 			var o: String = str(req.get("origen", ""))
 			var d: String = str(req.get("destino", ""))
-			var cable := _topology.crear_cable(o, d, COLOR_CABLE_OK)
+			var info := _info_para_requerimiento(req, o, d)
+			var cable := _topology.crear_cable(str(info["origen"]), str(info["destino"]), COLOR_CABLE_OK, info)
 			if cable:
-				_cables.append({"origen": o, "destino": d, "node": cable, "correcto": true})
+				_cables.append({"origen": str(info["origen"]), "destino": str(info["destino"]), "node": cable, "correcto": true, "info": info})
 
 	_seleccion_actual = ""
 	_panel_device_actual = ""
+	_hover_actual = ""
 	if _panel_hardening:
 		_panel_hardening.hide()
 	estado_camara = EstadoCamara.MACRO
-	if _camara_system:
-		_camara_system.configurar_vista_macro()
+	_camara_system.detener_transiciones()
+	_camara_system.configurar_vista_macro()
+	_actualizar_estado_cables_visuales()
+	_actualizar_progreso()
+	_actualizar_texto_ayuda()
 
 # --- INPUT ---
 
 func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_H:
+		_toggle_ayuda()
+		return
+
 	if not partida_activa or partida_terminada:
 		return
+
+	if event is InputEventMouseMotion and estado_camara == EstadoCamara.MACRO and not _test_en_curso:
+		_procesar_movimiento(event)
 
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
 		_procesar_clic(event.position)
 
 	var es_escape_mouse: bool = event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT and event.pressed
+	if es_escape_mouse and not _seleccion_actual.is_empty():
+		_cancelar_seleccion()
+		_mostrar_feedback("SELECCIÓN CANCELADA", Color(0.8, 0.9, 1.0))
+		return
+
 	var es_escape_tecla: bool = event.is_action_pressed("ui_cancel")
 	if (es_escape_mouse or es_escape_tecla) and estado_camara == EstadoCamara.MICRO:
 		_volver_macro()
@@ -311,9 +392,31 @@ func _unhandled_input(event: InputEvent) -> void:
 			if idx < ids.size():
 				_tecla_dispositivo(str(ids[idx]))
 
+func _procesar_movimiento(event: InputEventMouseMotion) -> void:
+	if _camara:
+		var plano := Plane(Vector3.UP, 0.15)
+		var punto = plano.intersects_ray(
+			_camara.project_ray_origin(event.position),
+			_camara.project_ray_normal(event.position)
+		)
+		if punto != null:
+			_mouse_world = punto
+
+	var result := _raycast(event.position)
+	var id := _buscar_dispositivo(result.get("collider")) if not result.is_empty() else ""
+	if id != _hover_actual:
+		if not _hover_actual.is_empty():
+			_topology.marcar_hover(_hover_actual, false)
+		_hover_actual = id
+		if not id.is_empty():
+			_topology.marcar_hover(id, true)
+	_actualizar_linea_estado()
+
 func _procesar_clic(screen_pos: Vector2) -> void:
 	var result := _raycast(screen_pos)
 	if result.is_empty():
+		if not _seleccion_actual.is_empty():
+			_cancelar_seleccion()
 		return
 	var device_id := _buscar_dispositivo(result.get("collider"))
 	if not device_id.is_empty():
@@ -345,19 +448,19 @@ func _tecla_dispositivo(id: String) -> void:
 	if estado_camara == EstadoCamara.MICRO:
 		_volver_macro()
 		return
-	if fase == FASE_BASTIONADO:
+	if not _puede_cablear() and not _puede_bastionar():
+		return
+	if not _puede_cablear():
 		_enfocar_dispositivo(id)
 		return
 	if _seleccion_actual == id:
 		_cancelar_seleccion()
-		_enfocar_dispositivo(id)
-	else:
-		_cancelar_seleccion()
-		_seleccion_actual = id
-		_topology.destacar(id, true)
-		if _lbl_estado:
-			_lbl_estado.text = "CONECTA: %s → elige destino (2ª tecla = BASTIONAR)" % _nombre_dispositivo(id)
-		_mostrar_feedback("NODO %s SELECCIONADO" % _nombre_dispositivo(id), COLOR_ACTIVO)
+		if _puede_bastionar():
+			_enfocar_dispositivo(id)
+		else:
+			_mostrar_feedback("FASE TOPOLOGÍA · NODOS YA BASELINEADOS", Color(0.7, 0.9, 1.0))
+		return
+	_seleccionar_origen(id)
 
 func _on_dispositivo_clic(id: String) -> void:
 	if _test_en_curso or not partida_activa:
@@ -365,25 +468,27 @@ func _on_dispositivo_clic(id: String) -> void:
 	if estado_camara == EstadoCamara.MICRO:
 		_volver_macro()
 		return
-	if fase == FASE_BASTIONADO:
+	if not _puede_cablear():
 		_enfocar_dispositivo(id)
 		return
 
 	var ahora := Time.get_ticks_msec()
-	if id == _last_click_device and ahora - _last_click_time <= 450:
+	var es_doble_clic: bool = id == _last_click_device and ahora - _last_click_time <= 450
+	if es_doble_clic and _puede_bastionar():
 		_last_click_device = ""
 		_cancelar_seleccion()
 		_enfocar_dispositivo(id)
+		return
+	if es_doble_clic and not _puede_bastionar():
+		_last_click_device = ""
+		_cancelar_seleccion()
+		_mostrar_feedback("FASE TOPOLOGÍA · NODOS YA BASELINEADOS", Color(0.7, 0.9, 1.0))
 		return
 	_last_click_device = id
 	_last_click_time = ahora
 
 	if _seleccion_actual.is_empty():
-		_seleccion_actual = id
-		_topology.destacar(id, true)
-		if _lbl_estado:
-			_lbl_estado.text = "CONECTA: %s → elige destino (doble clic = BASTIONAR)" % _nombre_dispositivo(id)
-		_mostrar_feedback("NODO %s SELECCIONADO" % _nombre_dispositivo(id), COLOR_ACTIVO)
+		_seleccionar_origen(id)
 	elif _seleccion_actual == id:
 		_cancelar_seleccion()
 	else:
@@ -391,61 +496,220 @@ func _on_dispositivo_clic(id: String) -> void:
 		_cancelar_seleccion()
 		_intentar_conexion(a, id)
 
+func _seleccionar_origen(id: String) -> void:
+	_seleccion_actual = id
+	_topology.destacar(id, true)
+	_mouse_world = _topology.get_posicion(id) + Vector3(0, 0, 1.0)
+	_topology.mostrar_preview(id, _mouse_world, COLOR_ACTIVO)
+	_actualizar_linea_estado()
+	_mostrar_feedback("ORIGEN %s · ELIGE DESTINO" % _nombre_dispositivo(id), COLOR_ACTIVO)
+
 func _cancelar_seleccion() -> void:
 	if not _seleccion_actual.is_empty():
 		_topology.destacar(_seleccion_actual, false)
 	_seleccion_actual = ""
-	if _lbl_estado:
+	_topology.ocultar_preview()
+	_actualizar_linea_estado()
+
+func _actualizar_linea_estado() -> void:
+	if not _lbl_estado:
+		return
+	if not _seleccion_actual.is_empty():
+		_lbl_estado.text = "ORIGEN: %s · %s · CLIC DERECHO CANCELA" % [
+			_nombre_dispositivo(_seleccion_actual),
+			_texto_info_dispositivo(_seleccion_actual)
+		]
+	elif not _hover_actual.is_empty():
+		_lbl_estado.text = _texto_info_dispositivo(_hover_actual)
+	else:
 		_lbl_estado.text = ""
+
+func _texto_info_dispositivo(id: String) -> String:
+	if not _dispositivos_runtime.has(id):
+		return ""
+	var def: Dictionary = _dispositivos_runtime[id]["def"]
+	var partes: Array[String] = [_nombre_dispositivo(id)]
+	var rol := str(def.get("rol", ""))
+	if not rol.is_empty():
+		partes.append("ROL %s" % rol)
+	var enlaces: Array[String] = []
+	for cable in _cables:
+		if not bool(cable.get("correcto", false)):
+			continue
+		var o := str(cable.get("origen", ""))
+		var d := str(cable.get("destino", ""))
+		if o != id and d != id:
+			continue
+		var info: Dictionary = cable.get("info", {})
+		var texto := str(info.get("etiqueta", ""))
+		if texto.is_empty():
+			texto = str(info.get("rol", ""))
+		if texto.is_empty():
+			texto = "%s↔%s" % [_nombre_corto(o), _nombre_corto(d)]
+		if not enlaces.has(texto):
+			enlaces.append(texto)
+	if enlaces.is_empty():
+		partes.append("SIN ENLACES")
+	else:
+		partes.append("ENLACES %s" % ", ".join(enlaces))
+	return " · ".join(partes)
+
+func _nombre_corto(id: String) -> String:
+	var nombre := _nombre_dispositivo(id)
+	var partes := nombre.split(" ", false)
+	return str(partes[0]) if not partes.is_empty() else id
 
 # --- TOPOLOGÍA: CABLES ---
 
 func _intentar_conexion(a: String, b: String) -> void:
+	if not _puede_cablear():
+		_mostrar_feedback("FASE BASTIONADO · TOPOLOGÍA YA MONTADA", Color(0.8, 0.9, 1.0))
+		return
 	if _topology.hay_cable(a, b):
 		_mostrar_feedback("YA HAY CABLE ENTRE AMBOS NODOS", Color(0.95, 0.9, 0.4))
 		return
 
-	var requerida := _es_conexion_requerida(a, b)
-	if requerida:
-		var cable := _topology.crear_cable(a, b, COLOR_CABLE_OK)
-		if cable:
-			_cables.append({"origen": a, "destino": b, "node": cable, "correcto": true})
-		var par := _clave_par(a, b)
-		if not _conexiones_logradas.has(par):
-			_conexiones_logradas[par] = true
-			puntos_actuales += puntos_cable_correcto
-			_mostrar_feedback("TOPOLOGÍA CORRECTA · %s ↔ %s · +%d PTS" % [_nombre_dispositivo(a), _nombre_dispositivo(b), puntos_cable_correcto], COLOR_OK)
-			_emitir_puntos()
-		else:
-			_mostrar_feedback("TOPOLOGÍA CORRECTA · %s ↔ %s" % [_nombre_dispositivo(a), _nombre_dispositivo(b)], COLOR_OK)
-	else:
-		var cable := _topology.crear_cable(a, b, COLOR_CABLE_ERROR)
-		if cable:
-			_cables.append({"origen": a, "destino": b, "node": cable, "correcto": false})
+	var req := _data_runtime.conexion_para(a, b) if _data_runtime else {}
+	if req.is_empty():
+		var inversa := _data_runtime.conexion_inversa_dirigida(a, b) if _data_runtime else {}
+		var cable_error := _topology.crear_cable(a, b, COLOR_CABLE_ERROR, {}, false)
 		puntos_actuales = maxi(0, puntos_actuales - penalizacion_segmentacion)
-		_mostrar_feedback("ERROR DE SEGMENTACIÓN · %s ↔ %s · -%d PTS" % [_nombre_dispositivo(a), _nombre_dispositivo(b), penalizacion_segmentacion], COLOR_FAIL)
+		if not inversa.is_empty():
+			_mostrar_feedback("SENTIDO INCORRECTO · %s → %s · -%d PTS" % [
+				_nombre_dispositivo(str(inversa.get("origen", ""))),
+				_nombre_dispositivo(str(inversa.get("destino", ""))),
+				penalizacion_segmentacion
+			], COLOR_FAIL)
+		else:
+			_mostrar_feedback("ERROR DE SEGMENTACIÓN · %s ↔ %s · -%d PTS" % [
+				_nombre_dispositivo(a), _nombre_dispositivo(b), penalizacion_segmentacion
+			], COLOR_FAIL)
 		_emitir_puntos()
-		if cable:
+		if cable_error:
 			get_tree().create_timer(0.9).timeout.connect(func():
-				if is_instance_valid(cable):
-					cable.queue_free()
+				if is_instance_valid(cable_error):
+					cable_error.queue_free()
 			)
+		_actualizar_hud()
+		return
+
+	var info := _info_para_requerimiento(req, a, b)
+	var complete := not _requiere_hardening() or (
+		_es_nodo_perfecto(str(info["origen"])) and _es_nodo_perfecto(str(info["destino"]))
+	)
+	var color := COLOR_CABLE_OK if complete else COLOR_CABLE_PENDIENTE
+	var cable := _topology.crear_cable(str(info["origen"]), str(info["destino"]), color, info)
+	if cable:
+		_cables.append({
+			"origen": str(info["origen"]),
+			"destino": str(info["destino"]),
+			"node": cable,
+			"correcto": true,
+			"info": info
+		})
+	var par := _clave_par(a, b)
+	if not _conexiones_logradas.has(par):
+		_conexiones_logradas[par] = info
+		puntos_actuales += puntos_cable_correcto
+		_mostrar_feedback("ENLACE %s · %s ↔ %s · +%d PTS" % [
+			str(info.get("etiqueta", "CORRECTO")),
+			_nombre_dispositivo(a), _nombre_dispositivo(b), puntos_cable_correcto
+		], COLOR_OK)
+		_emitir_puntos()
+	else:
+		_mostrar_feedback("ENLACE YA REGISTRADO · %s" % str(info.get("etiqueta", "CORRECTO")), COLOR_OK)
+	_actualizar_estado_cables_visuales()
+	_actualizar_progreso()
 	_actualizar_hud()
 
 func _es_conexion_requerida(a: String, b: String) -> bool:
-	for req in conexiones_requeridas:
-		var o: String = str(req.get("origen", ""))
-		var d: String = str(req.get("destino", ""))
-		if (o == a and d == b) or (o == b and d == a):
-			return true
-	return false
+	return not (_data_runtime.conexion_para(a, b) if _data_runtime else {}).is_empty()
 
 func _clave_par(a: String, b: String) -> String:
 	return "%s|%s" % [a, b] if a < b else "%s|%s" % [b, a]
 
+func _info_para_requerimiento(req: Dictionary, a: String, b: String) -> Dictionary:
+	var origen := str(req.get("origen", a))
+	var destino := str(req.get("destino", b))
+	var rol := str(req.get("rol", ""))
+	var etiqueta := str(req.get("etiqueta", ""))
+	if etiqueta.is_empty():
+		etiqueta = rol
+	if etiqueta.is_empty():
+		etiqueta = "%s→%s" % [_nombre_corto(origen), _nombre_corto(destino)]
+	return {
+		"origen": origen,
+		"destino": destino,
+		"etiqueta": etiqueta,
+		"rol": rol,
+		"flujo": str(req.get("flujo", "")),
+		"bidireccional": bool(req.get("bidireccional", true))
+	}
+
+func _estado_conexion(req: Dictionary) -> Dictionary:
+	var o := str(req.get("origen", ""))
+	var d := str(req.get("destino", ""))
+	var cable_ok := _topology.hay_cable(o, d)
+	var info := _topology.obtener_info_cable(o, d)
+	var direccion_ok := true
+	if not bool(req.get("bidireccional", true)) and not info.is_empty():
+		direccion_ok = str(info.get("origen", "")) == o and str(info.get("destino", "")) == d
+	var hardening_ok := _es_nodo_perfecto(o) and _es_nodo_perfecto(d)
+	var Completa := cable_ok and direccion_ok and (not _requiere_hardening() or hardening_ok)
+	var motivo := ""
+	if not cable_ok:
+		motivo = "CABLE"
+	elif not direccion_ok:
+		motivo = "SENTIDO"
+	elif _requiere_hardening() and not hardening_ok:
+		motivo = "HARDENING"
+	return {
+		"origen": o,
+		"destino": d,
+		"etiqueta": str(req.get("etiqueta", _data_runtime.etiqueta_conexion(req) if _data_runtime else "")),
+		"rol": str(req.get("rol", "")),
+		"cable_ok": cable_ok,
+		"direccion_ok": direccion_ok,
+		"hardening_ok": hardening_ok,
+		"completa": Completa,
+		"motivo": motivo
+	}
+
+func _actualizar_estado_cables_visuales() -> void:
+	for cable in _cables:
+		if not bool(cable.get("correcto", false)):
+			continue
+		var o := str(cable.get("origen", ""))
+		var d := str(cable.get("destino", ""))
+		var req := _data_runtime.conexion_para(o, d) if _data_runtime else {}
+		if req.is_empty():
+			continue
+		_topology.actualizar_estado_cable(o, d, bool(_estado_conexion(req)["completa"]))
+
+func _actualizar_progreso() -> void:
+	if not _lbl_progreso:
+		return
+	var completas := 0
+	for req in conexiones_requeridas:
+		if bool(_estado_conexion(req)["completa"]):
+			completas += 1
+	var texto := "ENLACES %d/%d" % [completas, conexiones_requeridas.size()]
+	if _requiere_hardening():
+		var perfectos := 0
+		for id in _dispositivos_runtime:
+			if _es_nodo_perfecto(id):
+				perfectos += 1
+		texto += " · NODOS %d/%d" % [perfectos, _dispositivos_runtime.size()]
+	else:
+		texto += " · BASELINE OK"
+	_lbl_progreso.text = texto
+
 # --- BASTIONADO ---
 
 func _enfocar_dispositivo(id: String) -> void:
+	if not _puede_bastionar():
+		_mostrar_feedback("FASE TOPOLOGÍA · NODOS YA BASELINEADOS", Color(0.7, 0.9, 1.0))
+		return
 	if _test_en_curso or not partida_activa:
 		return
 	estado_camara = EstadoCamara.MICRO
@@ -459,8 +723,8 @@ func _enfocar_dispositivo(id: String) -> void:
 func _volver_macro() -> void:
 	estado_camara = EstadoCamara.MACRO
 	_panel_device_actual = ""
-	if _camara_system:
-		_camara_system.volver_a_macro()
+	_camara_system.detener_transiciones()
+	_camara_system.volver_a_macro()
 	if _panel_hardening:
 		_panel_hardening.hide()
 
@@ -500,6 +764,8 @@ func _on_directiva_toggled(device_id: String, directiva_id: String, pressed: boo
 		puntos_actuales += puntos_nodo_perfecto
 		_mostrar_feedback("BASTIONADO PERFECTO · %s · +%d PTS" % [_nombre_dispositivo(device_id), puntos_nodo_perfecto], COLOR_OK)
 		_emitir_puntos()
+	_actualizar_estado_cables_visuales()
+	_actualizar_progreso()
 	_actualizar_hud()
 
 func _actualizar_panel_hint(id: String) -> void:
@@ -522,6 +788,15 @@ func _nombre_dispositivo(id: String) -> String:
 		return str(_dispositivos_runtime[id]["def"].get("nombre", id))
 	return id
 
+func _puede_cablear() -> bool:
+	return fase != FASE_BASTIONADO
+
+func _puede_bastionar() -> bool:
+	return fase != FASE_TOPOLOGIA
+
+func _requiere_hardening() -> bool:
+	return fase != FASE_TOPOLOGIA
+
 # --- AUDITORÍA / TEST ---
 
 func _lanzar_test() -> void:
@@ -530,17 +805,16 @@ func _lanzar_test() -> void:
 
 	var fallos: Array[Dictionary] = []
 	for req in conexiones_requeridas:
-		var o: String = str(req.get("origen", ""))
-		var d: String = str(req.get("destino", ""))
-		var cable_ok: bool = _topology.hay_cable(o, d)
-		var hardening_ok: bool = _es_nodo_perfecto(o) and _es_nodo_perfecto(d)
-		if not cable_ok or not hardening_ok:
-			fallos.append({"origen": o, "destino": d, "cable": cable_ok, "hardening": hardening_ok})
+		var estado := _estado_conexion(req)
+		if not bool(estado["completa"]):
+			fallos.append(estado)
 
 	_test_en_curso = true
 	if _btn_test:
 		_btn_test.disabled = true
 	_traffic.limpiar()
+	_cancelar_seleccion()
+	_topology.limpiar_hover()
 
 	if fallos.is_empty():
 		if conexiones_requeridas.is_empty():
@@ -552,7 +826,10 @@ func _lanzar_test() -> void:
 			var a: Vector3 = _topology.get_posicion(str(req.get("origen", "")))
 			var b: Vector3 = _topology.get_posicion(str(req.get("destino", "")))
 			var dur: float = a.distance_to(b) / velocidad_test
-			_traffic.crear_paquete(a, b, true, str(req.get("etiqueta", "TEST OK")), dur)
+			var etiqueta := str(req.get("etiqueta", "TEST OK"))
+			if _data_runtime and not str(req.get("rol", "")).is_empty():
+				etiqueta = "%s · %s" % [str(req.get("rol", "")), etiqueta]
+			_traffic.crear_paquete(a, b, true, etiqueta, dur)
 		_mostrar_feedback("AUDITANDO TOPOLOGÍA...", Color(0.6, 0.85, 1.0))
 	else:
 		_pendientes_fail = fallos.size()
@@ -560,12 +837,12 @@ func _lanzar_test() -> void:
 			var a: Vector3 = _topology.get_posicion(str(f["origen"]))
 			var b: Vector3 = _topology.get_posicion(str(f["destino"]))
 			var dur: float = a.distance_to(b) / velocidad_test
-			var motivo: String = "CABLE" if not bool(f["cable"]) else "HARDENING"
+			var motivo := str(f.get("motivo", "CABLE"))
 			_traffic.crear_paquete(a, b, false, "FALLO %s" % motivo, dur)
 		_mostrar_feedback("TEST FALLA · CORRIGE Y REINTENTA", COLOR_FAIL)
 
 func _on_paquete_resuelto(ok: bool) -> void:
-	if partida_terminada:
+	if partida_terminada or not partida_activa:
 		return
 	if ok:
 		_pendientes_ok = maxi(0, _pendientes_ok - 1)
@@ -583,7 +860,7 @@ func _aplicar_fallo_test() -> void:
 	puntos_actuales = maxi(0, puntos_actuales - penalizacion_test)
 	_actualizar_hud()
 	_emitir_puntos()
-	if _btn_test:
+	if _btn_test and partida_activa and not partida_terminada:
 		_btn_test.disabled = false
 	_mostrar_feedback("TEST FALLIDO · -%d PTS · AUDITORÍAS %d/%d" % [penalizacion_test, intentos_test, intentos_total], COLOR_FAIL)
 	if intentos_test <= 0:
@@ -602,11 +879,14 @@ func _completar(ganado: bool, motivo: String = "") -> void:
 	partida_terminada = true
 	partida_activa = false
 	_test_en_curso = false
-	var tiempo_restante_al_fin: float = _game_timer.time_left if _game_timer else 0.0
+	var tiempo_restante_al_fin: float = _game_timer.time_left if _game_timer else _tiempo_restante
 	if _game_timer:
 		_game_timer.stop()
 	if _btn_test:
 		_btn_test.disabled = true
+	_traffic.limpiar()
+	_topology.ocultar_preview()
+	_topology.limpiar_hover()
 
 	if ganado:
 		var bono: int = int(ceil(maxf(0.0, tiempo_restante_al_fin))) * puntos_bonus_por_segundo
@@ -657,12 +937,66 @@ func _actualizar_hud() -> void:
 	if _lbl_puntos:
 		_lbl_puntos.text = "PTS: %d" % puntos_actuales
 	if _lbl_tiempo:
-		var t: float = _game_timer.time_left if partida_activa else _tiempo_restante
+		var t: float = _game_timer.time_left if partida_activa and _game_timer else _tiempo_restante
 		_lbl_tiempo.text = "⏱ %02d" % int(ceil(maxf(0.0, t)))
 	if _lbl_fase:
 		_lbl_fase.text = _texto_fase()
 	if _lbl_intentos:
 		_lbl_intentos.text = "AUDITORÍAS: %d/%d" % [intentos_test, intentos_total]
+	_actualizar_progreso()
+
+func _configurar_ayuda() -> void:
+	if _btn_toggle_ayuda:
+		_btn_toggle_ayuda.pressed.connect(_toggle_ayuda)
+	_actualizar_texto_ayuda()
+	_aplicar_estado_ayuda()
+
+func _toggle_ayuda() -> void:
+	_ayuda_minimizada = not _ayuda_minimizada
+	_aplicar_estado_ayuda()
+
+func _aplicar_estado_ayuda() -> void:
+	if _panel_ayuda == null:
+		return
+	if _rich_ayuda:
+		_rich_ayuda.visible = not _ayuda_minimizada
+	if _btn_toggle_ayuda:
+		_btn_toggle_ayuda.text = "+ MOSTRAR AYUDA (H)" if _ayuda_minimizada else "− OCULTAR AYUDA (H)"
+	_panel_ayuda.offset_top = -48.0 if _ayuda_minimizada else -286.0
+	_panel_ayuda.offset_bottom = 0.0
+
+func _actualizar_texto_ayuda() -> void:
+	if _rich_ayuda == null:
+		return
+	var titulo: String = "NIVEL ACTUAL"
+	var id_nivel: String = ""
+	var incorrectas: int = 0
+	if _data_runtime:
+		titulo = str(_data_runtime.titulo_ui)
+		id_nivel = str(_data_runtime.id_nivel)
+	for def in dispositivos_data:
+		for directiva in def.get("directivas", []):
+			if bool(directiva.get("estado", false)) != bool(directiva.get("correcta", false)):
+				incorrectas += 1
+	var consejo: String = str(AYUDA_NIVELES.get(id_nivel, "Conecta primero el backbone y después las ramas finales; abre el panel de directivas en niveles integrados."))
+	var fase_ayuda: String = ""
+	match fase:
+		FASE_TOPOLOGIA:
+			fase_ayuda = "Solo enlaces; este nivel ya llega con el baseline correcto."
+		FASE_BASTIONADO:
+			fase_ayuda = "Enlaces listos; abre cada nodo y corrige sus directivas."
+		_:
+			fase_ayuda = "Cablea y bastiona; TEST exige ambas cosas."
+	_rich_ayuda.text = "[b]%s[/b]\n" % titulo + \
+		"[color=#9fd8ff]%s[/color]\n\n" % consejo + \
+		"[b]OBJETIVO[/b] · %d enlaces · %d directivas por corregir.\n" % [conexiones_requeridas.size(), incorrectas] + \
+		"[b]FASE[/b] · %s\n\n" % fase_ayuda + \
+		"[b]CÓMO CONECTAR[/b]\n" + \
+		"1. Clic izquierdo en el origen; aparece la línea guía.\n" + \
+		"2. Clic izquierdo en el destino para cerrar el cable.\n" + \
+		"3. Clic derecho o ESC cancela. Doble clic abre directivas si el nivel lo permite.\n" + \
+		"4. [color=#5cf0a0]Verde[/color]=completo · [color=#f2a83d]Ámbar[/color]=falta bastionado · Rojo=error.\n" + \
+		"5. ENTER o LANZAR TEST audita. H minimiza o muestra esta ayuda."
 
 func _texto_fase() -> String:
 	match fase:

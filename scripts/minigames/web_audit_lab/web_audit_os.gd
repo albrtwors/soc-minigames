@@ -6,8 +6,14 @@ const RUTA_NIVEL_FALLBACK := "res://scripts/data/web_audit_levels/nivel_1_recon_
 
 const FASE_TUTORIAL := 0
 const FASE_SQLI := 1
-const FASE_WAF := 2
+const FASE_XSS := 2
 const FASE_PRIVESC := 3
+
+const PASO_SQLI_LOGIN := 0
+const PASO_SQLI_DUMP := 1
+const PASO_XSS_UPLOAD := 0
+const PASO_XSS_COOKIE := 1
+const PASO_XSS_ADMIN := 2
 
 const FONT_MAIN := preload("res://assets/fonts/RobotoMono-Regular.ttf")
 const FONT_BOLD := preload("res://assets/fonts/RobotoMono-Bold.ttf")
@@ -45,11 +51,20 @@ var _fase: int = FASE_TUTORIAL
 var _tiempo_restante: float = 0.0
 var _tiempo_standalone: float = 0.0
 var _es_root: bool = false
-var _shell_deployed: bool = false
 var _nombre_shell_actual: String = ""
 var _ultima_peticion: String = ""
 var _tutorial_pasos: Array[bool] = [false, false, false]
 var _feedback_token: int = 0
+
+var _sesion_iniciada: bool = false
+var _dump_obtenido: bool = false
+var _resultado_dump: String = ""
+var _svg_publicado: bool = false
+var _cookie_robada: bool = false
+var _cookie_capturada: String = ""
+var _cookie_admin: bool = false
+var _cookie_actual: String = ""
+var _network_log: Array[String] = []
 
 var _ventanas: Dictionary = {}
 
@@ -85,7 +100,7 @@ func _process(delta: float) -> void:
 
 	_tiempo_restante = max(0.0, _tiempo_restante - delta)
 	if is_instance_valid(_lbl_timer):
-		_lbl_timer.text = "⏱ %02d:%02d" % [int(_tiempo_restante) / 60, int(_tiempo_restante) % 60]
+		_lbl_timer.text = "⏱ %02d:%02d" % [int(floor(_tiempo_restante / 60.0)), int(_tiempo_restante) % 60]
 
 	if _tiempo_restante <= 0.0:
 		_partida_activa = false
@@ -118,6 +133,24 @@ func detener_partida() -> void:
 		_guide_overlay.hide()
 
 func get_assistant_state() -> Dictionary:
+	var progreso: Array[bool] = []
+	match _fase:
+		FASE_SQLI:
+			progreso = [_sesion_iniciada, _dump_obtenido]
+		FASE_XSS:
+			progreso = [_svg_publicado, _cookie_admin, _resultado_pendiente]
+		FASE_PRIVESC:
+			progreso = [_es_root]
+		_:
+			progreso = []
+	var flag_actual := ""
+	if _data:
+		if _fase == FASE_SQLI and _dump_obtenido:
+			flag_actual = _data.flag_sql
+		elif _fase == FASE_XSS and _cookie_admin:
+			flag_actual = _data.flag_cookie
+		elif _fase == FASE_PRIVESC and _es_root:
+			flag_actual = _data.flag_root
 	return {
 		"minijuego": "web_audit_lab",
 		"fase": _fase,
@@ -126,7 +159,8 @@ func get_assistant_state() -> Dictionary:
 		"penalizacion": _penalizacion,
 		"objetivo": _data.objetivo if _data else "",
 		"estado": "completada" if _resultado_pendiente else ("en_curso" if _partida_activa else "detenida"),
-		"flag": _data.flag_root if _data and _es_root else "",
+		"progreso": progreso,
+		"flag": flag_actual,
 	}
 
 func _iniciar_con_data(datos: NivelWebAuditData) -> void:
@@ -141,10 +175,18 @@ func _iniciar_con_data(datos: NivelWebAuditData) -> void:
 	_tiempo_restante = _data.tiempo_limite if _data.tiempo_limite > 0.0 else 120.0
 	_tiempo_standalone = _tiempo_restante
 	_es_root = false
-	_shell_deployed = false
 	_nombre_shell_actual = ""
 	_ultima_peticion = ""
 	_tutorial_pasos = [false, false, false]
+	_sesion_iniciada = false
+	_dump_obtenido = false
+	_resultado_dump = ""
+	_svg_publicado = false
+	_cookie_robada = false
+	_cookie_capturada = ""
+	_cookie_admin = false
+	_cookie_actual = ""
+	_network_log = []
 	_config = _construir_config()
 	_limpiar_ventanas()
 	_actualizar_labels()
@@ -171,14 +213,28 @@ func _construir_config() -> Dictionary:
 		"usuario_inicial": _data.usuario_inicial,
 		"endpoint_login": _data.endpoint_login,
 		"usuario_objetivo": _data.usuario_objetivo,
-		"opciones_payload": _data.opciones_payload,
-		"respuesta_exito": _data.respuesta_exito,
-		"waf_activo": _data.waf_activo,
-		"reglas_waf": _data.reglas_waf,
-		"extensiones_bloqueadas": _data.extensiones_bloqueadas,
-		"nombres_archivo_validos": _data.nombres_archivo_validos,
-		"contenido_shell": _data.contenido_shell,
-		"nombre_shell_desplegada": _data.nombre_shell_desplegada,
+		"opciones_payload_login": _data.opciones_payload_login,
+		"payloads_login_validos": _data.payloads_login_validos,
+		"respuesta_login": _data.respuesta_login,
+		"endpoint_busqueda": _data.endpoint_busqueda,
+		"parametro_busqueda": _data.parametro_busqueda,
+		"opciones_payload_dump": _data.opciones_payload_dump,
+		"payloads_dump_validos": _data.payloads_dump_validos,
+		"filas_dump": _data.filas_dump,
+		"flag_sql": _data.flag_sql,
+		"respuesta_dump": _data.respuesta_dump,
+		"endpoint_perfil": _data.endpoint_perfil,
+		"endpoint_admin": _data.endpoint_admin,
+		"endpoint_colector": _data.endpoint_colector,
+		"archivo_svg": _data.archivo_svg,
+		"contenido_svg": _data.contenido_svg,
+		"payloads_xss": _data.payloads_xss,
+		"payloads_xss_validos": _data.payloads_xss_validos,
+		"nombre_cookie": _data.nombre_cookie,
+		"cookie_victima": _data.cookie_victima,
+		"cookie_admin": _data.cookie_admin,
+		"flag_cookie": _data.flag_cookie,
+		"respuesta_admin": _data.respuesta_admin,
 		"binario_vulnerable": _data.binario_vulnerable,
 		"lineas_linpeas": _data.lineas_linpeas,
 		"comandos_explotacion": _data.comandos_explotacion,
@@ -189,12 +245,20 @@ func _construir_config() -> Dictionary:
 		"pistas": _data.pistas,
 		"pasos_tutorial": _data.pasos_tutorial,
 		"peticion_inicial": _construir_peticion_inicial(),
-		"bloqueada": _fase == FASE_WAF and not _shell_deployed,
 	}
 
 func _config_para_app(id_app: String) -> Dictionary:
 	var cfg := _config.duplicate(true)
-	cfg["bloqueada"] = _fase == FASE_WAF and not _shell_deployed
+	cfg["sesion_iniciada"] = _sesion_iniciada
+	cfg["dump_obtenido"] = _dump_obtenido
+	cfg["resultado_dump"] = _resultado_dump
+	cfg["svg_publicado"] = _svg_publicado
+	cfg["cookie_robada"] = _cookie_robada
+	cfg["cookie_capturada"] = _cookie_capturada
+	cfg["cookie_admin"] = _cookie_admin
+	cfg["cookie_actual"] = _cookie_actual
+	cfg["es_root"] = _es_root
+	cfg["network_log"] = _network_log.duplicate()
 	if id_app == "terminal":
 		cfg["peticion_inicial"] = ""
 	return cfg
@@ -210,21 +274,21 @@ func _construir_peticion_inicial() -> String:
 				"POST %s HTTP/1.1\nHost: %s\nContent-Type: application/x-www-form-urlencoded\nUser-Agent: audit-lab/1.0\n\nusername=admin&password=x"
 				% [_data.endpoint_login, _data.host_objetivo]
 			)
-		FASE_WAF:
-			return _crear_raw_request_waf("shell.php")
+		FASE_XSS:
+			return _crear_raw_request_svg(_data.archivo_svg, _data.contenido_svg)
 		_:
 			return ""
 
-func _crear_raw_request_waf(nombre: String) -> String:
+func _crear_raw_request_svg(nombre: String, contenido: String) -> String:
 	return (
-		"POST /upload.php HTTP/1.1\n" +
+		"POST %s HTTP/1.1\n" % _data.endpoint_perfil +
 		"Host: %s\n" % _data.host_objetivo +
 		"User-Agent: audit-lab/1.0\n" +
 		"Content-Type: multipart/form-data; boundary=----LabBoundary\n\n" +
 		"------LabBoundary\n" +
-		"Content-Disposition: form-data; name=\"file\"; filename=\"%s\"\n" % nombre +
-		"Content-Type: application/x-php\n\n" +
-		"%s\n" % _data.contenido_shell +
+		"Content-Disposition: form-data; name=\"avatar\"; filename=\"%s\"\n" % nombre +
+		"Content-Type: image/svg+xml\n\n" +
+		"%s\n" % contenido +
 		"------LabBoundary--"
 	)
 
@@ -232,6 +296,12 @@ func get_peticion_actual() -> String:
 	if not _ultima_peticion.is_empty():
 		return _ultima_peticion
 	return _construir_peticion_inicial()
+
+func _actualizar_apps() -> void:
+	for id in _ventanas.keys():
+		var app = _ventanas[id]
+		if is_instance_valid(app) and app.has_method("actualizar_estado"):
+			app.actualizar_estado(_config_para_app(str(id)))
 
 # ============================================================
 # APLICACIONES / VENTANAS
@@ -390,18 +460,16 @@ func solicitar_login(usuario: String, clave: String) -> Dictionary:
 		% [_data.endpoint_login, _data.host_objetivo, usuario, clave]
 	)
 
-	if _es_payload_sqli_valido(usuario, clave):
+	if _es_payload_login_valido(usuario, clave):
+		_sesion_iniciada = true
+		_network_log.append("POST %s → 302 Found" % _data.endpoint_login)
+		_actualizar_apps()
 		var respuesta := (
 			"[color=#39ff88]HTTP/1.1 302 Found[/color]\n" +
 			"[color=#c7d5e0]Location: /dashboard.php[/color]\n\n" +
-			"[color=#39ff88]%s[/color]" % _data.respuesta_exito
+			"[color=#39ff88]%s[/color]" % _data.respuesta_login
 		)
-		_otorgar_puntos()
-		_completar_fase(
-			("[color=#39ff88]ACCESO INICIAL CONSEGUIDO[/color]\n\n" +
-			"El bypass de autenticación funcionó. Has iniciado sesión como [b]%s[/b].\n\n" +
-			"[color=#6b8199]Siguiente fase: evasión de WAF y persistencia.[/color]") % _data.usuario_objetivo
-		)
+		_notificar("SQLi 1/2 completado: sesión de %s iniciada." % _data.usuario_objetivo, COLOR_GREEN)
 		return {"ok": true, "status": "HTTP/1.1 302 Found", "respuesta": respuesta}
 
 	_penalizar()
@@ -411,84 +479,219 @@ func solicitar_login(usuario: String, clave: String) -> Dictionary:
 		"respuesta": (
 			"[color=#ff4d5e]HTTP/1.1 401 Unauthorized[/color]\n" +
 			"[color=#c7d5e0]Credenciales inválidas.[/color]\n\n" +
-			"[color=#6b8199]El servidor espera un bypass clásico de autenticación.[/color]"
+			"[color=#6b8199]Paso 1: inyecta SQL en el campo usuario.[/color]"
 		)
 	}
 
-func solicitar_subida(nombre: String, contenido: String) -> Dictionary:
+func solicitar_busqueda(termino: String) -> Dictionary:
 	if not _partida_activa or _resultado_pendiente:
 		return {"ok": false, "status": "HTTP/1.1 000", "respuesta": "[color=#ff4d5e]La fase ya terminó.[/color]"}
-	if _fase != FASE_WAF:
-		return {"ok": false, "status": "HTTP/1.1 404", "respuesta": "[color=#ff4d5e]No hay formulario de subida en esta fase.[/color]"}
-	return _procesar_subida(nombre, contenido, false)
+	if _fase != FASE_SQLI:
+		return {"ok": false, "status": "HTTP/1.1 404", "respuesta": "[color=#ff4d5e]No hay buscador en esta fase.[/color]"}
+	if not _sesion_iniciada:
+		return {"ok": false, "status": "HTTP/1.1 403", "respuesta": "[color=#ffb020]Inicia sesión antes de consultar el buscador.[/color]"}
 
-func _procesar_subida(nombre: String, contenido: String, desde_proxy: bool) -> Dictionary:
-	var nombre_limpio := nombre.strip_edges()
-	if nombre_limpio.is_empty():
-		return {"ok": false, "status": "HTTP/1.1 400", "respuesta": "[color=#ffb020]El nombre de archivo está vacío.[/color]"}
+	var decoded := termino.uri_decode()
+	_ultima_peticion = (
+		"GET %s?%s=%s HTTP/1.1\nHost: %s\nCookie: %s\nUser-Agent: audit-lab/1.0\n\n"
+		% [_data.endpoint_busqueda, _data.parametro_busqueda, decoded, _data.host_objetivo, _data.cookie_admin]
+	)
 
-	var evasion := _nombre_evade_waf(nombre_limpio)
-	if not evasion:
+	if _es_payload_dump_valido(decoded):
+		_dump_obtenido = true
+		_resultado_dump = _formatear_filas_dump()
+		_network_log.append("GET %s?%s → 200 OK (UNION)" % [_data.endpoint_busqueda, _data.parametro_busqueda])
+		_actualizar_apps()
+		_otorgar_puntos()
+		_completar_fase(
+			"[color=#39ff88]DOBLE SQLI COMPLETADO[/color]\n\n" +
+			"Primero evadiste el login y después abusaste del buscador con UNION SELECT.\n\n" +
+			"[color=#ffb020][b]%s[/b][/color]" % _data.flag_sql
+		)
+		return {
+			"ok": true,
+			"status": "HTTP/1.1 200 OK",
+			"respuesta": "[color=#39ff88]HTTP/1.1 200 OK[/color]\n\n" + _resultado_dump,
+		}
+
+	if decoded.contains("'") or decoded.to_lower().contains("union"):
 		_penalizar()
-		var ext := nombre_limpio.get_extension().to_lower()
-		var detalle := "extensión .%s bloqueada" % ext if _data.extensiones_bloqueadas.has(ext) else "patrón de nombre no permitido"
+		return {
+			"ok": false,
+			"status": "HTTP/1.1 500",
+			"respuesta": (
+				"[color=#ff4d5e]HTTP/1.1 500 Internal Server Error[/color]\n" +
+				"[color=#ffb020]La consulta SQL es inválida. Revisa la sintaxis UNION SELECT.[/color]"
+			),
+		}
+
+	var normal := _normalizar(decoded)
+	var coincidencias: Array[String] = []
+	for fila in _data.filas_dump:
+		if normal.is_empty() or fila.to_lower().contains(normal):
+			coincidencias.append("[color=#c7d5e0]• %s[/color]" % fila)
+	if coincidencias.is_empty():
+		coincidencias.append("[color=#6b8199]Sin resultados para «%s». El campo también es inyectable.[/color]" % _escapar_bbcode(decoded))
+	return {
+		"ok": true,
+		"status": "HTTP/1.1 200 OK",
+		"respuesta": "[color=#39ff88]HTTP/1.1 200 OK[/color]\n\n" + "\n".join(coincidencias),
+	}
+
+func solicitar_subida_svg(nombre: String, contenido: String) -> Dictionary:
+	if not _partida_activa or _resultado_pendiente:
+		return {"ok": false, "status": "HTTP/1.1 000", "respuesta": "[color=#ff4d5e]La fase ya terminó.[/color]"}
+	if _fase != FASE_XSS:
+		return {"ok": false, "status": "HTTP/1.1 404", "respuesta": "[color=#ff4d5e]No hay perfil con subida de avatar en esta fase.[/color]"}
+
+	var nombre_limpio := nombre.strip_edges()
+	_ultima_peticion = _crear_raw_request_svg(nombre_limpio, contenido)
+	_network_log.append("POST %s → avatar=%s" % [_data.endpoint_perfil, nombre_limpio])
+
+	if not nombre_limpio.to_lower().ends_with(".svg"):
+		_penalizar()
+		return {
+			"ok": false,
+			"status": "HTTP/1.1 415",
+			"respuesta": "[color=#ff4d5e]HTTP/1.1 415[/color]\n\n[color=#ffb020]El avatar debe tener extensión .svg.[/color]",
+		}
+
+	var lower := contenido.to_lower()
+	var tiene_raiz := lower.contains("<svg")
+	var tiene_script := lower.contains("<script")
+	var lee_cookie := lower.contains("document.cookie")
+	var exfiltra := false
+	for marker in _data.payloads_xss_validos:
+		if lower.contains(str(marker).to_lower()):
+			exfiltra = true
+			break
+	if not (tiene_raiz and tiene_script and lee_cookie and exfiltra):
+		_penalizar()
+		return {
+			"ok": false,
+			"status": "HTTP/1.1 400",
+			"respuesta": (
+				"[color=#ff4d5e]HTTP/1.1 400 Bad Request[/color]\n\n" +
+				"[color=#ffb020]El SVG necesita <svg>, <script>, document.cookie y una petición a collector.php?c=.[/color]"
+			),
+		}
+
+	_svg_publicado = true
+	_cookie_robada = true
+	_cookie_actual = _data.cookie_victima
+	_cookie_capturada = _data.cookie_admin
+	_network_log.append("GET /uploads/%s → 200 OK" % nombre_limpio)
+	_network_log.append("GET %s?c=%s → 200 OK" % [_data.endpoint_colector, _data.cookie_admin])
+	_actualizar_apps()
+	_notificar("XSS ejecutado: cookie de administrador capturada. Revisa DEVTOOLS → RED.", COLOR_AMBER)
+	return {
+		"ok": true,
+		"status": "HTTP/1.1 200 OK",
+		"respuesta": (
+			"[color=#39ff88]HTTP/1.1 200 OK[/color]\n\n" +
+			"[color=#39ff88]%s publicado.[/color] El administrador lo ha visitado y su cookie fue capturada.\n" % nombre_limpio +
+			"[color=#ffb020]DEVTOOLS → RED muestra la cookie. Cópiala en DEVTOOLS → COOKIES.[/color]"
+		),
+		"nombre": nombre_limpio,
+	}
+
+func aplicar_cookie_admin(valor: String) -> Dictionary:
+	if not _partida_activa or _resultado_pendiente:
+		return {"ok": false, "status": "HTTP/1.1 000", "respuesta": "[color=#ff4d5e]La fase ya terminó.[/color]"}
+	if _fase != FASE_XSS:
+		return {"ok": false, "status": "HTTP/1.1 404", "respuesta": "[color=#ff4d5e]No hay sesión que sustituir en esta fase.[/color]"}
+	if not _cookie_robada:
+		return {"ok": false, "status": "HTTP/1.1 403", "respuesta": "[color=#ffb020]Primero publica el SVG malicioso para capturar la cookie.[/color]"}
+
+	var candidato := valor.strip_edges()
+	var esperado := str(_data.cookie_admin)
+	var valor_sesion := _valor_cookie("Cookie: " + esperado, str(_data.nombre_cookie))
+	var aceptada := _normalizar(candidato) == _normalizar(esperado) or candidato.contains(esperado)
+	if not valor_sesion.is_empty():
+		aceptada = aceptada or _normalizar(candidato) == _normalizar(valor_sesion) or candidato.contains(valor_sesion)
+	if aceptada:
+		_cookie_admin = true
+		_cookie_actual = _data.cookie_admin
+		_network_log.append("Set-Cookie: %s" % _data.cookie_admin)
+		_actualizar_apps()
+		_notificar("Cookie sustituida. Abre /admin.php para reclamar la flag.", COLOR_GREEN)
+		return {
+			"ok": true,
+			"status": "HTTP/1.1 200 OK",
+			"respuesta": "[color=#39ff88]Cookie aplicada correctamente.[/color]\n\n[color=#27e0c8]Navega a %s[/color]" % _data.endpoint_admin,
+		}
+
+	_penalizar()
+	return {
+		"ok": false,
+		"status": "HTTP/1.1 401",
+		"respuesta": "[color=#ff4d5e]Cookie rechazada.[/color]\n\n[color=#6b8199]Copia exactamente el valor capturado en DEVTOOLS → RED.[/color]",
+	}
+
+func solicitar_admin() -> Dictionary:
+	if not _partida_activa or _resultado_pendiente:
+		return {"ok": false, "status": "HTTP/1.1 000", "respuesta": "[color=#ff4d5e]La fase ya terminó.[/color]"}
+	if _fase != FASE_XSS:
+		return {"ok": false, "status": "HTTP/1.1 404", "respuesta": "[color=#ff4d5e]No hay panel de administración en esta fase.[/color]"}
+	if not _cookie_admin:
 		return {
 			"ok": false,
 			"status": "HTTP/1.1 403 Forbidden",
-			"respuesta": "[color=#ff4d5e]HTTP/1.1 403 Forbidden[/color]\n\n[color=#ff4d5e]WAF: %s[/color]" % detalle,
+			"respuesta": (
+				"[color=#ff4d5e]HTTP/1.1 403 Forbidden[/color]\n\n" +
+				"[color=#ffb020]Tu cookie sigue siendo de invitado. Usa DEVTOOLS → COOKIES.[/color]"
+			),
 		}
 
-	if not contenido.contains("<?php"):
-		_penalizar()
-		return {
-			"ok": false,
-			"status": "HTTP/1.1 415 Unsupported Media Type",
-			"respuesta": "[color=#ff4d5e]HTTP/1.1 415 Unsupported Media Type[/color]\n\n[color=#c7d5e0]El archivo no contiene una web shell válida.[/color]",
-		}
-
-	_shell_deployed = true
-	_nombre_shell_actual = nombre_limpio
-	_config["bloqueada"] = false
-	if _ventanas.has("terminal") and is_instance_valid(_ventanas["terminal"]):
-		if _ventanas["terminal"].has_method("desbloquear"):
-			_ventanas["terminal"].desbloquear(_prompt_actual())
+	_network_log.append("GET %s → 200 OK" % _data.endpoint_admin)
 	_otorgar_puntos()
 	_completar_fase(
-		"[color=#39ff88]WEB SHELL DESPLEGADA[/color]\n\n" +
-		"El WAF aceptó el nombre [b]%s[/b] y la shell quedó accesible en:\n" % nombre_limpio +
-		"[color=#27e0c8]http://%s/uploads/%s?cmd=id[/color]\n\n" % [_data.host_objetivo, nombre_limpio] +
-		"[color=#6b8199]Persistencia conseguida. La terminal remota ya está disponible.[/color]"
+		"[color=#39ff88]COOKIE ADMINISTRADA[/color]\n\n" +
+		"El SVG exfiltró la sesión, sustituiste la cookie y accediste al panel privilegiado.\n\n" +
+		"[color=#ffb020][b]%s[/b][/color]" % _data.flag_cookie
 	)
 	return {
 		"ok": true,
 		"status": "HTTP/1.1 200 OK",
-		"respuesta": "[color=#39ff88]HTTP/1.1 200 OK[/color]\n\n[color=#39ff88]%s desplegada en /var/www/html/uploads/[/color]" % nombre_limpio,
-		"nombre": nombre_limpio,
+		"respuesta": "[color=#39ff88]HTTP/1.1 200 OK[/color]\n\n" + _data.respuesta_admin,
 	}
 
 func solicitar_forward_proxy(raw: String) -> Dictionary:
 	if not _partida_activa or _resultado_pendiente:
 		return {"ok": false, "status": "HTTP/1.1 000", "respuesta": "[color=#ff4d5e]La fase ya terminó.[/color]"}
+	var datos: Dictionary = _info_peticion(raw)
+	var ruta: String = str(datos.get("ruta", ""))
+	_ultima_peticion = raw
 	match _fase:
 		FASE_TUTORIAL:
 			_marcar_tutorial_paso(1)
 			return {"ok": true, "status": "HTTP/1.1 200 OK", "respuesta": "[color=#39ff88]Petición interceptada y reenviada sin modificaciones.[/color]"}
 		FASE_SQLI:
-			var cuerpo := _extraer_cuerpo(raw)
+			var cuerpo: String = str(datos.get("cuerpo", ""))
+			if ruta.contains(_data.endpoint_busqueda):
+				var termino := _valor_form(cuerpo, _data.parametro_busqueda)
+				if ruta.contains("?"):
+					termino = _valor_query(ruta, _data.parametro_busqueda)
+				return solicitar_busqueda(termino)
 			var usuario := _valor_form(cuerpo, "username")
 			var clave := _valor_form(cuerpo, "password")
-			_ultima_peticion = raw
 			if usuario.is_empty():
 				return {"ok": false, "status": "HTTP/1.1 400", "respuesta": "[color=#ff4d5e]La petición no contiene username.[/color]"}
 			return solicitar_login(usuario, clave)
-		FASE_WAF:
+		FASE_XSS:
+			if ruta.contains(_data.endpoint_admin):
+				var cookie := _valor_cookie(str(datos.get("headers", "")), _data.nombre_cookie)
+				if not cookie.is_empty():
+					aplicar_cookie_admin(cookie)
+				return solicitar_admin()
 			var nombre := _extraer_filename(raw)
 			if nombre.is_empty():
 				return {"ok": false, "status": "HTTP/1.1 400", "respuesta": "[color=#ff4d5e]No se encontró filename= en la petición.[/color]"}
-			return _procesar_subida(nombre, raw, true)
+			return solicitar_subida_svg(nombre, str(datos.get("cuerpo", "")))
 		_:
 			return {"ok": false, "status": "HTTP/1.1 404", "respuesta": "[color=#ffb020]Esta fase no usa HTTP.[/color]"}
 
+# La fase SUID se resuelve con comandos de terminal, no con el proxy HTTP.
 func ejecutar_comando(comando: String) -> Dictionary:
 	if not _partida_activa:
 		return {"lineas": [_ln("Sesión finalizada.", COLOR_RED)], "prompt": _prompt_actual()}
@@ -499,18 +702,16 @@ func ejecutar_comando(comando: String) -> Dictionary:
 			return _comando_tutorial(comando, base)
 		FASE_SQLI:
 			return _comando_basico(comando, base)
-		FASE_WAF:
-			if not _shell_deployed:
-				if base == "help":
-					return {"lineas": [_ln("Sube una web shell para habilitar la sesión remota.", COLOR_AMBER)], "prompt": _prompt_actual()}
-				return {"lineas": [_ln("Shell no desplegada. Sube una web shell primero.", COLOR_RED)], "prompt": _prompt_actual()}
+		FASE_XSS:
+			if base == "help":
+				return {"lineas": [_ln("Usa el NAVEGADOR para publicar el SVG y DEVTOOLS para sustituir la cookie.", COLOR_ACCENT)], "prompt": _prompt_actual()}
 			return _comando_basico(comando, base)
 		FASE_PRIVESC:
 			return _comando_privesc(comando, base)
 		_:
 			return {"lineas": [_ln("Terminal no disponible.", COLOR_MUTED)], "prompt": _prompt_actual()}
 
-func _comando_tutorial(comando: String, base: String) -> Dictionary:
+func _comando_tutorial(_comando: String, base: String) -> Dictionary:
 	match base:
 		"whoami":
 			_marcar_tutorial_paso(2)
@@ -542,6 +743,10 @@ func _comando_basico(_comando: String, base: String) -> Dictionary:
 			return {"lineas": [_ln("index.php  login.php  uploads/%s" % extra)], "prompt": _prompt_actual()}
 		"cat":
 			if _comando.contains("flag") or _comando.contains("root.txt"):
+				if _fase == FASE_SQLI and _dump_obtenido:
+					return {"lineas": [_ln(_data.flag_sql, COLOR_AMBER)], "prompt": _prompt_actual()}
+				if _fase == FASE_XSS and _cookie_admin:
+					return {"lineas": [_ln(_data.flag_cookie, COLOR_AMBER)], "prompt": _prompt_actual()}
 				if _es_root:
 					return {"lineas": [_ln(_data.flag_root, COLOR_AMBER)], "prompt": _prompt_actual()}
 				return {"lineas": [_ln("cat: /root/root.txt: Permission denied", COLOR_RED)], "prompt": _prompt_actual()}
@@ -595,9 +800,9 @@ func _lineas_escalada() -> Dictionary:
 # ============================================================
 # VALIDACIONES
 # ============================================================
-func _es_payload_sqli_valido(usuario: String, clave: String) -> bool:
+func _es_payload_login_valido(usuario: String, clave: String) -> bool:
 	var entradas := [_normalizar(usuario), _normalizar(clave)]
-	for payload in _data.payloads_validos:
+	for payload in _data.payloads_login_validos:
 		var p := _normalizar(payload)
 		if p.is_empty():
 			continue
@@ -606,41 +811,80 @@ func _es_payload_sqli_valido(usuario: String, clave: String) -> bool:
 				return true
 	return false
 
-func _nombre_evade_waf(nombre: String) -> bool:
-	if not _data.waf_activo:
-		return true
-	var nombre_exacto := nombre.strip_edges()
-	if not _data.nombres_archivo_validos.is_empty():
-		for valido in _data.nombres_archivo_validos:
-			if nombre_exacto == valido.strip_edges():
-				return true
-		return false
-	var ext := nombre.get_extension().to_lower()
-	return not _data.extensiones_bloqueadas.has(ext)
+func _es_payload_dump_valido(termino: String) -> bool:
+	var consulta := _normalizar(termino)
+	for payload in _data.payloads_dump_validos:
+		var p := _normalizar(payload)
+		if not p.is_empty() and consulta.contains(p):
+			return true
+	var lower := consulta.to_lower()
+	return lower.contains("union") and lower.contains("select") and lower.contains("secret_notes") and lower.contains("flag")
+
+func _formatear_filas_dump() -> String:
+	var lineas: Array[String] = []
+	for fila in _data.filas_dump:
+		if str(fila).contains("flag="):
+			lineas.append("[color=#ffb020][b]%s[/b][/color]" % fila)
+		else:
+			lineas.append("[color=#c7d5e0]%s[/color]" % fila)
+	return "\n".join(lineas)
+
+func _info_peticion(raw: String) -> Dictionary:
+	var corte := raw.find("\r\n\r\n")
+	var separador := "\r\n\r\n"
+	if corte < 0:
+		corte = raw.find("\n\n")
+		separador = "\n\n"
+	var cabeceras := raw if corte < 0 else raw.substr(0, corte)
+	var cuerpo := "" if corte < 0 else raw.substr(corte + separador.length())
+	var lineas := cabeceras.replace("\r", "").split("\n", false)
+	var inicio: Array = (lineas[0] if not lineas.is_empty() else "").split(" ", false)
+	var metodo := str(inicio[0]).to_upper() if not inicio.is_empty() else "GET"
+	var ruta := str(inicio[1]) if inicio.size() > 1 else "/"
+	return {"metodo": metodo, "ruta": ruta, "headers": cabeceras, "cuerpo": cuerpo}
+
+func _valor_query(ruta: String, clave: String) -> String:
+	var partes := ruta.split("?", true, 1)
+	if partes.size() < 2:
+		return ""
+	for par in str(partes[1]).split("&", false):
+		var dupla := str(par).split("=", true, 1)
+		if dupla.size() == 2 and dupla[0].strip_edges() == clave:
+			return str(dupla[1]).uri_decode()
+	return ""
+
+func _valor_cookie(headers: String, clave: String) -> String:
+	for linea_raw in headers.replace("\r", "").split("\n", false):
+		var linea := str(linea_raw).strip_edges()
+		if not linea.to_lower().begins_with("cookie:"):
+			continue
+		var pares := linea.substr(7).split(";", false)
+		for par in pares:
+			var dupla := str(par).split("=", true, 1)
+			if dupla.size() == 2 and dupla[0].strip_edges() == clave:
+				return dupla[1].strip_edges()
+	return ""
 
 func _extraer_filename(crudo: String) -> String:
 	var re := RegEx.new()
 	re.compile("filename\\s*=\\s*\"([^\"]+)\"")
-	var match := re.search(crudo)
-	if match:
-		return match.get_string(1)
+	var coincidencia := re.search(crudo)
+	if coincidencia:
+		return coincidencia.get_string(1)
 	return ""
 
 func _extraer_cuerpo(raw: String) -> String:
-	var pos := raw.find("\r\n\r\n")
-	if pos >= 0:
-		return raw.substr(pos + 4)
-	pos = raw.find("\n\n")
-	if pos >= 0:
-		return raw.substr(pos + 2)
-	return ""
+	return str(_info_peticion(raw).get("cuerpo", ""))
 
 func _valor_form(cuerpo: String, clave: String) -> String:
 	for par in cuerpo.split("&", false):
 		var partes := par.split("=", true, 1)
 		if partes.size() == 2 and partes[0].strip_edges() == clave:
-			return partes[1]
+			return str(partes[1]).uri_decode()
 	return ""
+
+func _escapar_bbcode(texto: String) -> String:
+	return texto.replace("[", "[lb]")
 
 # ============================================================
 # PUNTOS / PROGRESO
@@ -996,6 +1240,19 @@ func _mostrar_guia() -> void:
 		txt += "[b][color=#ffb020]PISTAS[/color][/b]\n"
 		for pista in _data.pistas:
 			txt += "• %s\n" % pista
+	match _fase:
+		FASE_SQLI:
+			txt += "\n[b]PROGRESO[/b]\n"
+			txt += "%s Bypass de login\n" % ("[color=#39ff88][x][/color]" if _sesion_iniciada else "[color=#6b8199][ ][/color]")
+			txt += "%s UNION SELECT en el buscador\n" % ("[color=#39ff88][x][/color]" if _dump_obtenido else "[color=#6b8199][ ][/color]")
+		FASE_XSS:
+			txt += "\n[b]PROGRESO[/b]\n"
+			txt += "%s Publicar SVG con XSS\n" % ("[color=#39ff88][x][/color]" if _svg_publicado else "[color=#6b8199][ ][/color]")
+			txt += "%s Sustituir cookie en DEVTOOLS\n" % ("[color=#39ff88][x][/color]" if _cookie_admin else "[color=#6b8199][ ][/color]")
+			txt += "%s Acceder a /admin.php\n" % ("[color=#39ff88][x][/color]" if _resultado_pendiente else "[color=#6b8199][ ][/color]")
+		FASE_PRIVESC:
+			txt += "\n[b]PROGRESO[/b]\n"
+			txt += "%s Shell de root y flag\n" % ("[color=#39ff88][x][/color]" if _es_root else "[color=#6b8199][ ][/color]")
 	if _fase == FASE_TUTORIAL:
 		txt += "\n[b]PASOS[/b]\n"
 		for i in range(_tutorial_pasos.size()):
@@ -1040,7 +1297,7 @@ func _actualizar_labels() -> void:
 	if is_instance_valid(_lbl_score):
 		_lbl_score.text = "⭐ %d PTS" % _puntos
 	if is_instance_valid(_lbl_timer) and not _partida_activa:
-		_lbl_timer.text = "⏱ %02d:%02d" % [int(_tiempo_restante) / 60, int(_tiempo_restante) % 60]
+		_lbl_timer.text = "⏱ %02d:%02d" % [int(floor(_tiempo_restante / 60.0)), int(_tiempo_restante) % 60]
 
 # ============================================================
 # HELPERS UI

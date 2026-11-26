@@ -9,8 +9,8 @@
 [ext_resource type="Texture2D" uid="uid://c7su0yxrpase8" path="res://assets/images/minigame_cards/Screenshot_20260902_090305.png" id="6_8fdei"]
 [ext_resource type="Texture2D" uid="uid://blc12r6flcioq" path="res://assets/images/minigame_cards/Screenshot_20260902_090326.png" id="7_l0oim"]
 [ext_resource type="Texture2D" uid="uid://barued6tsp36p" path="res://assets/images/minigame_cards/Screenshot_20260902_090341.png" id="8_4g7pn"]
-[ext_resource type="Texture2D" uid="uid://yh1bu78cp28r" path="res://assets/images/minigame_cards/Screenshot_20260902_090355.png" id="9_hxnaq"]
 [ext_resource type="Texture2D" uid="uid://crtm1mp11e06p" path="res://assets/images/minigame_cards/interface_card.png" id="10_webaudit"]
+[ext_resource type="Texture2D" path="res://assets/images/minigame_cards/nmap_library_stealth.svg" id="11_nmap"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_header_panel"]
 content_margin_left = 14.0
@@ -324,12 +324,10 @@ theme_override_constants/separation = 22
 [node name="MinigameCard2" parent="MainPanel/VBoxContainer/HBoxContainer3" unique_id=1309704075 instance=ExtResource("1_34juq")]
 layout_mode = 2
 focus_mode = 2
-minigame_id = "cyber_tools"
-es_en_mundo_3d = true
-requiere_enfoque_camara_3d = true
-titulo = "CyberTools"
-descripcion = "Empareja herramientas de ciberseguridad con su descripcion"
-icono_imagen = ExtResource("9_hxnaq")
+minigame_id = "nmap_library_stealth"
+titulo = "Nmap Library Stealth"
+descripcion = "Comandos nmap mueven al auditor por una libreria 2D; evita el enjambre del IDS"
+icono_imagen = ExtResource("11_nmap")
 
 [node name="MinigameCard3" parent="MainPanel/VBoxContainer/HBoxContainer3" unique_id=1309704076 instance=ExtResource("1_34juq")]
 layout_mode = 2

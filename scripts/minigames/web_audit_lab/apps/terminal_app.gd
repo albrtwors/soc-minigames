@@ -2,7 +2,7 @@ extends LabAppWindow
 
 const FASE_TUTORIAL := 0
 const FASE_SQLI := 1
-const FASE_WAF := 2
+const FASE_XSS := 2
 const FASE_PRIVESC := 3
 
 var _host: Node
@@ -11,23 +11,42 @@ var _output: RichTextLabel
 var _input_line: LineEdit
 var _prompt_label: Label
 var _prompt: String = "www-data@target:~$"
-var _bloqueada: bool = false
 var _procesando: bool = false
 var _historial: Array[String] = []
 var _historial_idx: int = -1
+var _es_root: bool = false
+var _chips: HFlowContainer
 
 func inicializar_app(config: Dictionary, host: Node) -> void:
-	_cfg = config
+	_cfg = config.duplicate(true)
 	_host = host
-	_bloqueada = bool(_cfg.get("bloqueada", false))
-	_prompt = "%s@%s:~$" % [str(_cfg.get("usuario_inicial", "www-data")), str(_cfg.get("host", "target")).get_slice(".", 0)]
-	var color := COLOR_GREEN
-	configurar_ventana("terminal — sesión ssh", color, Vector2(860, 540))
+	_es_root = bool(_cfg.get("es_root", false))
+	_prompt = _prompt_para_estado()
+	var color := COLOR_GREEN if _fase() == FASE_PRIVESC else COLOR_ACCENT
+	configurar_ventana("terminal — sesión ssh", color, Vector2(900, 560))
 	_construir_interfaz()
 	call_deferred("_enfocar_terminal")
 
+func actualizar_estado(config: Dictionary) -> void:
+	_cfg = config.duplicate(true)
+	var root_nuevo := bool(_cfg.get("es_root", _es_root))
+	if root_nuevo != _es_root:
+		_es_root = root_nuevo
+		_prompt = _prompt_para_estado()
+		if is_instance_valid(_prompt_label):
+			_prompt_label.text = _prompt
+		_append_raw("[color=#39ff88]uid=0(root) gid=0(root) groups=0(root)[/color]")
+	if is_instance_valid(_chips):
+		_construir_chips()
+
 func _fase() -> int:
 	return int(_cfg.get("fase", 0))
+
+func _prompt_para_estado() -> String:
+	var host_corto := str(_cfg.get("host", "target")).get_slice(".", 0)
+	if _es_root:
+		return "root@%s:~#" % host_corto
+	return "%s@%s:~$" % [str(_cfg.get("usuario_inicial", "www-data")), host_corto]
 
 func _construir_interfaz() -> void:
 	var content := get_content()
@@ -76,7 +95,11 @@ func _construir_interfaz() -> void:
 	vb.add_child(input_row)
 	content.add_child(terminal_panel)
 
-	content.add_child(_construir_chips())
+	_chips = HFlowContainer.new()
+	_chips.add_theme_constant_override("h_separation", 6)
+	_chips.add_theme_constant_override("v_separation", 6)
+	content.add_child(_chips)
+	_construir_chips()
 	_construir_bienvenida()
 
 func _construir_banner() -> Control:
@@ -90,25 +113,28 @@ func _construir_banner() -> Control:
 	row.add_child(ui_label("usuario: %s" % str(_cfg.get("usuario_inicial", "www-data")), 10, COLOR_MUTED))
 	return row
 
-func _construir_chips() -> Control:
-	var flow := HFlowContainer.new()
-	flow.add_theme_constant_override("h_separation", 6)
-	flow.add_theme_constant_override("v_separation", 6)
-
+# En el Nivel 3 las fichas reproducen el flujo documentado: LinPEAS, SUID y lectura de /root/root.txt.
+func _construir_chips() -> void:
+	for child in _chips.get_children():
+		_chips.remove_child(child)
+		child.queue_free()
 	if _fase() == FASE_PRIVESC:
 		var scan := ui_button("./linpeas.sh --fast", COLOR_CYAN, 27)
 		scan.pressed.connect(func(): _enviar_comando("./linpeas.sh --fast"))
-		flow.add_child(scan)
+		_chips.add_child(scan)
+		for cmd in _cfg.get("comandos_explotacion", []):
+			var btn := ui_button(str(cmd), COLOR_AMBER, 27)
+			btn.pressed.connect(func(): _enviar_comando(str(cmd)))
+			_chips.add_child(btn)
 		for token in _cfg.get("tokens_comando", []):
-			var chip := ui_button(str(token), COLOR_AMBER, 27)
-			chip.pressed.connect(_insertar_token.bind(str(token)))
-			flow.add_child(chip)
-	else:
-		for cmd in ["whoami", "id", "ls", "pwd", "help"]:
-			var chip := ui_button(cmd, COLOR_ACCENT, 27)
-			chip.pressed.connect(func(): _enviar_comando(cmd))
-			flow.add_child(chip)
-	return flow
+			var chip := ui_button(str(token), COLOR_MUTED, 27)
+			chip.pressed.connect(func(): _insertar_token(str(token)))
+			_chips.add_child(chip)
+		return
+	for cmd in ["whoami", "id", "ls", "pwd", "help"]:
+		var chip := ui_button(cmd, COLOR_ACCENT, 27)
+		chip.pressed.connect(func(): _enviar_comando(cmd))
+		_chips.add_child(chip)
 
 func _construir_bienvenida() -> void:
 	_append_raw("[color=#27e0c8]Web Audit Lab · shell remota iniciada[/color]")
@@ -117,20 +143,15 @@ func _construir_bienvenida() -> void:
 		FASE_TUTORIAL:
 			_append_raw("[color=#c7d5e0]Escribe [b]whoami[/b] para confirmar la identidad de la sesión.[/color]")
 		FASE_SQLI:
-			_append_raw("[color=#6b8199]Sesión de sólo lectura. El acceso inicial se obtiene desde el navegador.[/color]")
-		FASE_WAF:
-			if _bloqueada:
-				_append_raw("[color=#ffb020]Shell no desplegada. Sube una web shell para habilitar la terminal.[/color]")
-				_input_line.editable = false
-				_input_line.placeholder_text = "Sube una web shell para habilitar la terminal"
-			else:
-				_append_raw("[color=#39ff88]Conexión establecida con la web shell.[/color]")
+			_append_raw("[color=#6b8199]El acceso se obtiene desde el navegador. Aquí puedes inspeccionar el sistema.[/color]")
+		FASE_XSS:
+			_append_raw("[color=#6b8199]Sin web shell: la flag está en /admin.php del navegador.[/color]")
 		FASE_PRIVESC:
 			_append_raw("[color=#c7d5e0]Ejecuta [b]linpeas[/b] o pulsa la ficha [b]./linpeas.sh --fast[/b] para enumerar el sistema.[/color]")
-			_append_raw("[color=#6b8199]Busca binarios SUID y escala privilegios con las fichas de comando.[/color]")
+			_append_raw("[color=#6b8199]Busca binarios SUID y lanza una shell con [b]-p[/b] para preservar privilegios.[/color]")
 
 func _enfocar_terminal() -> void:
-	if is_instance_valid(_input_line) and _input_line.editable:
+	if is_instance_valid(_input_line):
 		_input_line.grab_focus()
 
 func _on_input_gui(event: InputEvent) -> void:
@@ -150,7 +171,7 @@ func _navegar_historial(dir: int) -> void:
 	_input_line.caret_column = _input_line.text.length()
 
 func _insertar_token(token: String) -> void:
-	if not is_instance_valid(_input_line) or not _input_line.editable:
+	if not is_instance_valid(_input_line):
 		return
 	var actual := _input_line.text.strip_edges()
 	_input_line.text = (actual + " " + token).strip_edges()
@@ -168,9 +189,6 @@ func _on_comando(texto: String) -> void:
 		return
 	var comando := texto.strip_edges()
 	if comando.is_empty():
-		return
-	if _bloqueada:
-		_append_raw("[color=#ffb020]Terminal bloqueada: sube una web shell primero.[/color]")
 		return
 	if comando == "clear":
 		_output.clear()
@@ -217,13 +235,8 @@ func _append_raw(bbcode: String) -> void:
 		_output.append_text(bbcode + "\n")
 
 func desbloquear(nuevo_prompt: String = "") -> void:
-	_bloqueada = false
 	if not nuevo_prompt.is_empty():
 		_prompt = nuevo_prompt
 		if is_instance_valid(_prompt_label):
 			_prompt_label.text = _prompt
-	if is_instance_valid(_input_line):
-		_input_line.editable = true
-		_input_line.placeholder_text = ""
-		_input_line.grab_focus()
-	_append_raw("[color=#39ff88]Web shell conectada. Comandos habilitados.[/color]")
+	_append_raw("[color=#39ff88]Sesión habilitada. Comandos disponibles.[/color]")

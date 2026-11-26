@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="NivelTopologiaData" format=3]
+
+[ext_resource type="Script" uid="uid://de2umdc2swvbf" path="res://scripts/data/NivelTopologiaData.gd" id="1_topologia"]
+
+[resource]
+script = ExtResource("1_topologia")
+fase = 0
+dispositivos = Array[Dictionary]([{"directivas": [{"correcta": true, "estado": true, "etiqueta": "Enlace WAN activo", "id": "wan_up"}, {"correcta": true, "estado": true, "etiqueta": "Firewall integrado del modem", "id": "integrated_fw"}], "id": "isp_modem", "modelo_3d": "res://scenes/models/infraestructure_rush/router/router.tscn", "nombre": "ISP / MODEM", "rol": "WAN", "tipo": "router", "x": -5.2, "z": -2.5}, {"directivas": [{"correcta": true, "estado": true, "etiqueta": "NAT activo", "id": "nat"}, {"correcta": true, "estado": true, "etiqueta": "SSH administrativo restringido", "id": "ssh_restrict"}], "id": "router_edge", "modelo_3d": "res://scenes/models/infraestructure_rush/router/router.tscn", "nombre": "ROUTER EDGE", "rol": "PERÍMETRO", "tipo": "router", "x": -3.3, "z": -2.5}, {"directivas": [{"correcta": true, "estado": true, "etiqueta": "VLAN de oficina activa", "id": "vlan_lan"}, {"correcta": true, "estado": true, "etiqueta": "Port security en puertos de acceso", "id": "port_security"}], "id": "switch_acceso", "modelo_3d": "res://scenes/models/infraestructure_rush/switch/switch.tscn", "nombre": "SWITCH ACCESO", "rol": "LAN", "tipo": "switch", "x": -1.0, "z": -2.5}, {"directivas": [{"correcta": true, "estado": true, "etiqueta": "Parches OS al día", "id": "patch"}], "id": "pc_admin", "modelo_3d": "res://scenes/models/infraestructure_rush/server/server.tscn", "nombre": "PC ADMIN", "rol": "LAN", "tipo": "servidor", "x": 1.5, "z": -3.3}, {"directivas": [{"correcta": true, "estado": true, "etiqueta": "Cola de impresión restringida", "id": "print_restrict"}], "id": "impresora", "modelo_3d": "res://scenes/models/infraestructure_rush/server/server.tscn", "nombre": "IMPRESORA RED", "rol": "LAN", "tipo": "servidor", "x": 1.5, "z": -1.8}, {"directivas": [{"correcta": true, "estado": true, "etiqueta": "WPA2-Enterprise", "id": "wpa2"}, {"correcta": true, "estado": true, "etiqueta": "SSID de invitados aislado", "id": "guest_isolation"}], "id": "ap_wifi", "modelo_3d": "res://scenes/models/infraestructure_rush/router/router.tscn", "nombre": "AP WI-FI", "rol": "LAN/WIFI", "tipo": "router", "x": 3.6, "z": -3.3}, {"directivas": [{"correcta": true, "estado": true, "etiqueta": "Firma SMB activada", "id": "smb_signing"}], "id": "nas", "modelo_3d": "res://scenes/models/infraestructure_rush/server/server.tscn", "nombre": "NAS OFICINA", "rol": "LAN", "tipo": "servidor", "x": 3.6, "z": -1.8}])
+tiempo_limite = 150.0
+conexiones_requeridas = Array[Dictionary]([{"bidireccional": true, "destino": "router_edge", "etiqueta": "WAN", "origen": "isp_modem", "rol": "WAN"}, {"bidireccional": true, "destino": "switch_acceso", "etiqueta": "EDGE→LAN", "origen": "router_edge", "rol": "LAN"}, {"bidireccional": true, "destino": "pc_admin", "etiqueta": "LAN-ADMIN", "origen": "switch_acceso", "rol": "LAN"}, {"bidireccional": true, "destino": "impresora", "etiqueta": "LAN-PRINT", "origen": "switch_acceso", "rol": "LAN"}, {"bidireccional": true, "destino": "ap_wifi", "etiqueta": "LAN-WIFI", "origen": "switch_acceso", "rol": "LAN"}, {"bidireccional": true, "destino": "nas", "etiqueta": "LAN-NAS", "origen": "switch_acceso", "rol": "LAN"}])
+puntos_cable_correcto = 180
+puntos_nodo_perfecto = 120
+puntos_bonus_por_segundo = 8
+penalizacion_segmentacion = 90
+penalizacion_test = 120
+intentos_test = 3
+velocidad_test = 2.3
+id_nivel = "infra_topologia_1"
+titulo_ui = "NIVEL 1 · SOHO ENLACE SEGURO"

@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="NivelTutorialData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/NivelTutorialData.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id_nivel = "nmap_library_tutorial"
+titulo_ui = "TUTORIAL"
+paginas_teoria = Array[Dictionary]([{
+"titulo": "Auditoría en movimiento",
+"texto": "Eres un auditor infiltrado en una librería. No hay WASD ni flechas: escribe un comando nmap válido en la consola táctil con T y tu sprite avanzará por la ruta marcada hasta la siguiente estación, dejando una onda de escaneo. F1 abre la referencia rápida de comandos."
+}, {
+"titulo": "Ruido vs sigilo",
+"texto": "-sn y -T0/-T1 son sigilosos. -sV, -sC y -O revelan más datos pero generan más ruido. -A o -T4/-T5 hacen que guardias y sensores se lancen en enjambre: verás luces rojas, signos '!' y sacudidas. Un IP o rango incorrecto rebota en estanterías con chispas."
+}, {
+"titulo": "Regla de oro",
+"texto": "Cada paso tiene un comando correcto, una estación destino y una reacción visual. Usa los botones de la consola como referencia rápida, mantén el medidor de detección bajo 100% y ejecuta comandos precisos: el sprite se desplazará solo, los hosts se revelarán y los sensores se calmarán."
+}])
+tiene_demo_jugable = false
+tiempo_limite = 0.0

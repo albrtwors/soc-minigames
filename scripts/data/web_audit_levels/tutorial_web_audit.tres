@@ -9,14 +9,14 @@ titulo_ui = "TUTORIAL"
 fase = 0
 nombre_fase = "ORIENTACIÓN"
 host_objetivo = "lab.target.htb"
-briefing = "Bienvenido al laboratorio de auditoría web. Cada fase replica una etapa real de un compromiso: reconocimiento, acceso inicial, persistencia y escalada de privilegios."
-objetivo = "Familiarízate con el entorno: explora las pestañas WEB, PROXY y TERMINAL y ejecuta [b]whoami[/b] en la terminal."
-pistas = Array[String](["Pulsa las pestañas superiores para cambiar de herramienta.", "En TERMINAL escribe whoami y pulsa Enter.", "La consola inferior registra todos tus eventos."])
+briefing = "Bienvenido al laboratorio de auditoría web. Cada fase replica una etapa real de un compromiso: reconocimiento, acceso inicial, abuso de confianza del navegador y escalada de privilegios."
+objetivo = "Familiarízate con el entorno: explora las ventanas WEB, PROXY y TERMINAL y ejecuta [b]whoami[/b] en la terminal."
+pistas = Array[String](["Usa el botón BRIEFING para volver a leer las instrucciones.", "El navegador es la superficie web; el proxy permite editar peticiones HTTP.", "En TERMINAL escribe whoami y pulsa Enter."])
 pasos_tutorial = Array[Dictionary]([{
-"texto": "Abre la pestaña WEB y observa la superficie de ataque del objetivo.",
+"texto": "Abre la ventana WEB y recorre el portal del objetivo.",
 "titulo": "Reconocimiento web"
 }, {
-"texto": "Abre la pestaña PROXY para inspeccionar cómo viajan las peticiones HTTP.",
+"texto": "Abre PROXY para inspeccionar cómo viajan las peticiones HTTP.",
 "titulo": "Interceptación"
 }, {
 "texto": "Abre TERMINAL y ejecuta whoami para confirmar el usuario remoto.",

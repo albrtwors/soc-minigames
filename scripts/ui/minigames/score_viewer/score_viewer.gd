@@ -7,35 +7,41 @@ const MINIGAME_DISPLAY_NAMES: Dictionary = {
 	
 	"infrastructure_rush": "INFRAESTRUCTURA TECNOLOGICA",
 	"phishing": "TIENDA DE TRANSACCIONES",
-	"cyber_tools": "CYBERTOOLS",
+	"nmap_library_stealth": "NMAP LIBRARY STEALTH",
 	"access_control": "CONTROL DE INTERFACES",
 	"log_stream": "TRAFICO DE RED",
 	"soc_td_3d": "SISTEMA DE AMENAZAS",
+	"web_audit_lab": "LABORATORIO DE AUDITORÍA WEB",
 	"pathfinder_lab": "PATHFINDER LAB"
 }
 
 const MINIGAME_LEVEL_NAMES: Dictionary = {
 	
 	"phishing": ["Tutorial Phishing", "Nivel 1 Phishing"],
-	"cyber_tools": ["Tutorial CyberTools", "Nivel 1"],
+	"nmap_library_stealth": [
+		"Tutorial Nmap Library",
+		"Nivel 1 - Reconocimiento en Sala de Lectura",
+		"Nivel 2 - Servicios bajo Vigilancia",
+		"Nivel 3 - Auditoría Restringida"
+	],
 	"access_control": ["Tutorial Access Control", "Nivel 1", "Nivel 2", "Nivel 3"],
 	"log_stream": ["Tutorial Log Stream", "Nivel 1"],
 	"infrastructure_rush": [
 		"Tutorial",
-		"Nivel 1 - Topologia Basica",
-		"Nivel 2 - Segmentation con Switch",
-		"Nivel 3 - Topologia Red de Areas",
-		"Nivel 4 - Bastionado Basico",
-		"Nivel 5 - Bastionado con Switch",
-		"Nivel 6 - Bastionado Avanzado",
-		"Nivel 7 - Integrado Basico",
-		"Nivel 8 - Integrado DMZ",
-		"Nivel 9 - Integrado Redundancia",
-		"Nivel 10 - Red Empresarial",
-		"Nivel 11 - Arquitectura Tres Capas",
-		"Nivel 12 - Capstone Empresarial"
+		"Nivel 1 - SOHO Enlace Seguro",
+		"Nivel 2 - DMZ y Segmentación",
+		"Nivel 3 - Campus Multiswitch",
+		"Nivel 4 - App y Base de Datos",
+		"Nivel 5 - Identidad, Logs y Backup",
+		"Nivel 6 - Infraestructura Crítica"
 	],
 	"soc_td_3d": ["Tutorial SOC TD", "Nivel 1"],
+	"web_audit_lab": [
+		"Tutorial Web Audit",
+		"Nivel 1 - Doble SQLi",
+		"Nivel 2 - XSS SVG y Cookie",
+		"Nivel 3 - SUID y Root"
+	],
 	"pathfinder_lab": [
 		"Nivel 1 — Laberinto Basico",
 		"Nivel 2 — Restricciones Y Ocultos",

@@ -9,7 +9,6 @@ extends Node3D
 	"configuracion_cables": $CameraPositions/ConfigStationMarker,
 	"mitigacion": $CameraPositions/AttackStationMarker,
 	"phishing": $CameraPositions/PhishingStationMarker,
-	"cyber_tools": $CameraPositions/CyberToolsMarker,
 	"bullet_dodge": $CameraPositions/PhishingStationMarker,
 }
 

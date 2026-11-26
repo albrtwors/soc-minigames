@@ -4,22 +4,7 @@
 
 [resource]
 script = ExtResource("1_script")
-paginas_teoria = Array[Dictionary]([{
-"imagen": null,
-"texto": "[b]Objetivo:[/b] Construye y asegura la infraestructura de red de una organización antes de que el tiempo se agote."
-}, {
-"imagen": null,
-"texto": "[b]TOPOLOGÍA (cables):[/b] Click IZQUIERDO sobre un dispositivo lo selecciona. Click IZQUIERDO sobre otro tiende el cable.\n\nCable correcto [b]+200 PTS[/b]. Cable no requerido = error de segmentación [b]-100 PTS[/b]."
-}, {
-"imagen": null,
-"texto": "[b]BASTIONADO (directivas):[/b] Doble click sobre un dispositivo abre sus directivas de seguridad. Activa las correctas para protegerlo.\n\nCada directiva correcta [b]+150 PTS[/b]."
-}, {
-"imagen": null,
-"texto": "[b]AUDITORÍA:[/b] Cuando todo esté listo, pulsa [b]ENTER[/b] o el botón [b]LANZAR TEST[/b].\n\nSi pasas la auditoría → ganas. Si fallas → [b]-150 PTS[/b] y pierdes un intento (máximo 3)."
-}, {
-"imagen": null,
-"texto": "[b]CONSEJO:[/b] Observa los nombres de los dispositivos. Un paquete viaja desde el ROUTER EDGE → FIREWALL → SERVIDORES.\n\n¡Cuida el tiempo! Cada segundo restante vale [b]+10 PTS[/b] de bonificación."
-}])
+paginas_teoria = Array[Dictionary]([{"imagen": null, "texto": "[b]OBJETIVO:[/b] Cablea y asegura la infraestructura antes de que se agote el tiempo. Los 6 niveles progresan de una oficina SOHO a una infraestructura crítica."}, {"imagen": null, "texto": "[b]TOPOLOGÍA:[/b] Clic izquierdo selecciona el primer nodo; aparece una guía hasta el cursor. Clic izquierdo en otro nodo tendrá el enlace. Clic derecho o Escape cancela.\n\nCada enlace correcto suma puntos. Un enlace innecesario resta puntos y se descarta."}, {"imagen": null, "texto": "[b]ROLES Y ENLACES:[/b] Cada nodo muestra su rol (WAN, DMZ, LAN, CORE...). Al pasar el cursor o seleccionarlo, el HUD muestra sus enlaces y etiquetas.\n\nLos roles indican el propósito del tráfico; no escribas direcciones IP ni comandos."}, {"imagen": null, "texto": "[b]BASTIONADO:[/b] Doble clic en un dispositivo abre sus directivas. Activa o desactiva cada opción según corresponda.\n\nLos niveles 1-3 llegan con los nodos ya baselineados; los niveles 4-6 exigen corregir parches, SMBv1, RDP, root remoto, TLS, MFA, logs y backups."}, {"imagen": null, "texto": "[b]FASES:[/b] Niveles 1-3 = TOPOLOGÍA (solo cables). Nivel 4-6 = INTEGRADO (cables + directivas). El contador superior derecho muestra enlaces y nodos completados sin revelar qué falta."}, {"imagen": null, "texto": "[b]AUDITORÍA:[/b] Pulsa ENTER o LANZAR TEST. Los paquetes verifican cada enlace; un fallo consume una auditoría y resta puntos.\n\nTienes 3 auditorías por nivel. El tiempo restante otorga bonificación si superas el test.\n\n[b]AYUDA RÁPIDA:[/b] El panel izquierdo explica cómo cablear y cambia según la fase. Pulsa H o su botón para minimizarlo y volver a mostrarlo."}])
 tiene_demo_jugable = false
 titulo_ui = "TUTORIAL INFRAESTRUCTURA"
 tipo_nivel = 0

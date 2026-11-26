@@ -7,17 +7,24 @@ script = ExtResource("1_script")
 id_nivel = "web_audit_1_sqli"
 titulo_ui = "NIVEL 1"
 fase = 1
-nombre_fase = "RECONOCIMIENTO + SQLI"
+nombre_fase = "DOBLE SQLI"
 host_objetivo = "lab.target.htb"
-briefing = "El sitio objetivo expone un formulario de inicio de sesión que concatena la entrada del usuario directamente en la consulta SQL. Tu tarea es conseguir acceso inicial sin credenciales válidas."
-objetivo = "Consigue una sesión como [b]admin[/b] mediante una inyección SQL en el formulario de login."
-pistas = Array[String](["Prueba el clásico ' OR 1=1 -- en el campo usuario.", "El comentario -- anula el resto de la consulta, incluida la contraseña.", "También puedes usar admin' -- para entrar como el usuario objetivo."])
+briefing = "El portal corporativo concatena entradas del usuario en dos consultas SQL distintas. Primero el login.php y después el buscador del panel. Debes completar ambos pasos para terminar la fase."
+objetivo = "Paso 1: entra como [b]admin[/b] inyectando SQL en el login. Paso 2: usa el buscador del panel con [b]UNION SELECT[/b] para extraer la flag de secret_notes."
+pistas = Array[String](["Paso 1: prueba ' OR 1=1 --  o admin' --  en el usuario.", "Paso 2: abre BUSCAR dentro del panel y usa UNION SELECT 1,flag FROM secret_notes.", "El panel DEVTOOLS tiene fichas para insertar ambos payloads."])
 endpoint_login = "/login.php"
 usuario_objetivo = "admin"
-opciones_payload = Array[String](["' OR 1=1 -- ", "admin' -- ", "' OR '1'='1", "admin"])
-payloads_validos = Array[String](["' OR 1=1 -- ", "admin' -- ", "' OR '1'='1"])
-respuesta_exito = "Sesión iniciada como administrador. Acceso inicial conseguido."
+opciones_payload_login = Array[String](["' OR 1=1 -- ", "admin' -- ", "' OR '1'='1"])
+payloads_login_validos = Array[String](["' OR 1=1 -- ", "admin' -- ", "' OR '1'='1"])
+respuesta_login = "HTTP/1.1 302 Found · Sesión iniciada como administrador. Acceso inicial conseguido."
+endpoint_busqueda = "/search.php"
+parametro_busqueda = "q"
+opciones_payload_dump = Array[String](["' UNION SELECT 1,flag FROM secret_notes-- -", "x' UNION SELECT 1,flag FROM secret_notes -- ", "' UNION SELECT 1,flag FROM secret_notes"])
+payloads_dump_validos = Array[String](["' UNION SELECT 1,flag FROM secret_notes"])
+filas_dump = Array[String](["id=1 · nota=Política de contraseñas internas", "id=2 · nota=Rotación de credenciales del panel", "id=3 · flag=FLAG{sqli_doble_admin_dump}"])
+flag_sql = "FLAG{sqli_doble_admin_dump}"
+respuesta_dump = "Consulta UNION ejecutada. La fila 3 contiene la flag almacenada en secret_notes."
 usuario_inicial = "www-data"
-tiempo_limite = 120.0
-puntos_por_acierto = 150
-penalizacion_error = 25
+tiempo_limite = 180.0
+puntos_por_acierto = 200
+penalizacion_error = 20

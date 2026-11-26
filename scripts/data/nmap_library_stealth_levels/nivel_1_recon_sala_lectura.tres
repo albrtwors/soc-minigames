@@ -1,0 +1,108 @@
+[gd_resource type="Resource" script_class="NivelNmapLibraryStealthData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/NivelNmapLibraryStealthData.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id_nivel = "nmap_library_1"
+titulo_ui = "NIVEL 1"
+fase = 1
+nombre_fase = "RECONOCIMIENTO SIGILOSO"
+briefing = "Cuatro estaciones conectarán la entrada con la salida de la sala de lectura. Cada comando nmap válido moverá al auditor a la siguiente estación y revelará hosts o puertos. La cámara IDS vigila el centro: evita -A y -T4."
+objetivo = "Ejecuta los cuatro comandos de reconocimiento sigiloso para recorrer la sala, confirmar los puertos del terminal A y llegar a extracción con el medidor por debajo del 100%."
+pistas = Array[String](["Referencia rápida: nmap -sn 192.168.1.0/24 -T1.", "syn dirigido: nmap -sS -p 22,80 192.168.1.10 -T1.", "Puertos: nmap -p 22,80,443 192.168.1.10 -T1.", "Servicio: nmap -sV -p 22 192.168.1.10 -T1."])
+ancho_mundo = 1600
+alto_mundo = 1000
+velocidad_jugador = 280.0
+inicio_x = 180.0
+inicio_y = 700.0
+obstaculos = Array[Dictionary]([{
+"x": 250.0, "y": 260.0, "w": 360.0, "h": 42.0, "tipo": "estanteria"
+}, {
+"x": 250.0, "y": 430.0, "w": 360.0, "h": 42.0, "tipo": "estanteria"
+}, {
+"x": 470.0, "y": 600.0, "w": 42.0, "h": 220.0, "tipo": "estanteria"
+}, {
+"x": 820.0, "y": 320.0, "w": 180.0, "h": 90.0, "tipo": "mesa"
+}])
+zonas = Array[Dictionary]([{
+"id": "sala_lectura", "x": 80.0, "y": 180.0, "w": 620.0, "h": 560.0, "etiqueta": "ZONA SALA DE LECTURA", "color": "#18d3a0"
+}])
+sensores = Array[Dictionary]([{
+"x": 790.0, "y": 170.0, "radio": 260.0, "cono": 74.0, "angulo": 90.0, "barrido": 28.0, "velocidad": 0.55, "ruta": [], "etiqueta": "CAMARA IDS"
+}])
+hosts = Array[Dictionary]([{
+"id": "h1", "ip": "192.168.1.10", "nombre": "Terminal A", "x": 420.0, "y": 330.0, "servicio": "ssh", "version": "OpenSSH 9.3", "puerto": "22"
+}, {
+"id": "h2", "ip": "192.168.1.11", "nombre": "Terminal B", "x": 350.0, "y": 520.0, "servicio": "http", "version": "nginx 1.25", "puerto": "80"
+}, {
+"id": "h3", "ip": "192.168.1.12", "nombre": "Terminal C", "x": 620.0, "y": 470.0, "servicio": "ipp", "version": "CUPS 2.4", "puerto": "631"
+}])
+objetivos = Array[Dictionary]([{
+"id": "host_discovery",
+"titulo": "Paso 1 · Entrada → Estantería A",
+"comandos": Array[String](["nmap -sn 192.168.1.0/24 -T1", "nmap -sn 192.168.1.0/24 -T0", "nmap -sn 192.168.1.0/24"]),
+"host_ids": Array[String](["h1", "h2", "h3"]),
+"destino_x": 320.0,
+"destino_y": 365.0,
+"etiqueta": "ESTANTERÍA A",
+"reaccion": "pulse",
+"ruido": 0.10,
+"puntos": 120,
+"requiere_zona": "sala_lectura",
+"requiere_oculto": false,
+"mensaje": "Onda de host discovery: 192.168.1.10, .11 y .12 responden. El sprite ya está tras la estantería A.",
+"pista": "Escribe nmap -sn 192.168.1.0/24 -T1 y pulsa Enter."
+}, {
+"id": "syn_catalogo",
+"titulo": "Paso 2 · Estantería A → Mesa lateral",
+"comandos": Array[String](["nmap -sS -p 22,80 192.168.1.10 -T1", "nmap -sS -p 22 192.168.1.10 -T1"]),
+"host_ids": Array[String](["h1", "h2"]),
+"destino_x": 900.0,
+"destino_y": 470.0,
+"etiqueta": "MESA LATERAL",
+"reaccion": "reveal",
+"ruido": 0.14,
+"puntos": 140,
+"requiere_zona": "",
+"requiere_oculto": false,
+"mensaje": "SYN sigiloso: 22/tcp y 80/tcp abiertos en el terminal A. Te desplazas a la mesa lateral fuera del cono central.",
+"pista": "Usa nmap -sS -p 22,80 192.168.1.10 -T1."
+}, {
+"id": "puertos_archivo",
+"titulo": "Paso 3 · Mesa lateral → Archivo",
+"comandos": Array[String](["nmap -p 22,80,443 192.168.1.10 -T1", "nmap -sS -p 22,80,443 192.168.1.10 -T1"]),
+"host_ids": Array[String](["h1"]),
+"destino_x": 650.0,
+"destino_y": 600.0,
+"etiqueta": "ARCHIVO",
+"reaccion": "ports",
+"ruido": 0.16,
+"puntos": 150,
+"requiere_zona": "",
+"requiere_oculto": false,
+"mensaje": "Mapa de puertos confirmado: 22, 80 y 443. El eco azul marca la ruta hacia el archivo.",
+"pista": "Prueba nmap -p 22,80,443 192.168.1.10 -T1."
+}, {
+"id": "verificar_servicio",
+"titulo": "Paso 4 · Archivo → Extracción",
+"comandos": Array[String](["nmap -sV -p 22 192.168.1.10 -T1", "nmap -sV -p 22,80 192.168.1.10 -T1"]),
+"host_ids": Array[String](["h1"]),
+"destino_x": 180.0,
+"destino_y": 220.0,
+"etiqueta": "EXTRACCIÓN",
+"reaccion": "complete",
+"ruido": 0.20,
+"puntos": 180,
+"requiere_zona": "",
+"requiere_oculto": false,
+"mensaje": "OpenSSH 9.3 identificado. Ruta completada y auditoría cerrada sin disparar el IDS.",
+"pista": "Finaliza con nmap -sV -p 22 192.168.1.10 -T1."
+}])
+deteccion_por_segundo = 14.0
+reduccion_deteccion = 15.0
+alerta_umbral = 100.0
+flag_final = "FLAG{nmap_sn_host_discovery}"
+tiempo_limite = 210.0
+puntos_por_acierto = 100
+penalizacion_error = 20

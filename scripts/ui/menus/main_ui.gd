@@ -40,7 +40,6 @@ const NOW_PLAYING_ICON := preload("res://assets/icons/icon_play.svg")
 const MINIJUEGOS_EN_MAPA_3D: Array[String] = [
 	"configuracion_cables",
 	"servidor_fisico",
-	"cyber_tools",
 	"bullet_dodge"
 ]
 
@@ -69,7 +68,7 @@ func _ready() -> void:
 
 func _input(event: InputEvent) -> void:
 	# Checks if the "zoom_in" action was just pressed
-	if event.is_action_pressed("zoom_in"):
+	if event.is_action_pressed("change_music"):
 		MusicManager._play_next_track()
 		
 func _conectar_senales() -> void:

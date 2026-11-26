@@ -244,7 +244,7 @@ func _crear_handles_redimension() -> void:
 	_crear_handle(Vector2i(-1, 1), Control.PRESET_BOTTOM_LEFT, 0, -ESQUINA_RESIZE, ESQUINA_RESIZE, 0, Control.CURSOR_BDIAGSIZE)
 	_crear_handle(Vector2i(1, 1), Control.PRESET_BOTTOM_RIGHT, -ESQUINA_RESIZE, -ESQUINA_RESIZE, 0, 0, Control.CURSOR_FDIAGSIZE)
 
-func _crear_handle(dir: Vector2i, preset: int, left: float, top: float, right: float, bottom: float, cursor: int) -> void:
+func _crear_handle(dir: Vector2i, preset: Control.LayoutPreset, left: float, top: float, right: float, bottom: float, cursor: Control.CursorShape) -> void:
 	var handle := Control.new()
 	handle.set_anchors_preset(preset)
 	handle.offset_left = left

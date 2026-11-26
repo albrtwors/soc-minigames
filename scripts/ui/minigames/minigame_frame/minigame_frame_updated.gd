@@ -14,7 +14,7 @@ signal minijuego_completado_global(id_minijuego: String, score_final: int)
 @export_group("Diccionarios de Configuración")
 @export var minigame_scenes_2d: Dictionary = {
 	"phishing": "res://scenes/minigames/phishing/minijuego_anti_phishing_updated.tscn",
-	"cyber_tools": "res://scenes/minigames/cyber_tools/CyberToolsMemory3D.tscn",
+	"nmap_library_stealth": "res://scenes/minigames/nmap_library_stealth/NmapLibraryStealth.tscn",
 	"bullet_dodge": "res://scenes/minigames/bullet_dodge/BulletDodge3D.tscn",
 	"access_control": "res://scenes/minigames/access_control/AccessControl3D.tscn",
 	"log_stream": "res://scenes/minigames/log_stream_defender/LogStreamDefender2D.tscn",
@@ -38,11 +38,11 @@ signal minijuego_completado_global(id_minijuego: String, score_final: int)
 		"res://scripts/data/phishing_levels/phising_arc2.tres",
 		"res://scripts/data/phishing_levels/phising_arc3.tres"
 	],
-	"cyber_tools": [
-		"res://scripts/data/cyber_tools_levels/tutorial_cyber_tools.tres",
-		"res://scripts/data/cyber_tools_levels/nivel_1.tres",
-		"res://scripts/data/cyber_tools_levels/nivel_2.tres",
-		"res://scripts/data/cyber_tools_levels/nivel_3.tres"
+	"nmap_library_stealth": [
+		"res://scripts/data/nmap_library_stealth_levels/tutorial_nmap_library_stealth.tres",
+		"res://scripts/data/nmap_library_stealth_levels/nivel_1_recon_sala_lectura.tres",
+		"res://scripts/data/nmap_library_stealth_levels/nivel_2_servicios_vigilancia.tres",
+		"res://scripts/data/nmap_library_stealth_levels/nivel_3_auditoria_restringida.tres"
 	],
 	"bullet_dodge": [
 		"res://scripts/data/cyber_tools_levels/tutorial_bullet_dodge.tres",
@@ -62,30 +62,12 @@ signal minijuego_completado_global(id_minijuego: String, score_final: int)
 	],
 	"infrastructure_rush": [
 		"res://scripts/data/topologia_levels/tutorial_infrastructure_rush.tres",
-		"res://scripts/data/topologia_levels/tutorial_nivel_1_fase_topologia.tres",
-		"res://scripts/data/topologia_levels/nivel_1_fase_topologia.tres",
-		"res://scripts/data/topologia_levels/tutorial_nivel_2_fase_topologia.tres",
-		"res://scripts/data/topologia_levels/nivel_2_fase_topologia.tres",
-		"res://scripts/data/topologia_levels/tutorial_nivel_3_fase_topologia.tres",
-		"res://scripts/data/topologia_levels/nivel_3_fase_topologia.tres",
-		"res://scripts/data/topologia_levels/tutorial_nivel_4_fase_bastionado.tres",
-		"res://scripts/data/topologia_levels/nivel_4_fase_bastionado.tres",
-		"res://scripts/data/topologia_levels/tutorial_nivel_5_fase_bastionado.tres",
-		"res://scripts/data/topologia_levels/nivel_5_fase_bastionado.tres",
-		"res://scripts/data/topologia_levels/tutorial_nivel_6_fase_bastionado.tres",
-		"res://scripts/data/topologia_levels/nivel_6_fase_bastionado.tres",
-		"res://scripts/data/topologia_levels/tutorial_nivel_7_fase_integrado.tres",
-		"res://scripts/data/topologia_levels/nivel_7_fase_integrado.tres",
-		"res://scripts/data/topologia_levels/tutorial_nivel_8_fase_integrado.tres",
-		"res://scripts/data/topologia_levels/nivel_8_fase_integrado.tres",
-		"res://scripts/data/topologia_levels/tutorial_nivel_9_fase_integrado.tres",
-		"res://scripts/data/topologia_levels/nivel_9_fase_integrado.tres",
-		"res://scripts/data/topologia_levels/tutorial_nivel_10_fase_integrado.tres",
-		"res://scripts/data/topologia_levels/nivel_10_fase_integrado.tres",
-		"res://scripts/data/topologia_levels/tutorial_nivel_11_fase_integrado.tres",
-		"res://scripts/data/topologia_levels/nivel_11_fase_integrado.tres",
-		"res://scripts/data/topologia_levels/tutorial_nivel_12_capstone.tres",
-		"res://scripts/data/topologia_levels/nivel_12_capstone.tres"
+		"res://scripts/data/topologia_levels/nivel_1_soho_topologia.tres",
+		"res://scripts/data/topologia_levels/nivel_2_dmz_topologia.tres",
+		"res://scripts/data/topologia_levels/nivel_3_campus_topologia.tres",
+		"res://scripts/data/topologia_levels/nivel_4_app_db_integrado.tres",
+		"res://scripts/data/topologia_levels/nivel_5_iam_siem_integrado.tres",
+		"res://scripts/data/topologia_levels/nivel_6_empresa_critica_integrado.tres"
 	],
 	"soc_td_3d": [
 		"res://scripts/data/soc_td_levels/tutorial_soc_td.tres",
@@ -96,12 +78,8 @@ signal minijuego_completado_global(id_minijuego: String, score_final: int)
 	"web_audit_lab": [
 		"res://scripts/data/web_audit_levels/tutorial_web_audit.tres",
 		"res://scripts/data/web_audit_levels/nivel_1_recon_sqli.tres",
-		"res://scripts/data/web_audit_levels/nivel_2_bypass_waf.tres",
-		"res://scripts/data/web_audit_levels/nivel_3_privesc_suid.tres",
-		"res://scripts/data/web_audit_levels/nivel_4_empleados_sqli.tres",
-		"res://scripts/data/web_audit_levels/nivel_5_docs_waf.tres",
-		"res://scripts/data/web_audit_levels/nivel_6_backup_suid.tres",
-		"res://scripts/data/web_audit_levels/nivel_7_finanzas_sqli.tres"
+		"res://scripts/data/web_audit_levels/nivel_2_svg_xss.tres",
+		"res://scripts/data/web_audit_levels/nivel_3_privesc_suid.tres"
 	],
 	"pathfinder_lab": [
 		"res://scripts/data/pathfinder_levels/pathfinder_lab_tutorial.tres",
