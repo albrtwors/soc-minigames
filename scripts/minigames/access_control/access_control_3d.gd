@@ -98,15 +98,22 @@ func inicializar_minijuego(data_nivel: NivelArcadeData) -> void:
 	puntos_actuales = 0
 	indice_usuario_actual = 0
 	_limpiar_fila_npcs()
-	
+
+	if data_nivel == null:
+		push_error("AccessControl: el recurso de nivel es null; no se puede hidratar el banco de usuarios.")
+		_cargar_fallback_pruebas()
+		return
+
 	if "puntos_por_acierto" in data_nivel:
 		puntos_por_acierto = data_nivel.puntos_por_acierto
 	if "penalizacion_error" in data_nivel:
 		penalizacion_error = data_nivel.penalizacion_error
-		
-	if "banco_usuarios" in data_nivel and data_nivel.banco_usuarios.size() > 0:
-		lista_usuarios_turno = data_nivel.banco_usuarios.duplicate(true)
+
+	var banco = data_nivel.get("banco_usuarios")
+	if banco is Array and not banco.is_empty():
+		lista_usuarios_turno = banco.duplicate(true)
 	else:
+		push_error("AccessControl: %s no contiene banco_usuarios; se usa datos de prueba." % data_nivel.resource_path)
 		_generar_usuarios_aleatorios(8)
 
 	lista_usuarios_turno.shuffle()

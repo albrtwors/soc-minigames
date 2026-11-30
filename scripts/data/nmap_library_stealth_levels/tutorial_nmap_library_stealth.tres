@@ -1,20 +1,64 @@
-[gd_resource type="Resource" script_class="NivelTutorialData" format=3]
+[gd_resource type="Resource" script_class="NivelNmapLibraryStealthData" load_steps=2 format=3]
 
-[ext_resource type="Script" path="res://scripts/data/NivelTutorialData.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/data/NivelNmapLibraryStealthData.gd" id="1_nivel"]
 
 [resource]
-script = ExtResource("1_script")
-id_nivel = "nmap_library_tutorial"
-titulo_ui = "TUTORIAL"
-paginas_teoria = Array[Dictionary]([{
-"titulo": "Auditoría en movimiento",
-"texto": "Eres un auditor infiltrado en una librería. No hay WASD ni flechas: escribe un comando nmap válido en la consola táctil con T y tu sprite avanzará por la ruta marcada hasta la siguiente estación, dejando una onda de escaneo. F1 abre la referencia rápida de comandos."
+script = ExtResource("1_nivel")
+id_nivel = "nmap_radar_tutorial"
+titulo_ui = "NIVEL TUTORIAL: PULSO EN LA SUBRED"
+fase = 0
+nombre_fase = "PULSO EN LA SUBRED"
+briefing = "Estás en turno SOC. Tu primer contacto es pasivo: identifica qué hosts responden antes de tocar puertos."
+descripcion_objetivo = "Usa -sn en la subred para descubrir hosts activos y reporta el host web vulnerable."
+objetivo = "Descubre hosts activos y reporta el host vulnerable."
+subred = "192.168.10.0/28"
+tiempo_limite = 90.0
+umbral_ruido_max = 100
+flag_objetivo = "FLAG{RADAR_SWEEP_OK}"
+flag_final = "FLAG{RADAR_SWEEP_OK}"
+hosts = Array[Dictionary]([{
+"activo": true,
+"id": "h10",
+"ip": "192.168.10.10",
+"puertos": [{
+"es_objetivo": true,
+"estado": "open",
+"puerto": 80,
+"protocolo": "tcp",
+"servicio": "http",
+"version": "Apache httpd 2.4.49"
+}],
+"so": "Linux"
 }, {
-"titulo": "Ruido vs sigilo",
-"texto": "-sn y -T0/-T1 son sigilosos. -sV, -sC y -O revelan más datos pero generan más ruido. -A o -T4/-T5 hacen que guardias y sensores se lancen en enjambre: verás luces rojas, signos '!' y sacudidas. Un IP o rango incorrecto rebota en estanterías con chispas."
+"activo": true,
+"id": "h11",
+"ip": "192.168.10.11",
+"puertos": [{
+"es_objetivo": false,
+"estado": "open",
+"puerto": 22,
+"protocolo": "tcp",
+"servicio": "ssh",
+"version": "OpenSSH 8.2p1"
+}],
+"so": "Linux"
 }, {
-"titulo": "Regla de oro",
-"texto": "Cada paso tiene un comando correcto, una estación destino y una reacción visual. Usa los botones de la consola como referencia rápida, mantén el medidor de detección bajo 100% y ejecuta comandos precisos: el sprite se desplazará solo, los hosts se revelarán y los sensores se calmarán."
+"activo": false,
+"id": "h12",
+"ip": "192.168.10.12",
+"puertos": [],
+"so": ""
+}, {
+"activo": true,
+"id": "h13",
+"ip": "192.168.10.13",
+"puertos": [{
+"es_objetivo": false,
+"estado": "open",
+"puerto": 443,
+"protocolo": "tcp",
+"servicio": "https",
+"version": "nginx 1.18.0"
+}],
+"so": "Linux"
 }])
-tiene_demo_jugable = false
-tiempo_limite = 0.0

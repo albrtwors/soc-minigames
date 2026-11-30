@@ -134,10 +134,12 @@ func _estado_actual() -> Dictionary:
 
 # --- SERIALIZACIÓN DEL RECURSO .tres ---
 
-func _serializar_recurso(recurso: Resource) -> Dictionary:
+func _serializar_recurso(recurso: Resource, profundidad: int = 0) -> Dictionary:
 	var salida := {}
 	if recurso == null:
 		return salida
+	if profundidad > 3:
+		return {"referencia": recurso.resource_path if not recurso.resource_path.is_empty() else recurso.get_class()}
 	for prop in recurso.get_property_list():
 		var nombre := str(prop.get("name", ""))
 		var uso := int(prop.get("usage", 0))
@@ -145,11 +147,11 @@ func _serializar_recurso(recurso: Resource) -> Dictionary:
 			continue
 		if (uso & PROPERTY_USAGE_SCRIPT_VARIABLE) == 0:
 			continue
-		salida[nombre] = _serializar_valor(recurso.get(nombre))
+		salida[nombre] = _serializar_valor(recurso.get(nombre), profundidad)
 	return salida
 
 
-func _serializar_valor(valor) -> Variant:
+func _serializar_valor(valor, profundidad: int = 0) -> Variant:
 	match typeof(valor):
 		TYPE_NIL, TYPE_BOOL, TYPE_INT, TYPE_FLOAT, TYPE_STRING:
 			return valor
@@ -158,12 +160,12 @@ func _serializar_valor(valor) -> Variant:
 		TYPE_ARRAY:
 			var lista := []
 			for item in valor:
-				lista.append(_serializar_valor(item))
+				lista.append(_serializar_valor(item, profundidad + 1))
 			return lista
 		TYPE_DICTIONARY:
 			var dic := {}
 			for clave in valor:
-				dic[str(clave)] = _serializar_valor(valor[clave])
+				dic[str(clave)] = _serializar_valor(valor[clave], profundidad + 1)
 			return dic
 		TYPE_VECTOR2:
 			return {"x": valor.x, "y": valor.y}
@@ -182,9 +184,12 @@ func _serializar_valor(valor) -> Variant:
 				return null
 			if valor is Resource:
 				var recurso := valor as Resource
+				if profundidad > 3:
+					return recurso.resource_path if not recurso.resource_path.is_empty() else "<%s>" % recurso.get_class()
+				var datos_recurso := _serializar_recurso(recurso, profundidad + 1)
 				if not recurso.resource_path.is_empty():
-					return recurso.resource_path
-				return "<%s>" % recurso.get_class()
+					datos_recurso["resource_path"] = recurso.resource_path
+				return datos_recurso
 			return str(valor)
 		_:
 			return str(valor)
@@ -207,6 +212,10 @@ func _construir_solucion(data: Resource, p_minigame_id: String) -> Dictionary:
 		return _solucion_topologia(data)
 	if data is NivelSocTdData:
 		return _solucion_soc_td(data)
+	if data is NivelWebAuditData:
+		return _solucion_web_audit(data)
+	if data is PathfinderLevelData:
+		return _solucion_pathfinder(data)
 	if data is NivelNmapLibraryStealthData:
 		return _solucion_nmap_library_stealth(data)
 	return {
@@ -232,7 +241,7 @@ func _solucion_phishing(data: NivelPhishingArcadeData) -> Dictionary:
 		var item: Dictionary = data.items_auditoria[i]
 		var es_fraude := bool(item.get("es_fraude", false))
 		items.append({
-			"indice": i + 1,
+			"referencia": "Correo de %s con asunto '%s'" % [str(item.get("emisor", "")), str(item.get("asunto", ""))],
 			"emisor": item.get("emisor", ""),
 			"asunto": item.get("asunto", ""),
 			"decision_correcta": "RECHAZAR" if es_fraude else "APROBAR",
@@ -249,13 +258,19 @@ func _solucion_phishing(data: NivelPhishingArcadeData) -> Dictionary:
 
 
 func _solucion_access_control(data: NivelAccessControlData) -> Dictionary:
+	var banco = data.get("banco_usuarios")
 	var usuarios := []
-	for usuario in data.banco_usuarios:
-		usuarios.append(_evaluar_usuario_access(usuario))
+	if banco is Array:
+		for usuario in banco:
+			if usuario is Dictionary:
+				usuarios.append(_evaluar_usuario_access(usuario))
+	var nota := "Las reglas pueden cambiar en cada turno. El estado en vivo 'reglas_activas' es la fuente autoritativa; la decisión de cada usuario debe recalcularse contra esas reglas."
+	if usuarios.is_empty():
+		nota += " ADVERTENCIA: el recurso no aportó banco_usuarios; usa solo el estado en vivo."
 	return {
 		"tipo": "control_de_acceso",
 		"objetivo": "Permitir solo credenciales que cumplan TODAS las reglas activas del turno.",
-		"nota": "Las reglas pueden cambiar en cada turno. El estado en vivo 'reglas_activas' es la fuente autoritativa; la decisión de cada usuario debe recalcularse contra esas reglas.",
+		"nota": nota,
 		"usuarios": usuarios,
 	}
 
@@ -387,25 +402,81 @@ func _solucion_soc_td(data: NivelSocTdData) -> Dictionary:
 
 
 func _solucion_nmap_library_stealth(data: NivelNmapLibraryStealthData) -> Dictionary:
-	var pasos := []
-	for objetivo in data.objetivos:
-		var comandos: Array = objetivo.get("comandos", [])
-		pasos.append({
-			"objetivo": str(objetivo.get("titulo", "")),
-			"comandos": comandos.duplicate(),
-			"pista": str(objetivo.get("pista", "")),
-			"estacion": str(objetivo.get("etiqueta", "")),
-			"destino": {"x": float(objetivo.get("destino_x", 0.0)), "y": float(objetivo.get("destino_y", 0.0))},
-			"reaccion": str(objetivo.get("reaccion", "")),
-			"zona": str(objetivo.get("requiere_zona", "")),
-			"requiere_oculto": bool(objetivo.get("requiere_oculto", false)),
-			"puntos": int(objetivo.get("puntos", 0)),
-		})
+	var objetivo_host := {}
+	for h in data.hosts:
+		for p in h.get("puertos", []):
+			if bool(p.get("es_objetivo", false)):
+				objetivo_host = {"ip": h.get("ip", ""), "puerto": p.get("puerto", 0), "protocolo": p.get("protocolo", "tcp"), "servicio": p.get("servicio", ""), "version": p.get("version", "")}
+				break
+		if not objetivo_host.is_empty():
+			break
+		if bool(h.get("es_objetivo", false)):
+			objetivo_host = {"ip": h.get("ip", ""), "puerto": -1}
+			break
 	return {
-		"tipo": "infiltracion_nmap_guiada_por_comando",
+		"tipo": "radar_sweeper_soc_sweep",
 		"fase": data.fase,
+		"objetivo": data.descripcion_objetivo if data.descripcion_objetivo != "" else data.objetivo,
+		"subred": data.subred,
+		"umbral_ruido_max": data.umbral_ruido_max,
+		"host_objetivo": objetivo_host,
+		"flag": data.flag_objetivo if data.flag_objetivo != "" else data.flag_final,
+		"consejo": "Empieza con -sn sobre la subred, luego apunta a la IP descubierta con -sS/-sT/-sU y puertos acotados. Añade -sV solo cuando confirmes el puerto correcto para minimizar ruido.",
+	}
+
+
+func _solucion_web_audit(data: NivelWebAuditData) -> Dictionary:
+	var solucion := {
+		"tipo": "auditoria_web_guiada",
+		"fase": int(data.fase),
+		"nombre_fase": data.nombre_fase,
+		"host_objetivo": data.host_objetivo,
+		"briefing": data.briefing,
 		"objetivo": data.objetivo,
-		"pasos": pasos,
-		"flag": data.flag_final,
-		"consejo": "No uses WASD: escribe el comando principal de cada paso y el sprite se moverá solo a la estación indicada. Usa -T1 con -p para compensar -sV, -sC y -O. Evita -A y -T4/-T5: disparan enjambre de guardias, conos rojos y sacudida. Un IP incorrecto rebota con chispas; un comando sigiloso correcto calma el IDS si la detección no llegó al 100%.",
+		"pistas": _serializar_valor(data.pistas),
+	}
+	match int(data.fase):
+		NivelWebAuditData.Fase.TUTORIAL:
+			solucion["pasos_tutorial"] = _serializar_valor(data.pasos_tutorial)
+		NivelWebAuditData.Fase.SQLI_DOBLE:
+			solucion["pasos"] = [
+				{"endpoint": data.endpoint_login, "usuario": data.usuario_objetivo, "payloads": _serializar_valor(data.payloads_login_validos)},
+				{"endpoint": data.endpoint_busqueda, "parametro": data.parametro_busqueda, "payloads": _serializar_valor(data.payloads_dump_validos)},
+			]
+			solucion["flag"] = data.flag_sql
+		NivelWebAuditData.Fase.XSS_SVG:
+			solucion["pasos"] = [
+				{"accion": "subir SVG al perfil", "endpoint": data.endpoint_perfil, "archivo": data.archivo_svg, "payloads": _serializar_valor(data.payloads_xss_validos)},
+				{"accion": "capturar cookie del administrador", "endpoint": data.endpoint_colector, "cookie": data.cookie_admin},
+				{"accion": "abrir panel con la cookie robada", "endpoint": data.endpoint_admin},
+			]
+			solucion["flag"] = data.flag_cookie
+		NivelWebAuditData.Fase.PRIVESC_SUID:
+			solucion["pasos"] = [
+				{"accion": "enumera binarios SUID con LinPEAS", "lineas": _serializar_valor(data.lineas_linpeas)},
+				{"accion": "explota el binario vulnerable", "binario": data.binario_vulnerable, "comandos": _serializar_valor(data.comandos_explotacion)},
+			]
+			solucion["flag"] = data.flag_root
+	return solucion
+
+
+func _solucion_pathfinder(data: PathfinderLevelData) -> Dictionary:
+	var nodos := []
+	for nodo in data.vfs_nodos:
+		nodos.append(_serializar_valor(nodo))
+	var puertas := []
+	for revelacion in data.revelaciones:
+		puertas.append(_serializar_valor(revelacion))
+	return {
+		"tipo": "exploracion_de_sistema_de_archivos",
+		"fase": data.fase,
+		"nombre_fase": data.nombre_fase,
+		"objetivo": data.objetivo,
+		"ruta_inicial": data.inicio_ruta,
+		"ruta_objetivo": data.objetivo_ruta,
+		"ruta_flag": data.flag_ruta,
+		"pistas": _serializar_valor(data.pistas),
+		"vfs_nodos": nodos,
+		"revelaciones": puertas,
+		"consejo": "El estado en vivo 'vfs_actual', 'directorio_actual' y 'habitacion_actual' manda sobre la ruta inicial; usa ls/cd/cat y los permisos revelados para llegar a la flag.",
 	}

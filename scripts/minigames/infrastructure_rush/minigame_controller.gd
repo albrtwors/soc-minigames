@@ -98,10 +98,15 @@ var _ayuda_minimizada: bool = false
 @onready var _vbox_directivas: VBoxContainer = $CanvasHUD/HUDMain/PanelHardening/VBox/VBoxDirectivas
 @onready var _modal_resultado: Control = $CanvasHUD/HUDMain/ModalResultado
 @onready var _lbl_resultado: Label = $CanvasHUD/HUDMain/ModalResultado/Center/VBox/LblResultado
+@onready var _btn_zoom_out: Button = $CanvasHUD/HUDMain/PanelCamara/VBoxCamara/HBoxZoom/BtnZoomOut
+@onready var _btn_zoom_in: Button = $CanvasHUD/HUDMain/PanelCamara/VBoxCamara/HBoxZoom/BtnZoomIn
+@onready var _btn_freecam: Button = $CanvasHUD/HUDMain/PanelCamara/VBoxCamara/BtnFreecam
+@onready var _btn_vista_default: Button = $CanvasHUD/HUDMain/PanelCamara/VBoxCamara/BtnVistaDefault
 
 func _ready() -> void:
 	_camara_system.configurar_vista_macro()
 	_configurar_ayuda()
+	_configurar_camara_ui()
 
 	get_tree().create_timer(0.15).timeout.connect(func():
 		if _controlado_por_frame:
@@ -160,6 +165,8 @@ func detener_partida() -> void:
 	_cancelar_seleccion()
 	if _topology:
 		_topology.limpiar_hover()
+	if _camara_system:
+		_camara_system.restablecer_vista_default()
 
 func get_assistant_state() -> Dictionary:
 	var logradas: Array[Dictionary] = []
@@ -211,6 +218,11 @@ func get_assistant_state() -> Dictionary:
 		"conexiones_pendientes": pendientes,
 		"dispositivos": dispositivos,
 		"dispositivo_seleccionado": _panel_device_actual if not _panel_device_actual.is_empty() else _seleccion_actual,
+		"camara": {
+			"modo": "FREECAM" if _camara_system and _camara_system.freecam_activa else ("MICRO" if estado_camara == EstadoCamara.MICRO else "MACRO"),
+			"freecam_activa": _camara_system.freecam_activa if _camara_system else false,
+			"fov": _camara.fov if _camara else 0.0,
+		},
 	}
 
 
@@ -359,9 +371,41 @@ func _cargar_escena_nivel() -> void:
 # --- INPUT ---
 
 func _unhandled_input(event: InputEvent) -> void:
+	if _es_atajo_camara(event, KEY_F):
+		_toggle_freecam()
+		get_viewport().set_input_as_handled()
+		return
+	if _es_atajo_camara(event, KEY_R):
+		_restablecer_vista()
+		get_viewport().set_input_as_handled()
+		return
+
+	if _camara_system and _camara_system.freecam_activa:
+		if event.is_action_pressed("ui_cancel"):
+			_camara_system.desactivar_freecam()
+			_mostrar_feedback("FREECAM DESACTIVADA · VISTA ANTERIOR", Color(0.6, 0.9, 1.0))
+			get_viewport().set_input_as_handled()
+		return
+
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_H:
 		_toggle_ayuda()
 		return
+
+	if event is InputEventMouseButton and event.pressed and not _test_en_curso:
+		if event.button_index == MOUSE_BUTTON_WHEEL_UP:
+			_camara_system.zoom_in()
+			return
+		if event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+			_camara_system.zoom_out()
+			return
+
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode == KEY_PLUS or event.keycode == KEY_EQUAL or event.keycode == KEY_KP_ADD:
+			_camara_system.zoom_in()
+			return
+		if event.keycode == KEY_MINUS or event.keycode == KEY_KP_SUBTRACT:
+			_camara_system.zoom_out()
+			return
 
 	if not partida_activa or partida_terminada:
 		return
@@ -945,6 +989,56 @@ func _actualizar_hud() -> void:
 		_lbl_intentos.text = "AUDITORÍAS: %d/%d" % [intentos_test, intentos_total]
 	_actualizar_progreso()
 
+func _configurar_camara_ui() -> void:
+	if _btn_zoom_in:
+		_btn_zoom_in.pressed.connect(func(): _camara_system.zoom_in())
+	if _btn_zoom_out:
+		_btn_zoom_out.pressed.connect(func(): _camara_system.zoom_out())
+	if _btn_freecam:
+		_btn_freecam.pressed.connect(_toggle_freecam)
+	if _btn_vista_default:
+		_btn_vista_default.pressed.connect(_restablecer_vista)
+	if _camara_system and _camara_system.has_signal("freecam_cambiada"):
+		_camara_system.freecam_cambiada.connect(_on_freecam_cambiada)
+
+func _es_atajo_camara(event: InputEvent, keycode: int) -> bool:
+	return event is InputEventKey and event.pressed and not event.echo \
+		and event.ctrl_pressed and event.shift_pressed and event.keycode == keycode
+
+func _toggle_freecam() -> void:
+	if not _camara_system:
+		return
+	if _camara_system.freecam_activa:
+		_camara_system.desactivar_freecam()
+		_mostrar_feedback("FREECAM DESACTIVADA · VISTA ANTERIOR", Color(0.6, 0.9, 1.0))
+		return
+	estado_camara = EstadoCamara.MACRO
+	_panel_device_actual = ""
+	if _panel_hardening:
+		_panel_hardening.hide()
+	_cancelar_seleccion()
+	if _topology:
+		_topology.limpiar_hover()
+	_camara_system.activar_freecam()
+	_mostrar_feedback("FREECAM · WASD MOVER · SHIFT RÁPIDO · Ctrl+Shift+F SALIR", COLOR_ACTIVO)
+
+func _restablecer_vista() -> void:
+	if not _camara_system:
+		return
+	estado_camara = EstadoCamara.MACRO
+	_panel_device_actual = ""
+	if _panel_hardening:
+		_panel_hardening.hide()
+	_cancelar_seleccion()
+	if _topology:
+		_topology.limpiar_hover()
+	_camara_system.restablecer_vista_default()
+	_mostrar_feedback("VISTA POR DEFECTO RESTAURADA", Color(0.6, 0.9, 1.0))
+
+func _on_freecam_cambiada(activa: bool) -> void:
+	if _btn_freecam:
+		_btn_freecam.text = "SALIR FREECAM (Ctrl+Shift+F)" if activa else "FREECAM (Ctrl+Shift+F)"
+
 func _configurar_ayuda() -> void:
 	if _btn_toggle_ayuda:
 		_btn_toggle_ayuda.pressed.connect(_toggle_ayuda)
@@ -996,7 +1090,11 @@ func _actualizar_texto_ayuda() -> void:
 		"2. Clic izquierdo en el destino para cerrar el cable.\n" + \
 		"3. Clic derecho o ESC cancela. Doble clic abre directivas si el nivel lo permite.\n" + \
 		"4. [color=#5cf0a0]Verde[/color]=completo · [color=#f2a83d]Ámbar[/color]=falta bastionado · Rojo=error.\n" + \
-		"5. ENTER o LANZAR TEST audita. H minimiza o muestra esta ayuda."
+		"5. ENTER o LANZAR TEST audita. H minimiza o muestra esta ayuda.\n\n" + \
+		"[b]CÁMARA[/b]\n" + \
+		"Rueda del ratón o +/-: zoom in/out.\n" + \
+		"Ctrl+Shift+F: activar/salir de FREECAM (WASD mover, E/Space subir, Q/Ctrl bajar, Shift rápido, ratón mirar; ESC sale).\n" + \
+		"Ctrl+Shift+R: volver a la vista por defecto."
 
 func _texto_fase() -> String:
 	match fase:

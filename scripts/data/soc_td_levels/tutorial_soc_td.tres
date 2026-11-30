@@ -9,7 +9,7 @@ paginas_teoria = Array[Dictionary]([{
 "texto": "¡Bienvenido, Operador SOC! En Cyber Lane Defense las amenazas avanzan por los carriles hacia tu perímetro. Coloca defensas y detén el ataque."
 }, {
 "imagen": null,
-"texto": "Arriba tienes tu [b]PRESUPUESTO[/b]. Pulsa una carta para seleccionar la defensa: Servidor PDU ($50, genera tokens), Wall IDS ($75), Firewall ($100), Honeypot ($100), Antivirus ($125) e IPS ($150)."
+"texto": "Arriba tienes tu [b]PRESUPUESTO[/b]. Pulsa una carta para seleccionar la defensa: Servidor PDU ($40, genera tokens), Wall IDS ($60), Firewall ($75), Honeypot ($75), Antivirus ($100) e IPS ($125)."
 }, {
 "imagen": null,
 "texto": "Con la defensa seleccionada, mueve el mouse sobre el tablero para ver el preview y haz [b]click IZQUIERDO[/b] para colocarla. [b]Click DERECHO[/b] cancela la selección."

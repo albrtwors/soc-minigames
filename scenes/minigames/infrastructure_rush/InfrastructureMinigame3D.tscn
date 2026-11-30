@@ -198,6 +198,55 @@ theme_override_constants/shadow_offset_y = 2
 theme_override_fonts/font = ExtResource("5_font")
 theme_override_font_sizes/font_size = 16
 
+[node name="PanelCamara" type="PanelContainer" parent="CanvasHUD/HUDMain"]
+layout_mode = 1
+offset_left = 16.0
+offset_top = 80.0
+offset_right = 252.0
+offset_bottom = 212.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="VBoxCamara" type="VBoxContainer" parent="CanvasHUD/HUDMain/PanelCamara"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="LblCamara" type="Label" parent="CanvasHUD/HUDMain/PanelCamara/VBoxCamara"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.41, 0.85, 0.87, 1)
+theme_override_fonts/font = ExtResource("5_font")
+theme_override_font_sizes/font_size = 11
+text = "CÁMARA · RUEDA = ZOOM"
+
+[node name="HBoxZoom" type="HBoxContainer" parent="CanvasHUD/HUDMain/PanelCamara/VBoxCamara"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="BtnZoomOut" type="Button" parent="CanvasHUD/HUDMain/PanelCamara/VBoxCamara/HBoxZoom"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_fonts/font = ExtResource("5_font")
+theme_override_font_sizes/font_size = 12
+text = "− ALEJAR"
+
+[node name="BtnZoomIn" type="Button" parent="CanvasHUD/HUDMain/PanelCamara/VBoxCamara/HBoxZoom"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_fonts/font = ExtResource("5_font")
+theme_override_font_sizes/font_size = 12
+text = "+ ACERCAR"
+
+[node name="BtnFreecam" type="Button" parent="CanvasHUD/HUDMain/PanelCamara/VBoxCamara"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("5_font")
+theme_override_font_sizes/font_size = 11
+text = "FREECAM (Ctrl+Shift+F)"
+
+[node name="BtnVistaDefault" type="Button" parent="CanvasHUD/HUDMain/PanelCamara/VBoxCamara"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("5_font")
+theme_override_font_sizes/font_size = 11
+text = "VISTA DEFAULT (Ctrl+Shift+R)"
+
 [node name="PanelAyuda" type="PanelContainer" parent="CanvasHUD/HUDMain"]
 layout_mode = 1
 anchors_preset = 2

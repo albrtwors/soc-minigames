@@ -1,0 +1,77 @@
+[gd_resource type="Resource" script_class="NivelNmapLibraryStealthData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/NivelNmapLibraryStealthData.gd" id="1_nivel"]
+
+[resource]
+script = ExtResource("1_nivel")
+id_nivel = "nmap_radar_n4"
+titulo_ui = "NIVEL 4: SILENCIO EN EL PERIMETRO"
+fase = 4
+nombre_fase = "SILENCIO EN EL PERIMETRO"
+briefing = "IDS sensible al mínimo. Cualquier exceso de agresividad bloquea la investigación. Tienes que ser quirúrgico."
+descripcion_objetivo = "Identifica el servicio vulnerable con el menor ruido posible y reporta el objetivo correcto."
+objetivo = "Reporta el host con ProFTPD 1.3.5 en puerto 21 usando escaneo sigiloso."
+subred = "192.168.99.0/28"
+tiempo_limite = 90.0
+umbral_ruido_max = 70
+flag_objetivo = "FLAG{STEALTH_PERIMETER}"
+flag_final = "FLAG{STEALTH_PERIMETER}"
+hosts = Array[Dictionary]([{
+"activo": true,
+"id": "n4h1",
+"ip": "192.168.99.2",
+"puertos": [{
+"es_objetivo": false,
+"estado": "open",
+"puerto": 443,
+"protocolo": "tcp",
+"servicio": "https",
+"version": "nginx 1.25.0"
+}],
+"so": "Linux"
+}, {
+"activo": true,
+"id": "n4h2",
+"ip": "192.168.99.6",
+"puertos": [{
+"es_objetivo": true,
+"estado": "open",
+"puerto": 21,
+"protocolo": "tcp",
+"servicio": "ftp",
+"version": "ProFTPD 1.3.5"
+}],
+"so": "Linux"
+}, {
+"activo": true,
+"id": "n4h3",
+"ip": "192.168.99.8",
+"puertos": [{
+"es_objetivo": false,
+"estado": "open",
+"puerto": 3389,
+"protocolo": "tcp",
+"servicio": "ms-wbt-server",
+"version": "RDP 10.0"
+}],
+"so": "Windows"
+}, {
+"activo": true,
+"id": "n4h4",
+"ip": "192.168.99.10",
+"puertos": [{
+"es_objetivo": false,
+"estado": "open",
+"puerto": 8080,
+"protocolo": "tcp",
+"servicio": "http-proxy",
+"version": "Squid 5.7"
+}],
+"so": "Linux"
+}, {
+"activo": false,
+"id": "n4h5",
+"ip": "192.168.99.14",
+"puertos": [],
+"so": ""
+}])

@@ -25,7 +25,7 @@ func _ready() -> void:
 	_configurar_buscador_y_scroll()
 	_actualizar_ui()
 
-func _on_game_loaded(_save_data: SaveData) -> void:
+func _on_game_loaded(_save_data: SaveData, _slot_id: int) -> void:
 	_actualizar_ui()
 
 func _actualizar_ui() -> void:

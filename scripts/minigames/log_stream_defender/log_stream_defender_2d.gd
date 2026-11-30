@@ -27,6 +27,7 @@ var puntos_por_acierto: int = 100
 var penalizacion_error: int = 25
 var tiempo_limite: float = 30.0
 var banco_logs: Array[Dictionary] = []
+var usar_pistas_color: bool = true
 
 # Estado del juego
 var carril_seleccionado: int = 1
@@ -125,8 +126,10 @@ func inicializar_minijuego(data_nivel: NivelArcadeData) -> void:
 		velocidad_caida = data_nivel.velocidad_caida
 		tiempo_limite = data_nivel.tiempo_limite
 		banco_logs = data_nivel.lista_logs.duplicate(true)
+		usar_pistas_color = str(data_nivel.id_nivel) != "log_defender_3"
 	else:
 		_cargar_banco_predeterminado()
+		usar_pistas_color = true
 
 	_calcular_layout()
 	_spawn_timer.start()
@@ -237,7 +240,7 @@ func _spawn_log() -> void:
 	log_item.size = Vector2(ANCHO_PANEL, ALTO_PANEL)
 
 	if log_item.has_method("setup"):
-		log_item.setup(log_data.get("texto", ""), int(log_data.get("respuesta", 0)), _vel_px, _y_limite)
+		log_item.setup(log_data.get("texto", ""), int(log_data.get("respuesta", 0)), _vel_px, _y_limite, usar_pistas_color)
 	if log_item.has_signal("log_perdido"):
 		log_item.log_perdido.connect(_on_log_perdido)
 

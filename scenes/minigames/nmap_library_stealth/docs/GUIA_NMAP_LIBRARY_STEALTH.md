@@ -22,7 +22,7 @@ Simulador táctico 2D cenital que reemplaza a `cyber_tools`. El auditor se despl
 | `help`, `?`, `--help`, `ayuda` | Muestra la referencia rápida en pantalla. |
 | `clear`, `cls` | Limpia el log táctico. |
 | `nmap ...` | Ejecuta/intenta el escaneo y guía el movimiento. |
-| `T`, `F2`, botón `TERMINAL` | Abre u oculta la consola. |
+| `T`, `F3`, botón `TERMINAL` | Abre u oculta la consola. |
 | `Esc` | Cierra ayuda o consola. |
 | `Enter`, botón `EJECUTAR` | Envía la línea escrita. |
 | Botones `P1`…`P4` | Referencia rápida de los comandos del nivel; el paso actual queda activo. |

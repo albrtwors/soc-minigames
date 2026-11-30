@@ -4,10 +4,11 @@ extends Control
 signal back_pressed
 
 const MINIGAME_DISPLAY_NAMES: Dictionary = {
-	
+	"configuracion_cables": "CONFIGURACIÓN DE CABLES",
+	"bullet_dodge": "ESQUIVA DE PROYECTILES",
 	"infrastructure_rush": "INFRAESTRUCTURA TECNOLOGICA",
 	"phishing": "TIENDA DE TRANSACCIONES",
-	"nmap_library_stealth": "NMAP LIBRARY STEALTH",
+	"nmap_library_stealth": "RADAR SWEEPER: SOC SWEEP",
 	"access_control": "CONTROL DE INTERFACES",
 	"log_stream": "TRAFICO DE RED",
 	"soc_td_3d": "SISTEMA DE AMENAZAS",
@@ -19,10 +20,11 @@ const MINIGAME_LEVEL_NAMES: Dictionary = {
 	
 	"phishing": ["Tutorial Phishing", "Nivel 1 Phishing"],
 	"nmap_library_stealth": [
-		"Tutorial Nmap Library",
-		"Nivel 1 - Reconocimiento en Sala de Lectura",
-		"Nivel 2 - Servicios bajo Vigilancia",
-		"Nivel 3 - Auditoría Restringida"
+		"Nivel Tutorial - Pulso en la subred",
+		"Nivel 1 - Puertos bajo sospecha",
+		"Nivel 2 - Huella del atacante",
+		"Nivel 3 - Fantasma UDP",
+		"Nivel 4 - Silencio en el perimetro"
 	],
 	"access_control": ["Tutorial Access Control", "Nivel 1", "Nivel 2", "Nivel 3"],
 	"log_stream": ["Tutorial Log Stream", "Nivel 1"],
@@ -99,7 +101,7 @@ func _mostrar_lista_minijuegos() -> void:
 
 	_limpiar_contenido()
 
-	for minigame_id in MINIGAME_DISPLAY_NAMES:
+	for minigame_id in GameManager.LEVEL_PATHS:
 		var card = _crear_card_minijuego(minigame_id)
 		container_contenido.add_child(card)
 
@@ -125,7 +127,7 @@ func _crear_card_minijuego(minigame_id: String) -> PanelContainer:
 	panel.add_child(hbox)
 
 	var lbl_nombre = Label.new()
-	lbl_nombre.text = MINIGAME_DISPLAY_NAMES[minigame_id]
+	lbl_nombre.text = MINIGAME_DISPLAY_NAMES.get(minigame_id, minigame_id.replace("_", " ").to_upper())
 	lbl_nombre.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	lbl_nombre.add_theme_font_override("font", font_bold)
 	lbl_nombre.add_theme_font_size_override("font_size", 14)
@@ -177,23 +179,24 @@ func _mostrar_detalle_minijuego(minigame_id: String) -> void:
 
 	_limpiar_contenido()
 
-	var progreso = GameManager.save_data.minigames_progreso.get(minigame_id, {})
-	var high_scores = progreso.get("high_scores", {})
-	var max_level = progreso.get("max_level_unlocked", 1)
-	var level_names = MINIGAME_LEVEL_NAMES.get(minigame_id, [])
+	var progreso = GameManager.get_progreso_minijuego(minigame_id)
+	var max_level = int(progreso.get("max_level_unlocked", 1))
+	var rutas = GameManager.get_level_paths(minigame_id)
 
-	for i in range(level_names.size()):
-		var level_name = level_names[i]
-		var level_key = str(i)
-		var score = high_scores.get(level_key, 0)
-		var is_unlocked = (i + 1) <= max_level
+	for i in range(rutas.size()):
+		var id_nivel = GameManager.get_level_id(minigame_id, i)
+		var level_name = GameManager.get_level_display_name(minigame_id, i)
+		var score = GameManager.get_level_best_score(minigame_id, id_nivel, i)
+		var completado = GameManager.is_level_completed(minigame_id, id_nivel, i)
+		var is_unlocked = (i + 1) <= max_level or score > 0 or completado
 
-		var row = _crear_row_nivel(level_name, score, is_unlocked, i + 1)
+		var row = _crear_row_nivel(level_name, score, is_unlocked, i + 1, completado)
 		container_contenido.add_child(row)
 
-	var total_score = GameManager.get_high_score(minigame_id)
+	var total_score = GameManager.get_minigame_total(minigame_id)
+	var mejor_nivel = GameManager.get_high_score(minigame_id)
 	var total_label = Label.new()
-	total_label.text = "MEJOR PUNTUACION: " + str(total_score) + " PTS"
+	total_label.text = "TOTAL: %d PTS | MEJOR NIVEL: %d PTS" % [total_score, mejor_nivel]
 	total_label.add_theme_font_override("font", font_display)
 	total_label.add_theme_font_size_override("font_size", 18)
 	total_label.add_theme_color_override("font_color", GOLD if total_score > 0 else GRAY)
@@ -201,7 +204,7 @@ func _mostrar_detalle_minijuego(minigame_id: String) -> void:
 	total_label.custom_minimum_size = Vector2(0, 40)
 	container_contenido.add_child(total_label)
 
-func _crear_row_nivel(level_name: String, score: int, is_unlocked: bool, level_num: int) -> PanelContainer:
+func _crear_row_nivel(level_name: String, score: int, is_unlocked: bool, level_num: int, completado: bool = false) -> PanelContainer:
 	var panel = PanelContainer.new()
 	panel.custom_minimum_size = Vector2(0, 50)
 
@@ -229,7 +232,7 @@ func _crear_row_nivel(level_name: String, score: int, is_unlocked: bool, level_n
 	hbox.add_child(lbl_nivel)
 
 	var lbl_nombre = Label.new()
-	lbl_nombre.text = level_name
+	lbl_nombre.text = level_name + (" [COMPLETADO]" if completado else "")
 	lbl_nombre.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	lbl_nombre.add_theme_font_override("font", font_bold)
 	lbl_nombre.add_theme_font_size_override("font_size", 13)

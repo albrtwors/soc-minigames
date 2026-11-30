@@ -81,6 +81,34 @@ func detener_partida() -> void:
 		_jugador.configurar_control(false, false)
 	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
 
+func get_assistant_state() -> Dictionary:
+	var directorio := vfs.actual if vfs != null else "/"
+	var contenido: Array = vfs.listar(directorio) if vfs != null else []
+	var habitaciones: Array[String] = []
+	for habitacion in _habitaciones:
+		habitaciones.append(habitacion.ruta_vfs)
+	var puertas: Array[Dictionary] = []
+	for puerta in _puertas:
+		puertas.append({
+			"ruta": puerta.ruta_vfs if "ruta_vfs" in puerta else "",
+			"bloqueada": puerta.bloquea_ruta(directorio) if puerta.has_method("bloquea_ruta") else false,
+			"motivo": puerta.motivo_bloqueo(directorio) if puerta.has_method("motivo_bloqueo") else "",
+		})
+	return {
+		"minijuego": "pathfinder_lab",
+		"estado": "completada" if puntos_actuales > 0 and not partida_activa else ("en_curso" if partida_activa else "detenida"),
+		"fase": data_nivel.fase if data_nivel != null else 0,
+		"nombre_fase": data_nivel.nombre_fase if data_nivel != null else "",
+		"objetivo": data_nivel.objetivo if data_nivel != null else "",
+		"puntos": puntos_actuales,
+		"directorio_actual": directorio,
+		"contenido_visible": contenido,
+		"ruta_objetivo": data_nivel.objetivo_ruta if data_nivel != null else "",
+		"ruta_flag": data_nivel.flag_ruta if data_nivel != null else "",
+		"habitaciones": habitaciones,
+		"puertas": puertas,
+	}
+
 func _cargar_mapa(data: PathfinderLevelData) -> void:
 	if _mapa_raiz == null:
 		return

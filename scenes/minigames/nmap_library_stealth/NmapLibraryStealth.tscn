@@ -9,10 +9,60 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-mouse_filter = 2
 script = ExtResource("1_main")
 
-[node name="MundoViewport" type="SubViewportContainer" parent="."]
+[node name="Fondo" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.02, 0.04, 0.07, 1)
+
+[node name="Main" type="HBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 4.0
+offset_top = 4.0
+offset_right = -4.0
+offset_bottom = -4.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 6
+
+[node name="RadarPanel" type="PanelContainer" parent="Main"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.45
+
+[node name="RadarVBox" type="VBoxContainer" parent="Main/RadarPanel"]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="Header" type="HBoxContainer" parent="Main/RadarPanel/RadarVBox"]
+layout_mode = 2
+
+[node name="LblTitulo" type="Label" parent="Main/RadarPanel/RadarVBox/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 14
+text = "RADAR SWEEPER: SOC SWEEP"
+
+[node name="LblTimer" type="Label" parent="Main/RadarPanel/RadarVBox/Header"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "60s"
+
+[node name="RadarArea" type="Control" parent="Main/RadarPanel/RadarVBox"]
+custom_minimum_size = Vector2(0, 220)
+layout_mode = 2
+size_flags_vertical = 3
+clip_contents = true
+
+[node name="RadarDraw" type="Control" parent="Main/RadarPanel/RadarVBox/RadarArea"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -20,20 +70,98 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-stretch = false
 
-[node name="SubViewport" type="SubViewport" parent="MundoViewport"]
-handle_input_locally = false
-size = Vector2i(960, 500)
-render_target_update_mode = 4
+[node name="Sweep" type="Line2D" parent="Main/RadarPanel/RadarVBox/RadarArea"]
+width = 2.0
+default_color = Color(0.2, 1, 0.7, 0.35)
 
-[node name="Mundo" type="Node2D" parent="MundoViewport/SubViewport"]
-
-[node name="HUD" type="Control" parent="."]
-layout_mode = 3
+[node name="Nodes" type="Control" parent="Main/RadarPanel/RadarVBox/RadarArea"]
+layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-mouse_filter = 2
+
+[node name="Mission" type="Label" parent="Main/RadarPanel/RadarVBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+autowrap_mode = 3
+text = "Objetivo:"
+
+[node name="SidePanel" type="PanelContainer" parent="Main"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="SideVBox" type="VBoxContainer" parent="Main/SidePanel"]
+layout_mode = 2
+theme_override_constants/separation = 3
+
+[node name="LblRuido" type="Label" parent="Main/SidePanel/SideVBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "RUIDO IDS: 0%"
+
+[node name="RuidoBar" type="ProgressBar" parent="Main/SidePanel/SideVBox"]
+custom_minimum_size = Vector2(0, 12)
+layout_mode = 2
+max_value = 100.0
+
+[node name="LblCmd" type="Label" parent="Main/SidePanel/SideVBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "COMANDO"
+
+[node name="CommandLine" type="LineEdit" parent="Main/SidePanel/SideVBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+editable = false
+placeholder_text = "nmap ..."
+
+[node name="Chips" type="GridContainer" parent="Main/SidePanel/SideVBox"]
+layout_mode = 2
+columns = 3
+
+[node name="Actions" type="HBoxContainer" parent="Main/SidePanel/SideVBox"]
+layout_mode = 2
+
+[node name="BtnSweep" type="Button" parent="Main/SidePanel/SideVBox/Actions"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 11
+text = "SWEEP (Enter)"
+
+[node name="BtnClear" type="Button" parent="Main/SidePanel/SideVBox/Actions"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+text = "LIMPIAR"
+
+[node name="BtnReport" type="Button" parent="Main/SidePanel/SideVBox/Actions"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+text = "REPORTAR"
+
+[node name="LblConsole" type="Label" parent="Main/SidePanel/SideVBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "CONSOLA / FEEDBACK"
+
+[node name="Console" type="RichTextLabel" parent="Main/SidePanel/SideVBox"]
+custom_minimum_size = Vector2(0, 90)
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_font_sizes/normal_font_size = 11
+bbcode_enabled = true
+scroll_following = true
+
+[node name="LblDetails" type="Label" parent="Main/SidePanel/SideVBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "DETALLE HOST"
+
+[node name="Details" type="RichTextLabel" parent="Main/SidePanel/SideVBox"]
+custom_minimum_size = Vector2(0, 70)
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_font_sizes/normal_font_size = 11
+bbcode_enabled = true

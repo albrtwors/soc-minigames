@@ -320,8 +320,8 @@ theme_override_constants/separation = 22
 [node name="MinigameCard2" parent="MainPanel/VBoxContainer/HBoxContainer3" unique_id=1309704075 instance=ExtResource("4_xlajf")]
 layout_mode = 2
 minigame_id = "nmap_library_stealth"
-titulo = "Nmap Library Stealth"
-descripcion = "Infiltra una libreria 2D con escaneos nmap sigilosos y esquiva al IDS"
+titulo = "Radar Sweeper: SOC Sweep"
+descripcion = "Arma comandos nmap con chips, barre la subred en un radar y reporta el objetivo sin disparar el IDS"
 icono_imagen = ExtResource("9_b0uvc")
 
 [node name="MinigameCard3" parent="MainPanel/VBoxContainer/HBoxContainer3" unique_id=1309704076 instance=ExtResource("4_xlajf")]

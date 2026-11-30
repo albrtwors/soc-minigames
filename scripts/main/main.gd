@@ -20,18 +20,43 @@ func _on_game_loaded(save_data: SaveData, slot_id: int) -> void:
 		if minigame_menu.has_method("actualizar_progreso_visual"):
 			minigame_menu.actualizar_progreso_visual(partida_actual)
 
-func _on_minigame_completed(minigame_id: String, level: int, score: int, success: bool) -> void:
-	if not partida_actual or not success:
+func _on_minigame_completed(minigame_id: String, level_id: String, level_index: int, score: int, success: bool) -> void:
+	if not partida_actual:
 		return
 
-	var progreso = partida_actual.minigames_progreso.get(minigame_id, null)
-	if progreso:
-		var scores = progreso.get("high_scores", {})
-		var record_previo = scores.get(str(level), 0)
-		if score > record_previo:
-			scores[str(level)] = score
+	if not partida_actual.minigames_progreso.has(minigame_id):
+		partida_actual.minigames_progreso[minigame_id] = {
+			"max_level_unlocked": 1,
+			"high_scores": {},
+			"completed_levels": {}
+		}
 
-		if level == progreso.get("max_level_unlocked", 1):
-			progreso["max_level_unlocked"] = level + 1
+	var progreso = partida_actual.minigames_progreso[minigame_id]
+	if not progreso.has("completed_levels"):
+		progreso["completed_levels"] = {}
+	var scores = progreso.get("high_scores", {})
+	var completados = progreso.get("completed_levels", {})
 
-		EventBus.save_requested.emit(partida_actual, current_slot)
+	var id_nivel := level_id
+	if id_nivel.is_empty():
+		id_nivel = GameManager.get_level_id(minigame_id, level_index)
+
+	var mejor_anterior := 0
+	var clave_legacy := str(level_index)
+	for clave in [id_nivel, clave_legacy]:
+		if scores.has(clave) and scores[clave] is int:
+			mejor_anterior = maxi(mejor_anterior, int(scores[clave]))
+	scores[id_nivel] = maxi(mejor_anterior, score)
+	if scores.has(clave_legacy) and clave_legacy != id_nivel:
+		scores.erase(clave_legacy)
+
+	if success:
+		completados[id_nivel] = true
+		var siguiente_nivel := level_index + 1
+		if siguiente_nivel > int(progreso.get("max_level_unlocked", 1)):
+			progreso["max_level_unlocked"] = siguiente_nivel
+
+	progreso["high_scores"] = scores
+	progreso["completed_levels"] = completados
+
+	EventBus.save_requested.emit(partida_actual, current_slot)

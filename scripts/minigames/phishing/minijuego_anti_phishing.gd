@@ -88,7 +88,7 @@ func get_assistant_state() -> Dictionary:
 			"monto": item.get("monto", ""),
 			"hash_impreso": item.get("hash_impreso", ""),
 			"ssl_valido": bool(item.get("ssl_valido", true)),
-			"hash_ya_verificado": false,
+			"hash_ya_verificado": verificando_hash,
 		}
 	return {
 		"minijuego": "phishing",

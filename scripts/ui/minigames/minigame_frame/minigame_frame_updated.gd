@@ -42,7 +42,8 @@ signal minijuego_completado_global(id_minijuego: String, score_final: int)
 		"res://scripts/data/nmap_library_stealth_levels/tutorial_nmap_library_stealth.tres",
 		"res://scripts/data/nmap_library_stealth_levels/nivel_1_recon_sala_lectura.tres",
 		"res://scripts/data/nmap_library_stealth_levels/nivel_2_servicios_vigilancia.tres",
-		"res://scripts/data/nmap_library_stealth_levels/nivel_3_auditoria_restringida.tres"
+		"res://scripts/data/nmap_library_stealth_levels/nivel_3_auditoria_restringida.tres",
+		"res://scripts/data/nmap_library_stealth_levels/nivel_4_silencio_perimetro.tres"
 	],
 	"bullet_dodge": [
 		"res://scripts/data/cyber_tools_levels/tutorial_bullet_dodge.tres",
@@ -126,6 +127,9 @@ var score_actual: int = 0
 var en_partida_activa: bool = false
 var en_pausa: bool = false
 var puzzle_actual: Node = null
+var nivel_actual_data: Resource = null
+var _resultado_emitido: bool = false
+var _completado_con_exito: bool = false
 var es_minijuego_en_mundo_3d: bool = false
 var requiere_camara_3d: bool = false
 var _nivel_search_input: LineEdit
@@ -313,7 +317,7 @@ func _mostrar_grid_niveles() -> void:
 			for conn in level_btn.nivel_seleccionado.get_connections():
 				level_btn.nivel_seleccionado.disconnect(conn["callable"])
 
-		level_btn.setup(res_data)
+		level_btn.setup(res_data, minijuego_id_actual, i)
 		level_btn.set_meta("texto_busqueda", "%s %s" % [str(res_data.get("titulo_ui")), str(res_data.get("id_nivel"))])
 		
 		var idx = i
@@ -339,9 +343,13 @@ func _cargar_nivel_por_indice(idx: int) -> void:
 
 	AssistantContext.limpiar()
 	ruta_nivel_actual = rutas[idx]
+	nivel_actual_data = null
+	_resultado_emitido = false
+	_completado_con_exito = false
 	_actualizar_estado_botones_navegacion()
 
 	var res_data = load(rutas[idx])
+	nivel_actual_data = res_data
 	if res_data is NivelTutorialData:
 		_iniciar_tutorial(res_data)
 	elif res_data is NivelArcadeData:
@@ -447,6 +455,7 @@ func _iniciar_partida_arcade(data: NivelArcadeData) -> void:
 	if puzzle.has_signal("minijuego_completado"):
 		puzzle.minijuego_completado.connect(func(puntos_finales: int):
 			score_actual = puntos_finales
+			_completado_con_exito = true
 			_actualizar_score_ui()
 			_on_tiempo_agotado()
 		, CONNECT_ONE_SHOT)
@@ -506,10 +515,20 @@ func _mostrar_top_bar(data: NivelArcadeData) -> void:
 		top_bar.show()
 
 func _on_tiempo_agotado() -> void:
+	if _resultado_emitido:
+		return
+	_resultado_emitido = true
 	_detener_partida()
 	minijuego_completado_global.emit(minijuego_id_actual, score_actual)
 	if EventBus.has_signal("minigame_completed"):
-		EventBus.minigame_completed.emit(minijuego_id_actual, indice_nivel_actual, score_actual, true)
+		var id_nivel := GameManager.get_level_id(minijuego_id_actual, indice_nivel_actual)
+		EventBus.minigame_completed.emit(
+			minijuego_id_actual,
+			id_nivel,
+			indice_nivel_actual,
+			score_actual,
+			_completado_con_exito
+		)
 		
 	_mostrar_popup_resultado()
 

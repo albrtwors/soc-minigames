@@ -61,3 +61,17 @@ func _on_siguiente_pressed() -> void:
 		# Llegó al final del tutorial
 		tutorial_completado.emit()
 		queue_free()
+
+func get_assistant_state() -> Dictionary:
+	if datos_tutorial == null:
+		return {"minijuego": "tutorial", "estado": "sin_datos"}
+	var paginas = datos_tutorial.paginas_teoria
+	var pagina: Dictionary = paginas[pagina_actual] if pagina_actual >= 0 and pagina_actual < paginas.size() else {}
+	return {
+		"minijuego": "tutorial",
+		"id_nivel": str(datos_tutorial.get("id_nivel")),
+		"titulo": str(datos_tutorial.get("titulo_ui")),
+		"pagina_actual": pagina_actual + 1,
+		"total_paginas": paginas.size(),
+		"texto_pagina_actual": str(pagina.get("texto", "")),
+	}
