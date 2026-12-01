@@ -23,7 +23,7 @@ load_dotenv()
 app = Flask(__name__)
 
 DEFAULT_PROVIDER = "groq"
-DEFAULT_GROQ_MODEL = "llama-3.3-70b-versatile"
+DEFAULT_GROQ_MODEL = "openai/gpt-oss-120b"
 DEFAULT_OPENROUTER_MODEL = "openrouter/free"
 OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"
 MAX_HISTORY_MESSAGES = 12
