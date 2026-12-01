@@ -73,7 +73,7 @@ var _mouse_world: Vector3 = Vector3.ZERO
 var _last_click_device: String = ""
 var _last_click_time: float = -10.0
 var _feedback_tween: Tween
-var _ayuda_minimizada: bool = false
+var _ayuda_minimizada: bool = true
 
 @onready var _camara_system: CameraControllerScript = $CameraSystem
 @onready var _camara: Camera3D = $CameraSystem/MainCamera3D
@@ -1093,6 +1093,7 @@ func _actualizar_texto_ayuda() -> void:
 		"5. ENTER o LANZAR TEST audita. H minimiza o muestra esta ayuda.\n\n" + \
 		"[b]CÁMARA[/b]\n" + \
 		"Rueda del ratón o +/-: zoom in/out.\n" + \
+		"Clic central (rueda) y arrastrar: desplazar la vista (pan).\n" + \
 		"Ctrl+Shift+F: activar/salir de FREECAM (WASD mover, E/Space subir, Q/Ctrl bajar, Shift rápido, ratón mirar; ESC sale).\n" + \
 		"Ctrl+Shift+R: volver a la vista por defecto."
 

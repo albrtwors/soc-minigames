@@ -86,4 +86,4 @@ rendering_device/driver.windows="d3d12"
 
 [soc]
 
-chatbot/api_url="http://127.0.0.1:5000/api/chat"
+chatbot/api_url="https://soc-ai-back.vercel.app/api/chat"

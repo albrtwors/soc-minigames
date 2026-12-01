@@ -6,13 +6,19 @@
 script = ExtResource("1_script")
 paginas_teoria = Array[Dictionary]([{
 "imagen": null,
-"texto": "¡Bienvenido, Agente! En esta estación aprenderás a auditar la autenticidad de los documentos y correos que ingresan al sistema."
+"texto": "¡Bienvenido, Agente! MailGuard es el cliente de correo del SOC. Tu trabajo es auditar cada mensaje de la bandeja y decidir si es legítimo o un intento de phishing."
 }, {
 "imagen": null,
-"texto": "Paso 1: Revisa el remitente y el estado SSL. Si la conexión o firma carece de certificado SSL (ícono rojo), desconfía de la integridad."
+"texto": "Revisa la cabecera real: nombre mostrado, dirección de origen, Reply-To, destinatario y fecha. Un nombre visible puede imitar a una marca aunque la dirección pertenezca a otro dominio."
 }, {
 "imagen": null,
-"texto": "Paso 2: Presiona 'Verificar Hash'. Si el Hash de la firma impreso no coincide con el Hash real, el documento fue interceptado y modificado. Presiona RECHAZAR."
+"texto": "Usa las herramientas: Inspeccionar cabeceras muestra SPF, DKIM y DMARC; Previsualizar enlaces revela el destino real sin abrirlo; Analizar señales detecta urgencia, credenciales, premios o saludos genéricos."
+}, {
+"imagen": null,
+"texto": "TLS o HTTPS solo cifran el canal: un sitio fraudulento también puede tener certificado válido. La autenticación PASS tampoco basta si el dominio no es el esperado o el mensaje recopila datos."
+}, {
+"imagen": null,
+"texto": "Decide con los botones: Aprobar/Legítimo, Mover a cuarentena o Reportar phishing. Evita hacer clic directo en enlaces sospechosos: recibirás una penalización y una advertencia."
 }])
 tiene_demo_jugable = false
 titulo_ui = "TUTORIAL PHISHING"

@@ -7,7 +7,7 @@ const MINIGAME_DISPLAY_NAMES: Dictionary = {
 	"configuracion_cables": "CONFIGURACIÓN DE CABLES",
 	"bullet_dodge": "ESQUIVA DE PROYECTILES",
 	"infrastructure_rush": "INFRAESTRUCTURA TECNOLOGICA",
-	"phishing": "TIENDA DE TRANSACCIONES",
+	"phishing": "MAILGUARD: AUDITORÍA DE CORREO",
 	"nmap_library_stealth": "RADAR SWEEPER: SOC SWEEP",
 	"access_control": "CONTROL DE INTERFACES",
 	"log_stream": "TRAFICO DE RED",
@@ -18,7 +18,7 @@ const MINIGAME_DISPLAY_NAMES: Dictionary = {
 
 const MINIGAME_LEVEL_NAMES: Dictionary = {
 	
-	"phishing": ["Tutorial Phishing", "Nivel 1 Phishing"],
+	"phishing": ["Tutorial Phishing", "Nivel 1 - Bandeja inicial", "Nivel 2 - Cabeceras y engaños", "Nivel 3 - Suplantación avanzada"],
 	"nmap_library_stealth": [
 		"Nivel Tutorial - Pulso en la subred",
 		"Nivel 1 - Puertos bajo sospecha",

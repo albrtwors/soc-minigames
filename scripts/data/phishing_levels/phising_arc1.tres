@@ -5,55 +5,160 @@
 [resource]
 script = ExtResource("1_ieqa2")
 items_auditoria = Array[Dictionary]([{
-"asunto": "Factura Mensual Servidores Cloud",
-"cuerpo": "Estimado equipo, adjuntamos la factura correspondiente al consumo de infraestructura del mes actual. Por favor validar para el desembolso.",
-"emisor": "facturacion@aws-cloud.com",
+"id_correo": "arc1_aws_factura",
+"remitente_nombre": "AWS Billing",
+"emisor": "facturacion@aws.amazon.com",
+"reply_to": "facturacion@aws.amazon.com",
+"return_path": "bounce@aws.amazon.com",
+"para": "compras@empresa.com",
+"fecha": "Lun, 24 Nov 2026 09:14 -0500",
+"dominio_oficial": "aws.amazon.com",
+"asunto": "Factura mensual de servicios cloud · Noviembre 2026",
+"cuerpo": "Hola equipo de Compras,\n\nAdjuntamos la factura correspondiente al consumo de infraestructura cloud de noviembre. El cargo se aplicará a la cuenta corporativa habitual.\n\nEl detalle completo está disponible en la consola de facturación. Si necesitan una copia adicional, respondan a este mismo correo.",
+"enlace_texto": "Ver factura en la consola AWS",
+"enlaces": [{
+"texto": "Ver factura en la consola AWS",
+"href": "https://console.aws.amazon.com/billing/home#/invoices",
+"seguro": true,
+"motivo": ""
+}],
+"adjuntos": [{
+"nombre": "factura_noviembre_2026.pdf",
+"tipo": "PDF",
+"seguro": true,
+"detalle": "PDF de 2 páginas · 184 KB"
+}],
+"auth_spf": "PASS",
+"auth_dkim": "PASS",
+"auth_dmarc": "PASS",
+"ssl_valido": true,
+"senales": [],
 "es_fraude": false,
-"hash_impreso": "8f3a1c9b4e72d0a",
-"hash_real": "8f3a1c9b4e72d0a",
-"monto": "$1,450.00",
 "motivo_fraude": "",
-"ssl_valido": true
+"monto": "$1,450.00"
 }, {
-"asunto": "URGENTE: Actualización Datos Directiva",
-"cuerpo": "Se requiere transferencia inmediata para la renovación del certificado corporativo anual. De lo contrario, los servicios caerán en 2 horas.",
-"emisor": "soporte@paypaI.com",
+"id_correo": "arc1_paypal_typosquat",
+"remitente_nombre": "PayPal Servicios",
+"emisor": "seguridad@paypaI.com",
+"reply_to": "soporte@paypal-secure-help.com",
+"return_path": "mail@paypal-secure-help.com",
+"para": "finanzas@empresa.com",
+"fecha": "Lun, 24 Nov 2026 10:22 -0500",
+"dominio_oficial": "paypal.com",
+"asunto": "URGENTE: actividad sospechosa en su cuenta",
+"cuerpo": "Estimado cliente,\n\nHemos detectado un cargo no reconocido por $850.00 en su cuenta. Su cuenta será suspendida en 24 horas si no confirma su identidad.\n\nVerifique ahora para evitar el bloqueo permanente del servicio.",
+"enlace_texto": "Verificar mi cuenta",
+"enlaces": [{
+"texto": "https://www.paypal.com/verificar",
+"href": "https://paypa1.com/login/verify",
+"seguro": false,
+"motivo": "El texto muestra paypal.com pero el destino real es paypa1.com (typosquatting con '1' en lugar de 'l')."
+}],
+"adjuntos": [],
+"auth_spf": "FAIL",
+"auth_dkim": "FAIL",
+"auth_dmarc": "FAIL",
+"ssl_valido": true,
+"senales": ["Urgencia artificial", "Solicitud de credenciales", "Saludo genérico"],
 "es_fraude": true,
-"hash_impreso": "1a2b3c4d5e6f",
-"hash_real": "ff9988776655",
-"monto": "$850.00",
-"motivo_fraude": "Typosquatting ('I' mayúscula en paypaI), SSL no válido y firma hash alterada.",
-"ssl_valido": false
+"motivo_fraude": "Suplantación de PayPal con typosquatting (paypa1.com), Reply-To externo y fallos SPF/DKIM/DMARC. Un TLS válido no convierte el correo en legítimo.",
+"monto": "$850.00"
 }, {
-"asunto": "Licencias Anuales de Software CAD",
-"cuerpo": "Adjunto orden de compra y clave PGP del proveedor para la renovación de 10 licencias de diseño.",
-"emisor": "ventas@autodesk-partner.org",
+"id_correo": "arc1_autodesk_licencias",
+"remitente_nombre": "Autodesk Partner Program",
+"emisor": "ventas@autodesk.com",
+"reply_to": "ventas@autodesk.com",
+"return_path": "bounce@autodesk.com",
+"para": "compras@empresa.com",
+"fecha": "Lun, 24 Nov 2026 11:02 -0500",
+"dominio_oficial": "autodesk.com",
+"asunto": "Renovación de licencias CAD · Orden de compra adjunta",
+"cuerpo": "Buen día,\n\nAdjuntamos la orden de compra para la renovación anual de 10 licencias de AutoCAD. El pago se procesará contra la orden interna PO-2026-1187.\n\nQuedamos atentos a su confirmación para emitir la factura definitiva.",
+"enlace_texto": "Descargar orden de compra",
+"enlaces": [{
+"texto": "Descargar orden de compra",
+"href": "https://www.autodesk.com/account/orders/PO-2026-1187",
+"seguro": true,
+"motivo": ""
+}],
+"adjuntos": [{
+"nombre": "orden_compra_PO-2026-1187.pdf",
+"tipo": "PDF",
+"seguro": true,
+"detalle": "PDF de 3 páginas · 212 KB"
+}],
+"auth_spf": "PASS",
+"auth_dkim": "PASS",
+"auth_dmarc": "PASS",
+"ssl_valido": true,
+"senales": [],
 "es_fraude": false,
-"hash_impreso": "e4d3c2b1a09988",
-"hash_real": "e4d3c2b1a09988",
-"monto": "$3,200.00",
 "motivo_fraude": "",
-"ssl_valido": true
+"monto": "$3,200.00"
 }, {
-"asunto": "Reembolso por Duplicado de Nómina",
-"cuerpo": "Detectamos un cobro doble en la última transferencia. Solicito aprobar la devolución del excedente a la cuenta indicada.",
+"id_correo": "arc1_rrhh_nomina",
+"remitente_nombre": "Recursos Humanos",
 "emisor": "recursos.humanos@empresa-rrhh.net",
+"reply_to": "cobros@empresa-rrhh.net",
+"return_path": "bounce@empresa-rrhh.net",
+"para": "empleados@empresa.com",
+"fecha": "Lun, 24 Nov 2026 12:45 -0500",
+"dominio_oficial": "empresa.com",
+"asunto": "Reembolso por duplicado de nómina",
+"cuerpo": "Estimado colaborador,\n\nDetectamos un pago duplicado en su nómina de noviembre. Para devolver el excedente de $500.00, complete el formulario adjunto con sus datos bancarios antes de las 18:00 de hoy.\n\nSi no responde, el monto será descontado de su próximo pago.",
+"enlace_texto": "Descargar formulario de devolución",
+"enlaces": [{
+"texto": "Descargar formulario de devolución",
+"href": "https://empresa-rrhh.net/nomina/devolucion",
+"seguro": false,
+"motivo": "Dominio externo empresa-rrhh.net; el dominio corporativo es empresa.com. Además solicita datos bancarios."
+}],
+"adjuntos": [{
+"nombre": "Formato_Devolucion_Nomina.xlsm",
+"tipo": "XLSM",
+"seguro": false,
+"detalle": "Libro de Excel con macros · no habilitar contenido"
+}],
+"auth_spf": "NONE",
+"auth_dkim": "NONE",
+"auth_dmarc": "FAIL",
+"ssl_valido": false,
+"senales": ["Urgencia artificial", "Solicitud de datos bancarios", "Saludo genérico", "Amenaza de descuento"],
 "es_fraude": true,
-"hash_impreso": "7a6b5c4d3e2f",
-"hash_real": "001122334455",
-"monto": "$500.00",
-"motivo_fraude": "Firma Hash no coincide con la base de datos interna de la empresa.",
-"ssl_valido": true
+"motivo_fraude": "Dominio no corporativo, Reply-To distinto, solicitud de datos bancarios y adjunto con macros.",
+"monto": "$500.00"
 }, {
-"asunto": "Suscripción Seguridad Endpoint (Antivirus)",
-"cuerpo": "Factura automatizada por protección activa del último trimestre en estaciones de trabajo.",
+"id_correo": "arc1_crowdstrike_falso",
+"remitente_nombre": "CrowdStrike Billing",
 "emisor": "billing@crowd-strike.co",
+"reply_to": "billing@crowd-strike.co",
+"return_path": "billing@crowd-strike.co",
+"para": "seguridad@empresa.com",
+"fecha": "Lun, 24 Nov 2026 14:08 -0500",
+"dominio_oficial": "crowdstrike.com",
+"asunto": "Suscripción de seguridad endpoint vencida",
+"cuerpo": "Estimado cliente,\n\nSu suscripción de protección endpoint venció ayer. Para evitar la desactivación de los sensores, regularice el pago de $2,100.00 en las próximas 24 horas desde el portal de facturación.\n\nAtentamente,\nEquipo de Facturación",
+"enlace_texto": "Ir al portal de pago",
+"enlaces": [{
+"texto": "Ir al portal de pago",
+"href": "https://crowd-strike.co/billing/pay",
+"seguro": false,
+"motivo": "Dominio crowd-strike.co no es el oficial crowdstrike.com; imita la marca y presiona con la desactivación del servicio."
+}],
+"adjuntos": [{
+"nombre": "invoice_88213.html",
+"tipo": "HTML",
+"seguro": false,
+"detalle": "Página HTML con formulario de pago embebido"
+}],
+"auth_spf": "PASS",
+"auth_dkim": "PASS",
+"auth_dmarc": "PASS",
+"ssl_valido": true,
+"senales": ["Urgencia artificial", "Amenaza de desactivación del servicio", "Dominio que imita una marca"],
 "es_fraude": true,
-"hash_impreso": "99aabbccdd11",
-"hash_real": "99aabbccdd11",
-"monto": "$2,100.00",
-"motivo_fraude": "Dominio falso/typosquatting (.co en lugar del dominio corporativo oficial) y SSL no válido.",
-"ssl_valido": false
+"motivo_fraude": "Dominio que imita CrowdStrike (crowd-strike.co) con autenticación correcta para su propio dominio; el enlace y el adjunto HTML dirigen a un portal falso.",
+"monto": "$2,100.00"
 }])
 tiempo_limite = 60.0
 penalizacion_error = 30

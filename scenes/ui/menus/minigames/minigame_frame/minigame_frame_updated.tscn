@@ -149,10 +149,14 @@ mouse_filter = 2
 [node name="TopBar" type="PanelContainer" parent="HUD" unique_id=774951371]
 visible = false
 layout_mode = 1
-anchors_preset = 10
-anchor_right = 1.0
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -480.0
+offset_right = 480.0
 offset_bottom = 38.0
 grow_horizontal = 2
+grow_vertical = 0
 theme_override_styles/panel = SubResource("StyleBoxFlat_topbar")
 
 [node name="HBoxContainer" type="HBoxContainer" parent="HUD/TopBar" unique_id=1649993416]

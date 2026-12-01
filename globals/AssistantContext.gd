@@ -12,7 +12,7 @@ extends Node
 
 signal contexto_cambiado(activo: bool)
 
-const DEFAULT_API_URL := "http://127.0.0.1:5000/api/chat"
+const DEFAULT_API_URL := "https://soc-ai-back.vercel.app/api/chat"
 
 const COSTOS_DEFECTO_SOC_TD := {
 	"server_pdu": 40,
@@ -82,7 +82,7 @@ func limpiar() -> void:
 func construir_payload(mensaje: String, historial: Array) -> Dictionary:
 	var datos := {}
 	if nivel_data:
-		datos = _serializar_recurso(nivel_data)
+		datos = _datos_contexto(_serializar_recurso(nivel_data))
 
 	var nivel := {
 		"minigame_id": minigame_id,
@@ -101,6 +101,15 @@ func construir_payload(mensaje: String, historial: Array) -> Dictionary:
 		"level": nivel,
 		"state": _estado_actual(),
 	}
+
+
+func _datos_contexto(datos: Dictionary) -> Dictionary:
+	if minigame_id == "bullet_dodge" and datos.has("banco_herramientas"):
+		var limpio := datos.duplicate(true)
+		limpio.erase("banco_herramientas")
+		limpio["nota_contexto"] = "El banco de herramientas del recurso es legado y no se usa en esta arena de esquiva."
+		return limpio
+	return datos
 
 
 func _titulo_nivel(datos: Dictionary) -> String:
@@ -129,6 +138,10 @@ func _estado_actual() -> Dictionary:
 			estado = resultado
 	if not estado.has("minijuego"):
 		estado["minijuego"] = minigame_id
+	if str(estado.get("minijuego", "")) == "tutorial" and minigame_id != "" and minigame_id != "tutorial":
+		estado["minijuego_padre"] = minigame_id
+		estado["minijuego"] = minigame_id
+		estado["tipo_estado"] = "tutorial"
 	return estado
 
 
@@ -200,6 +213,10 @@ func _serializar_valor(valor, profundidad: int = 0) -> Variant:
 func _construir_solucion(data: Resource, p_minigame_id: String) -> Dictionary:
 	if data == null:
 		return {"nota": "No hay nivel cargado todavía."}
+	if data is NivelTutorialData:
+		return _solucion_tutorial(data, p_minigame_id)
+	if p_minigame_id == "bullet_dodge":
+		return _solucion_bullet_dodge(data)
 	if data is NivelConfigData:
 		return _solucion_configuracion(data)
 	if data is NivelPhishingArcadeData:
@@ -225,6 +242,33 @@ func _construir_solucion(data: Resource, p_minigame_id: String) -> Dictionary:
 	}
 
 
+func _solucion_tutorial(data: NivelTutorialData, p_minigame_id: String) -> Dictionary:
+	return {
+		"tipo": "tutorial_guiado",
+		"minijuego": p_minigame_id,
+		"titulo": data.titulo_ui,
+		"objetivo": "Acompañar al jugador durante la teoría y explicar cómo aplicar cada regla al minijuego.",
+		"paginas": _serializar_valor(data.paginas_teoria),
+		"nota": "El estado en vivo indica la página actual y su texto. Responde sobre esa página y no adelantes la solución del nivel jugable.",
+	}
+
+
+func _solucion_bullet_dodge(data: Resource) -> Dictionary:
+	return {
+		"tipo": "esquiva_tactica",
+		"minijuego": "bullet_dodge",
+		"objetivo": "Sobrevivir el mayor tiempo posible esquivando las balas rojas que cruzan la arena.",
+		"controles": "Flechas del teclado o WASD para mover la cápsula.",
+		"mecanica": [
+			"Las balas aparecen desde los cuatro bordes y viajan en línea recta.",
+			"El jugador debe mantenerse en movimiento y evitar cada impacto.",
+			"Un solo impacto termina la ronda.",
+		],
+		"tiempo_limite": data.get("tiempo_limite") if data != null else null,
+		"nota": "El banco de herramientas del recurso es legado y no interviene en esta arena. Usa la mecánica de esquiva y el estado en vivo.",
+	}
+
+
 func _solucion_configuracion(data: NivelConfigData) -> Dictionary:
 	return {
 		"tipo": "puzzle_de_cableado",
@@ -242,17 +286,28 @@ func _solucion_phishing(data: NivelPhishingArcadeData) -> Dictionary:
 		var es_fraude := bool(item.get("es_fraude", false))
 		items.append({
 			"referencia": "Correo de %s con asunto '%s'" % [str(item.get("emisor", "")), str(item.get("asunto", ""))],
+			"remitente_nombre": item.get("remitente_nombre", ""),
 			"emisor": item.get("emisor", ""),
+			"reply_to": item.get("reply_to", ""),
+			"dominio_oficial": item.get("dominio_oficial", ""),
 			"asunto": item.get("asunto", ""),
-			"decision_correcta": "RECHAZAR" if es_fraude else "APROBAR",
+			"decision_correcta": "CUARENTENA o RECHAZAR" if es_fraude else "APROBAR",
+			"nota_decision": "En un correo fraudulento, Cuarentena y Rechazar cuentan igual; Aprobar es un error." if es_fraude else "El correo es legítimo; Cuarentena y Rechazar son errores.",
 			"es_fraude": es_fraude,
 			"motivo": item.get("motivo_fraude", ""),
-			"ssl_valido": item.get("ssl_valido", true),
-			"hash_coincide": str(item.get("hash_impreso", "")) == str(item.get("hash_real", "")),
+			"autenticacion": {
+				"spf": item.get("auth_spf", "NONE"),
+				"dkim": item.get("auth_dkim", "NONE"),
+				"dmarc": item.get("auth_dmarc", "NONE"),
+			},
+			"tls_valido": item.get("ssl_valido", true),
+			"enlaces": item.get("enlaces", []),
+			"adjuntos": item.get("adjuntos", []),
+			"senales": item.get("senales", []),
 		})
 	return {
 		"tipo": "auditoria_de_correos",
-		"objetivo": "Aprobar correos legítimos y rechazar fraudes; verificar remitente, dominio, SSL y firma hash.",
+		"objetivo": "Aprobar correos legítimos y neutralizar fraudes con Cuarentena o Rechazar, revisando remitente real, Reply-To, SPF/DKIM/DMARC, destinos de enlaces, adjuntos y señales de ingeniería social. TLS válido no demuestra legitimidad.",
 		"items": items,
 	}
 

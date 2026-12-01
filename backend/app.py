@@ -1,4 +1,4 @@
-"""Flask + LangChain + Groq backend for the in-game SOC mentor chatbot.
+"""Flask + LangChain backend for the in-game SOC mentor chatbot.
 
 The Godot client serializes the active level resource and its current runtime
 state, then posts it here. The model receives that payload as authoritative
@@ -16,14 +16,19 @@ from dotenv import load_dotenv
 from flask import Flask, jsonify, request
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
 from langchain_groq import ChatGroq
+from langchain_openai import ChatOpenAI
 
 load_dotenv()
 
 app = Flask(__name__)
 
-DEFAULT_MODEL = "llama-3.3-70b-versatile"
+DEFAULT_PROVIDER = "groq"
+DEFAULT_GROQ_MODEL = "llama-3.3-70b-versatile"
+DEFAULT_OPENROUTER_MODEL = "openrouter/free"
+OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"
 MAX_HISTORY_MESSAGES = 12
 MAX_CONTEXT_CHARS = 22000
+MAX_STATE_CHARS = 8000
 MAX_MESSAGE_CHARS = 2000
 REQUEST_TIMEOUT_SECONDS = 45
 
@@ -32,21 +37,61 @@ def _env(name: str, default: str = "") -> str:
     return os.getenv(name, default).strip()
 
 
-def _model_name() -> str:
-    return _env("GROQ_MODEL", DEFAULT_MODEL)
+def _provider() -> str:
+    return _env("LLM_PROVIDER", DEFAULT_PROVIDER).lower()
 
 
-def _get_llm() -> ChatGroq | None:
-    api_key = _env("GROQ_API_KEY")
+def _api_key(provider: str) -> str:
+    if provider == "openrouter":
+        return _env("OPENROUTER_API_KEY")
+    if provider == "groq":
+        return _env("GROQ_API_KEY")
+    return ""
+
+
+def _model_name(provider: str | None = None) -> str:
+    provider = provider or _provider()
+    if provider == "openrouter":
+        return _env("LLM_MODEL") or _env("OPENROUTER_MODEL", DEFAULT_OPENROUTER_MODEL)
+    if provider == "groq":
+        return _env("LLM_MODEL") or _env("GROQ_MODEL", DEFAULT_GROQ_MODEL)
+    return _env("LLM_MODEL")
+
+
+def _temperature() -> float:
+    return float(_env("LLM_TEMPERATURE") or _env("GROQ_TEMPERATURE", "0.35"))
+
+
+def _max_tokens() -> int:
+    return int(_env("LLM_MAX_TOKENS") or _env("GROQ_MAX_TOKENS", "700"))
+
+
+def _get_llm() -> Any | None:
+    provider = _provider()
+    api_key = _api_key(provider)
     if not api_key:
         return None
-    return ChatGroq(
-        groq_api_key=api_key,
-        model=_model_name(),
-        temperature=float(_env("GROQ_TEMPERATURE", "0.35")),
-        max_tokens=int(_env("GROQ_MAX_TOKENS", "700")),
-        timeout=REQUEST_TIMEOUT_SECONDS,
-    )
+
+    model = _model_name(provider)
+    common = {
+        "model": model,
+        "temperature": _temperature(),
+        "max_tokens": _max_tokens(),
+        "timeout": REQUEST_TIMEOUT_SECONDS,
+    }
+    if provider == "openrouter":
+        return ChatOpenAI(
+            api_key=api_key,
+            base_url=OPENROUTER_BASE_URL,
+            default_headers={
+                "HTTP-Referer": _env("OPENROUTER_SITE_URL", "http://127.0.0.1:5000"),
+                "X-Title": _env("OPENROUTER_APP_NAME", "SOC Mentor"),
+            },
+            **common,
+        )
+    if provider == "groq":
+        return ChatGroq(groq_api_key=api_key, **common)
+    return None
 
 
 def _json_text(value: Any, limit: int) -> str:
@@ -85,7 +130,7 @@ CONTEXTO AUTORITATIVO DEL NIVEL (úsalo como fuente de verdad; no inventes regla
 - Recurso del nivel: {level_path}
 - Datos del nivel: {_json_text(level_data, MAX_CONTEXT_CHARS // 2)}
 - Solución de referencia: {_json_text(solution, MAX_CONTEXT_CHARS // 2)}
-- Estado en vivo del jugador: {_json_text(state, MAX_CONTEXT_CHARS // 4)}
+- Estado en vivo del jugador: {_json_text(state, MAX_STATE_CHARS)}
 - Jugador: {_json_text(player, 600)}
 
 CÓMO RESPONDER
@@ -129,12 +174,13 @@ def _add_cors_headers(response):
 
 @app.get("/health")
 def health():
+    provider = _provider()
     return jsonify(
         {
             "ok": True,
-            "configured": bool(_env("GROQ_API_KEY")),
-            "model": _model_name(),
-            "provider": "groq",
+            "configured": bool(_api_key(provider)),
+            "model": _model_name(provider),
+            "provider": provider,
             "framework": "langchain",
         }
     )
@@ -159,11 +205,13 @@ def chat():
 
     llm = _get_llm()
     if llm is None:
+        provider = _provider()
+        key_name = "OPENROUTER_API_KEY" if provider == "openrouter" else "GROQ_API_KEY"
         return (
             jsonify(
                 {
                     "error": "NOT_CONFIGURED",
-                    "message": "Falta GROQ_API_KEY en el servidor. Configúrala en backend/.env y reinicia Flask.",
+                    "message": f"Falta {key_name} en el servidor. Configúrala en backend/.env y reinicia Flask.",
                 }
             ),
             503,
@@ -181,18 +229,19 @@ def chat():
         return jsonify(
             {
                 "reply": reply,
-                "model": _model_name(),
+                "model": _model_name(_provider()),
                 "latency_ms": round((time.perf_counter() - started) * 1000),
                 "usage": usage,
             }
         )
     except Exception as exc:  # noqa: BLE001 - surfaced to the game as a clean error
-        app.logger.exception("Groq/LangChain request failed")
+        provider = _provider()
+        app.logger.exception("%s/LangChain request failed", provider)
         return (
             jsonify(
                 {
                     "error": "LLM_ERROR",
-                    "message": "No se pudo consultar al mentor. Revisa la conexión, la API key o el límite de Groq.",
+                    "message": f"No se pudo consultar al mentor con {provider}. Revisa la conexión, la API key o el límite del proveedor.",
                     "detail": exc.__class__.__name__,
                 }
             ),

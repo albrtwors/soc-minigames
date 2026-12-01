@@ -302,8 +302,8 @@ theme_override_constants/separation = 22
 layout_mode = 2
 minigame_id = "phishing"
 requiere_enfoque_camara_3d = true
-titulo = "Tienda de Transacciones"
-descripcion = "Evita estafas de phishing verificando certificados"
+titulo = "MailGuard: Auditoría de Correo"
+descripcion = "Audita remitente, SPF/DKIM/DMARC, enlaces y señales de ingeniería social"
 icono_imagen = ExtResource("7_bq6y6")
 
 [node name="MinigameCard2" parent="MainPanel/VBoxContainer/HBoxContainer2" unique_id=1707418510 instance=ExtResource("4_xlajf")]

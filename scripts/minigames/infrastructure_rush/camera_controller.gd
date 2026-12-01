@@ -12,6 +12,8 @@ const FOV_STEP: float = 5.0
 const VELOCIDAD_FREECAM: float = 9.0
 const SENSIBILIDAD_FREECAM: float = 0.0025
 const PITCH_LIMITE: float = 1.5
+const PAN_LIMITE_X: float = 10.0
+const PAN_LIMITE_Z: float = 6.5
 
 @onready var camara: Camera3D = $MainCamera3D
 @onready var marker_macro: Marker3D = $MarkerMacro
@@ -24,6 +26,7 @@ var _transform_previo: Transform3D = Transform3D.IDENTITY
 var _yaw: float = 0.0
 var _pitch: float = 0.0
 var freecam_activa: bool = false
+var _paneando: bool = false
 
 func _ready() -> void:
 	if camara:
@@ -34,6 +37,7 @@ func _ready() -> void:
 	set_process(true)
 
 func _exit_tree() -> void:
+	_paneando = false
 	if freecam_activa:
 		Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
 
@@ -42,6 +46,7 @@ func configurar_vista_macro() -> void:
 	if not camara or not marker_macro:
 		return
 	_salir_freecam_sin_restaurar()
+	_paneando = false
 	camara.global_transform = marker_macro.global_transform
 	camara.fov = _fov_actual
 	camara.make_current()
@@ -94,6 +99,7 @@ func activar_freecam() -> void:
 	if not camara or freecam_activa:
 		return
 	detener_transiciones()
+	_paneando = false
 	_transform_previo = camara.global_transform
 	freecam_activa = true
 	_yaw = camara.global_rotation.y
@@ -122,16 +128,16 @@ func _salir_freecam_sin_restaurar() -> void:
 func _process(delta: float) -> void:
 	if not freecam_activa or not camara:
 		return
-	var basis := camara.global_transform.basis
+	var cam_basis := camara.global_transform.basis
 	var direccion := Vector3.ZERO
 	if Input.is_key_pressed(KEY_W):
-		direccion -= basis.z
+		direccion -= cam_basis.z
 	if Input.is_key_pressed(KEY_S):
-		direccion += basis.z
+		direccion += cam_basis.z
 	if Input.is_key_pressed(KEY_A):
-		direccion -= basis.x
+		direccion -= cam_basis.x
 	if Input.is_key_pressed(KEY_D):
-		direccion += basis.x
+		direccion += cam_basis.x
 	if Input.is_key_pressed(KEY_E) or Input.is_key_pressed(KEY_SPACE):
 		direccion += Vector3.UP
 	if Input.is_key_pressed(KEY_Q) or Input.is_key_pressed(KEY_CTRL):
@@ -144,14 +150,51 @@ func _process(delta: float) -> void:
 	camara.global_position += direccion.normalized() * velocidad * delta
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not freecam_activa:
+	if freecam_activa:
+		if event is InputEventMouseMotion:
+			var motion := event as InputEventMouseMotion
+			_yaw -= motion.relative.x * SENSIBILIDAD_FREECAM
+			_pitch = clampf(_pitch - motion.relative.y * SENSIBILIDAD_FREECAM, -PITCH_LIMITE, PITCH_LIMITE)
+			camara.global_rotation = Vector3(_pitch, _yaw, 0.0)
+			get_viewport().set_input_as_handled()
 		return
-	if event is InputEventMouseMotion:
-		var motion := event as InputEventMouseMotion
-		_yaw -= motion.relative.x * SENSIBILIDAD_FREECAM
-		_pitch = clampf(_pitch - motion.relative.y * SENSIBILIDAD_FREECAM, -PITCH_LIMITE, PITCH_LIMITE)
-		camara.global_rotation = Vector3(_pitch, _yaw, 0.0)
+
+	if event is InputEventMouseButton:
+		var boton := event as InputEventMouseButton
+		if boton.button_index == MOUSE_BUTTON_MIDDLE:
+			_paneando = boton.pressed
+			if _paneando:
+				detener_transiciones()
+			get_viewport().set_input_as_handled()
+			return
+
+	if _paneando and event is InputEventMouseMotion:
+		_panear((event as InputEventMouseMotion).relative)
 		get_viewport().set_input_as_handled()
+
+
+func _panear(relativo: Vector2) -> void:
+	if not camara:
+		return
+	var altura: float = maxf(camara.global_position.y, 1.0)
+	var alto_visible: float = 2.0 * altura * tan(deg_to_rad(camara.fov * 0.5))
+	var alto_pantalla: float = maxf(get_viewport().get_visible_rect().size.y, 1.0)
+	var escala: float = alto_visible / alto_pantalla
+
+	var derecha := camara.global_basis.x
+	derecha.y = 0.0
+	var arriba := camara.global_basis.y
+	arriba.y = 0.0
+	if derecha.length_squared() < 0.0001:
+		derecha = Vector3.RIGHT
+	if arriba.length_squared() < 0.0001:
+		arriba = Vector3.FORWARD
+
+	var desplazamiento := (-derecha.normalized() * relativo.x + arriba.normalized() * relativo.y) * escala
+	var nueva := camara.global_position + desplazamiento
+	nueva.x = clampf(nueva.x, -PAN_LIMITE_X, PAN_LIMITE_X)
+	nueva.z = clampf(nueva.z, -PAN_LIMITE_Z, PAN_LIMITE_Z)
+	camara.global_position = nueva
 
 func _animar_hacia(pos: Vector3, rot: Vector3) -> void:
 	detener_transiciones()

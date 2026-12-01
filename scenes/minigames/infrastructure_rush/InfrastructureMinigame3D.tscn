@@ -151,7 +151,7 @@ theme_override_fonts/font = ExtResource("5_font")
 theme_override_font_sizes/font_size = 26
 horizontal_alignment = 2
 
-[node name="LblProgreso" type="Label" parent="CanvasHUD/HUDMain"]
+[node name="LblProgreso" type="Label" parent="CanvasHUD/HUDMain" unique_id=1771452]
 layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
@@ -198,7 +198,7 @@ theme_override_constants/shadow_offset_y = 2
 theme_override_fonts/font = ExtResource("5_font")
 theme_override_font_sizes/font_size = 16
 
-[node name="PanelCamara" type="PanelContainer" parent="CanvasHUD/HUDMain"]
+[node name="PanelCamara" type="PanelContainer" parent="CanvasHUD/HUDMain" unique_id=404548446]
 layout_mode = 1
 offset_left = 16.0
 offset_top = 80.0
@@ -206,78 +206,75 @@ offset_right = 252.0
 offset_bottom = 212.0
 theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
 
-[node name="VBoxCamara" type="VBoxContainer" parent="CanvasHUD/HUDMain/PanelCamara"]
+[node name="VBoxCamara" type="VBoxContainer" parent="CanvasHUD/HUDMain/PanelCamara" unique_id=1427033268]
 layout_mode = 2
 theme_override_constants/separation = 4
 
-[node name="LblCamara" type="Label" parent="CanvasHUD/HUDMain/PanelCamara/VBoxCamara"]
+[node name="LblCamara" type="Label" parent="CanvasHUD/HUDMain/PanelCamara/VBoxCamara" unique_id=1731457379]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.41, 0.85, 0.87, 1)
 theme_override_fonts/font = ExtResource("5_font")
 theme_override_font_sizes/font_size = 11
 text = "CÁMARA · RUEDA = ZOOM"
 
-[node name="HBoxZoom" type="HBoxContainer" parent="CanvasHUD/HUDMain/PanelCamara/VBoxCamara"]
+[node name="HBoxZoom" type="HBoxContainer" parent="CanvasHUD/HUDMain/PanelCamara/VBoxCamara" unique_id=988392262]
 layout_mode = 2
 theme_override_constants/separation = 4
 
-[node name="BtnZoomOut" type="Button" parent="CanvasHUD/HUDMain/PanelCamara/VBoxCamara/HBoxZoom"]
+[node name="BtnZoomOut" type="Button" parent="CanvasHUD/HUDMain/PanelCamara/VBoxCamara/HBoxZoom" unique_id=1477465454]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_fonts/font = ExtResource("5_font")
 theme_override_font_sizes/font_size = 12
 text = "− ALEJAR"
 
-[node name="BtnZoomIn" type="Button" parent="CanvasHUD/HUDMain/PanelCamara/VBoxCamara/HBoxZoom"]
+[node name="BtnZoomIn" type="Button" parent="CanvasHUD/HUDMain/PanelCamara/VBoxCamara/HBoxZoom" unique_id=661121009]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_fonts/font = ExtResource("5_font")
 theme_override_font_sizes/font_size = 12
 text = "+ ACERCAR"
 
-[node name="BtnFreecam" type="Button" parent="CanvasHUD/HUDMain/PanelCamara/VBoxCamara"]
+[node name="BtnFreecam" type="Button" parent="CanvasHUD/HUDMain/PanelCamara/VBoxCamara" unique_id=1030205104]
 layout_mode = 2
 theme_override_fonts/font = ExtResource("5_font")
 theme_override_font_sizes/font_size = 11
 text = "FREECAM (Ctrl+Shift+F)"
 
-[node name="BtnVistaDefault" type="Button" parent="CanvasHUD/HUDMain/PanelCamara/VBoxCamara"]
+[node name="BtnVistaDefault" type="Button" parent="CanvasHUD/HUDMain/PanelCamara/VBoxCamara" unique_id=1059079773]
 layout_mode = 2
 theme_override_fonts/font = ExtResource("5_font")
 theme_override_font_sizes/font_size = 11
 text = "VISTA DEFAULT (Ctrl+Shift+R)"
 
-[node name="PanelAyuda" type="PanelContainer" parent="CanvasHUD/HUDMain"]
+[node name="PanelAyuda" type="PanelContainer" parent="CanvasHUD/HUDMain" unique_id=512041681]
 layout_mode = 1
 anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
 offset_left = 16.0
-offset_top = -286.0
+offset_top = -48.0
 offset_right = 520.0
-offset_bottom = 0.0
 grow_vertical = 0
-mouse_filter = 0
 theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
 
-[node name="VBoxAyuda" type="VBoxContainer" parent="CanvasHUD/HUDMain/PanelAyuda"]
+[node name="VBoxAyuda" type="VBoxContainer" parent="CanvasHUD/HUDMain/PanelAyuda" unique_id=1161401995]
 layout_mode = 2
 theme_override_constants/separation = 6
 
-[node name="BtnToggleAyuda" type="Button" parent="CanvasHUD/HUDMain/PanelAyuda/VBoxAyuda"]
+[node name="BtnToggleAyuda" type="Button" parent="CanvasHUD/HUDMain/PanelAyuda/VBoxAyuda" unique_id=1932664199]
 layout_mode = 2
 theme_override_fonts/font = ExtResource("5_font")
 theme_override_font_sizes/font_size = 14
-text = "− OCULTAR AYUDA (H)"
+text = "+ MOSTRAR AYUDA (H)"
 
-[node name="RichTextAyuda" type="RichTextLabel" parent="CanvasHUD/HUDMain/PanelAyuda/VBoxAyuda"]
-layout_mode = 2
+[node name="RichTextAyuda" type="RichTextLabel" parent="CanvasHUD/HUDMain/PanelAyuda/VBoxAyuda" unique_id=286208831]
+visible = false
 custom_minimum_size = Vector2(475, 240)
-bbcode_enabled = true
-scroll_active = true
-autowrap_mode = 3
+layout_mode = 2
 theme_override_fonts/normal_font = ExtResource("5_font")
 theme_override_font_sizes/normal_font_size = 13
+bbcode_enabled = true
 
 [node name="LblFeedback" type="Label" parent="CanvasHUD/HUDMain" unique_id=760313335]
 layout_mode = 1

@@ -5,12 +5,13 @@
 [ext_resource type="FontFile" uid="uid://bqvys55l4eplu" path="res://assets/fonts/Orbitron-Black.ttf" id="1_olc83"]
 [ext_resource type="FontFile" uid="uid://dwslao7f08kcp" path="res://assets/fonts/RobotoMono-Bold.ttf" id="4_h1ya4"]
 [ext_resource type="Texture2D" uid="uid://355m3nxnbjnk" path="res://assets/images/minigame_cards/tech_infraestructure.png" id="4_w1y3d"]
-[ext_resource type="Texture2D" uid="uid://bc4dv8y0yaik" path="res://assets/images/minigame_cards/Control de Interfaces.png" id="5_f7ch6"]
 [ext_resource type="Texture2D" uid="uid://c7su0yxrpase8" path="res://assets/images/minigame_cards/Screenshot_20260902_090305.png" id="6_8fdei"]
 [ext_resource type="Texture2D" uid="uid://blc12r6flcioq" path="res://assets/images/minigame_cards/Screenshot_20260902_090326.png" id="7_l0oim"]
 [ext_resource type="Texture2D" uid="uid://barued6tsp36p" path="res://assets/images/minigame_cards/Screenshot_20260902_090341.png" id="8_4g7pn"]
-[ext_resource type="Texture2D" uid="uid://crtm1mp11e06p" path="res://assets/images/minigame_cards/interface_card.png" id="10_webaudit"]
-[ext_resource type="Texture2D" path="res://assets/images/minigame_cards/nmap_library_stealth.svg" id="11_nmap"]
+[ext_resource type="Texture2D" uid="uid://ddblx1xeb4wwl" path="res://assets/images/minigame_cards/pasted file.png" id="10_l0oim"]
+[ext_resource type="Texture2D" uid="uid://cptmhaht5ddws" path="res://assets/images/minigame_cards/lab.png" id="11_4g7pn"]
+[ext_resource type="Texture2D" uid="uid://hctk44k5f1dt" path="res://assets/images/minigame_cards/nmap_library_stealth.svg" id="11_nmap"]
+[ext_resource type="Texture2D" uid="uid://behepqrmvieu4" path="res://assets/images/minigame_cards/pathfinder.png" id="12_hxnaq"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_header_panel"]
 content_margin_left = 14.0
@@ -278,7 +279,6 @@ alignment = 1
 
 [node name="MinigameCard3" parent="MainPanel/VBoxContainer/HBoxContainer" unique_id=1661023643 instance=ExtResource("1_34juq")]
 layout_mode = 2
-focus_mode = 2
 minigame_id = "infrastructure_rush"
 es_en_mundo_3d = true
 requiere_enfoque_camara_3d = true
@@ -288,7 +288,6 @@ icono_imagen = ExtResource("4_w1y3d")
 
 [node name="MinigameCard2" parent="MainPanel/VBoxContainer/HBoxContainer" unique_id=94055510 instance=ExtResource("1_34juq")]
 layout_mode = 2
-focus_mode = 2
 minigame_id = "access_control"
 es_en_mundo_3d = true
 requiere_enfoque_camara_3d = true
@@ -302,16 +301,14 @@ theme_override_constants/separation = 22
 
 [node name="MinigameCard" parent="MainPanel/VBoxContainer/HBoxContainer2" unique_id=481520060 instance=ExtResource("1_34juq")]
 layout_mode = 2
-focus_mode = 2
 minigame_id = "phishing"
 requiere_enfoque_camara_3d = true
-titulo = "Tienda de Transacciones"
-descripcion = "Evita estafas de phishing verificando certificados"
+titulo = "MailGuard: Auditoría de Correo"
+descripcion = "Audita remitente, SPF/DKIM/DMARC, enlaces y señales de ingeniería social"
 icono_imagen = ExtResource("7_l0oim")
 
 [node name="MinigameCard2" parent="MainPanel/VBoxContainer/HBoxContainer2" unique_id=1707418510 instance=ExtResource("1_34juq")]
 layout_mode = 2
-focus_mode = 2
 minigame_id = "log_stream"
 titulo = "Trafico de Red"
 descripcion = "Clasifica el trafico en vivo: ignora, bloquea o aislA"
@@ -323,7 +320,6 @@ theme_override_constants/separation = 22
 
 [node name="MinigameCard2" parent="MainPanel/VBoxContainer/HBoxContainer3" unique_id=1309704075 instance=ExtResource("1_34juq")]
 layout_mode = 2
-focus_mode = 2
 minigame_id = "nmap_library_stealth"
 titulo = "Radar Sweeper: SOC Sweep"
 descripcion = "Arma comandos nmap con chips, barre la subred en un radar y reporta el objetivo sin disparar el IDS"
@@ -331,12 +327,11 @@ icono_imagen = ExtResource("11_nmap")
 
 [node name="MinigameCard3" parent="MainPanel/VBoxContainer/HBoxContainer3" unique_id=1309704076 instance=ExtResource("1_34juq")]
 layout_mode = 2
-focus_mode = 2
 minigame_id = "soc_td_3d"
 es_en_mundo_3d = true
 titulo = "Sistema de Amenazas"
 descripcion = "Defiende la red por carriles: coloca defensas y frena a las amenazas"
-icono_imagen = ExtResource("5_f7ch6")
+icono_imagen = ExtResource("10_l0oim")
 
 [node name="HBoxContainer4" type="HBoxContainer" parent="MainPanel/VBoxContainer" unique_id=833071143]
 layout_mode = 2
@@ -344,20 +339,18 @@ alignment = 1
 
 [node name="MinigameCard4" parent="MainPanel/VBoxContainer/HBoxContainer4" unique_id=833071144 instance=ExtResource("1_34juq")]
 layout_mode = 2
-focus_mode = 2
 minigame_id = "web_audit_lab"
 titulo = "Auditoría Web"
 descripcion = "Explota un laboratorio web: SQLi, bypass de WAF y escalada SUID"
-icono_imagen = ExtResource("10_webaudit")
+icono_imagen = ExtResource("11_4g7pn")
 
 [node name="MinigameCard5" parent="MainPanel/VBoxContainer/HBoxContainer4" unique_id=833071145 instance=ExtResource("1_34juq")]
 layout_mode = 2
-focus_mode = 2
 minigame_id = "pathfinder_lab"
 es_en_mundo_3d = true
 titulo = "Pathfinder Lab"
 descripcion = "Escapa del sistema de archivos virtual con comandos reales"
-icono_imagen = ExtResource("10_webaudit")
+icono_imagen = ExtResource("12_hxnaq")
 
 [node name="HBoxContainer5" type="HBoxContainer" parent="MainPanel/VBoxContainer" unique_id=1834657377]
 layout_mode = 2

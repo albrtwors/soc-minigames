@@ -3,18 +3,43 @@ extends NivelArcadeData
 class_name NivelPhishingArcadeData
 
 @export_group("Lote de Auditoría")
-## Array de ítems (correos/facturas) que se presentarán durante la ronda
-## Estructura de cada Dictionary:
+## Array de correos que se presentarán en la bandeja del cliente MailGuard.
+## Estructura recomendada de cada Dictionary:
 ## {
-##   "emisor": "admin@paypaI.com",
-##   "receptor": "compras@empresa.com",
-##   "asunto": "Factura de Servidores Expirada",
-##   "monto": "$1,200.00",
-##   "cuerpo": "Estimado cliente, su cuenta será suspendida si no paga en 24h.",
-##   "hash_impreso": "a1b2c3d4...",
-##   "hash_real": "e5f6g7h8...", # Si no coincide con hash_impreso -> Es Fraude
-##   "ssl_valido": false,
-##   "es_fraude": true,
-##   "motivo_fraude": "Typosquatting en el dominio (I mayúscula) y Hash alterado"
+##   "id_correo": "arc1_aws_factura",
+##   "remitente_nombre": "AWS Billing",
+##   "emisor": "facturacion@aws.amazon.com",
+##   "reply_to": "facturacion@aws.amazon.com",
+##   "return_path": "bounce@aws.amazon.com",
+##   "para": "compras@empresa.com",
+##   "fecha": "Lun, 24 Nov 2026 09:14 -0500",
+##   "dominio_oficial": "aws.amazon.com",
+##   "asunto": "Factura mensual de servicios cloud",
+##   "cuerpo": "Texto completo del correo...",
+##   "enlace_texto": "Ver factura",
+##   "enlaces": [{
+##       "texto": "Ver factura",
+##       "href": "https://console.aws.amazon.com/billing",
+##       "seguro": true,
+##       "motivo": ""
+##   }],
+##   "adjuntos": [{
+##       "nombre": "factura_noviembre_2026.pdf",
+##       "tipo": "PDF",
+##       "seguro": true,
+##       "detalle": "Documento PDF de 2 páginas"
+##   }],
+##   "auth_spf": "PASS",   # PASS | FAIL | NONE
+##   "auth_dkim": "PASS",
+##   "auth_dmarc": "PASS",
+##   "ssl_valido": true,   # TLS del transporte: NO demuestra legitimidad
+##   "senales": ["Urgencia artificial", "Solicita credenciales"],
+##   "es_fraude": false,
+##   "motivo_fraude": "",
+##   "monto": "$0.00"
 ## }
+## Nota: hash_impreso/hash_real se conservan solo por compatibilidad con
+## versiones anteriores; la auditoría actual NO valida un hash en el cuerpo
+## del correo. La decisión se apoya en remitente, cabeceras, autenticación,
+## enlaces, adjuntos y señales de ingeniería social.
 @export var items_auditoria: Array[Dictionary] = []
