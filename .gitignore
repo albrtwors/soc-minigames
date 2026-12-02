@@ -7,3 +7,5 @@ backend/.venv/
 backend/.env
 __pycache__/
 *.pyc
+exe/security-operations-center.pck
+exe/security-operations-center.exe
